@@ -1,0 +1,83 @@
+/**
+ * @file main.js
+ * @description Main application entry point for the Unit 19.3 Interactive Physics Learning Portal
+ * (Wave–Particle Duality). Composition root: renders the worked examples, initialises section
+ * navigation, sets up the global error boundary, and initialises offline KaTeX formula rendering.
+ * Conforms to Physics Learning Standard (v1.13.0).
+ */
+
+import { APP_CONFIG } from './shared/config.js';
+import { PLANCK_CONSTANT, SPEED_OF_LIGHT, ELEMENTARY_CHARGE, ELECTRON_MASS } from './shared/constants.js';
+
+import { TabNavigatorAdapter } from './adapters/ui/tab-navigator.js';
+import { WorkedExamplesUIAdapter } from './adapters/ui/worked-examples-ui.js';
+import { ScrollRegionsAdapter } from './adapters/ui/scroll-regions.js';
+import { KaTeXAdapter } from './adapters/formula/katex-adapter.js';
+
+setupErrorBoundary();
+
+document.addEventListener('DOMContentLoaded', () => {
+  console.log(`[Physics Portal] Initializing ${APP_CONFIG.appName} v${APP_CONFIG.version} (${APP_CONFIG.standardVersion})`);
+  console.log(
+    `[Physics Constants] h = ${PLANCK_CONSTANT.toExponential(3)} J·s, c = ${SPEED_OF_LIGHT.toExponential(2)} m/s, e = ${ELEMENTARY_CHARGE.toExponential(3)} C, me = ${ELECTRON_MASS.toExponential(3)} kg`
+  );
+
+  verifyKaTeXLoaded();
+
+  try {
+    // 1. Render worked examples and the wavelength comparison from the Physics Domain
+    WorkedExamplesUIAdapter.renderAll(document);
+
+    // 2. Initialize section & tab navigation (Home first; Simulations/Practice/Exam are unavailable)
+    TabNavigatorAdapter.init();
+
+    // 3. Render all offline KaTeX mathematical expressions
+    renderAllMathFormulas();
+
+    // 4. Keep sideways-scrolling equations and tables reachable by keyboard (only while they overflow)
+    ScrollRegionsAdapter.init();
+
+    console.log('[Physics Portal] Unit 19.3 Wave–Particle Duality portal initialized successfully.');
+  } catch (err) {
+    console.error('[Physics Portal Error] Failed to initialize portal modules:', err);
+  }
+});
+
+function renderAllMathFormulas() {
+  let attempts = 0;
+  const maxAttempts = 20;
+
+  const tryRender = () => {
+    attempts++;
+    if (typeof window.katex !== 'undefined') {
+      KaTeXAdapter.renderAllMath(document.body);
+    } else if (attempts < maxAttempts) {
+      setTimeout(tryRender, 80);
+    }
+  };
+
+  tryRender();
+  if (document.readyState !== 'complete') {
+    window.addEventListener('load', () => {
+      KaTeXAdapter.renderAllMath(document.body);
+    });
+  }
+}
+
+function verifyKaTeXLoaded() {
+  if (typeof window.katex !== 'undefined') {
+    console.log('[KaTeX Adapter] Local offline KaTeX engine loaded successfully.');
+  } else {
+    console.warn('[KaTeX Adapter] KaTeX not yet ready in global context. Retrying...');
+  }
+}
+
+function setupErrorBoundary() {
+  window.addEventListener('error', (evt) => {
+    console.error('[Global Error Boundary]', evt.message, evt.filename, evt.lineno);
+  });
+
+  window.addEventListener('unhandledrejection', (evt) => {
+    console.error('[Unhandled Rejection Boundary]', evt.reason);
+  });
+}

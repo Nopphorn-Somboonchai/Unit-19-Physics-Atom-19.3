@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="สื่อการเรียนรู้ฟิสิกส์ ม.6 บทที่ 19.3 ทวิภาวะของคลื่นและอนุภาค (Wave–Particle Duality) - สมมติฐานของเดอบรอยล์ ความยาวคลื่นเดอบรอยล์ λ = h/p กลศาสตร์ควอนตัมเบื้องต้น และฟิสิกส์ในชีวิตประจำวัน โรงเรียนห้องสอนศึกษา ในพระอุปถัมภ์ฯ" />
+  <meta name="author" content="Nopphorn Somboonchai" />
+  <title>ฟิสิกส์ ม.6: บทที่ 19.3 ทวิภาวะของคลื่นและอนุภาค (Wave–Particle Duality) ⚛️</title>
+
+  <!-- Preconnect for Typography & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+
+  <!-- Google Fonts: Prompt, Sarabun, Lora, Fira Code -->
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Fira+Code:wght@400;500;700&display=swap" />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Fira+Code:wght@400;500;700&display=swap" />
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- Local Offline KaTeX (No CDN) -->
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/contrib/auto-render.min.js"></script>
+
+  <!-- Compiled Application Styles & Animations -->
+  <link rel="stylesheet" href="./assets/styles/style.css" />
+  <link rel="stylesheet" href="./assets/styles/animations.css" />
+</head>
+
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <!-- ==========================================================================
+       STICKY HEADER BANNER (PHYSICS LEARNING STANDARD v1.13.0)
+       ========================================================================== -->
+  <header class="text-white sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div
+          class="bg-indigo-500/20 text-cyan-300 p-3 rounded-xl border border-indigo-400/30 shadow-inner text-2xl flex items-center justify-center">
+          <i class="fa-solid fa-atom" aria-hidden="true"></i>
+        </div>
+        <div>
+          <p class="text-xl md:text-2xl font-bold tracking-wide text-white drop-shadow-md">
+            ฟิสิกส์ ม.6 บทที่ 19 ฟิสิกส์อะตอม
+          </p>
+          <p class="text-xs md:text-sm text-cyan-200">
+            บทที่ 19.3 ทวิภาวะของคลื่นและอนุภาค (Wave–Particle Duality) | โรงเรียนห้องสอนศึกษา ในพระอุปถัมภ์ฯ
+          </p>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center gap-2">
+        <span class="bg-black/40 text-cyan-300 px-3 py-1.5 rounded-full text-xs font-semibold border border-white/10">
+          <i class="fa-solid fa-graduation-cap mr-1" aria-hidden="true"></i> มัธยมศึกษาปีที่ 6
+        </span>
+        <button type="button" id="btn-header-home" data-nav-target="home" onclick="showSection('home')"
+          class="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg text-xs font-medium border border-white/10 transition flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-house" aria-hidden="true"></i> หน้าแรก
+        </button>
+      </div>
+
+      <div class="w-full md:hidden flex items-center justify-between">
+        <span
+          class="bg-black/40 text-cyan-200 px-3 py-1.5 rounded-full text-[11px] font-semibold border border-white/10">
+          มัธยมศึกษาปีที่ 6
+        </span>
+        <button type="button" id="btn-mobile-menu" onclick="toggleMobileMenu()" aria-expanded="false"
+          aria-controls="mobile-menu"
+          class="bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg text-sm transition cursor-pointer"
+          aria-label="เปิด/ปิดเมนู">
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-menu" aria-label="เมนูหลัก"
+      class="hidden md:hidden border-t border-white/10 bg-slate-950/95 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto px-4 py-3 grid grid-cols-2 gap-2 text-sm font-medium text-white">
+        <button type="button" id="btn-mobile-home" data-nav-target="home" onclick="showSection('home')"
+          class="bg-white/10 hover:bg-white/20 rounded-lg py-2 transition cursor-pointer">หน้าหลัก</button>
+        <button type="button" data-nav-target="learn" onclick="showSection('learn')"
+          class="bg-white/10 hover:bg-white/20 rounded-lg py-2 transition cursor-pointer">บทเรียน PART A–D</button>
+        <button type="button" data-nav-target="simulations" onclick="showSection('simulations')"
+          class="bg-white/5 hover:bg-white/10 rounded-lg py-2 transition cursor-pointer text-slate-300">Simulations
+          <span class="block text-[11px] text-amber-300">เร็ว ๆ นี้</span></button>
+        <button type="button" data-nav-target="practice" onclick="showSection('practice')"
+          class="bg-white/5 hover:bg-white/10 rounded-lg py-2 transition cursor-pointer text-slate-300">ฝึกทำโจทย์
+          <span class="block text-[11px] text-amber-300">เร็ว ๆ นี้</span></button>
+        <button type="button" data-nav-target="exam" onclick="showSection('exam')"
+          class="col-span-2 bg-white/5 hover:bg-white/10 rounded-lg py-2 transition cursor-pointer text-slate-300">สอบเก็บคะแนน
+          <span class="block text-[11px] text-amber-300">เร็ว ๆ นี้</span></button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==========================================================================
+       MAIN CONTENT CONTAINER
+       ========================================================================== -->
+  <main id="main-content" class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ========================================================================
+         SECTION 1: HOME / LANDING PORTAL (sec-home)
+         ======================================================================== -->
+    <section id="sec-home" class="space-y-8 animate-[fadeIn_0.5s_ease-out]">
+      <!-- Hero Welcome Card -->
+      <div
+        class="bg-gradient-to-br from-indigo-950/90 via-slate-900/95 to-slate-950 text-white rounded-3xl p-6 md:p-8 shadow-xl border border-indigo-500/30 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <div class="space-y-4 max-w-2xl relative z-10">
+          <div
+            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-cyan-300 border border-indigo-400/30 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            ว33206 ฟิสิกส์ 6 | ภาคเรียนที่ 2 | 6 ชั่วโมง
+          </div>
+          <h2 tabindex="-1"
+            class="text-2xl md:text-3xl font-extrabold tracking-tight text-white leading-tight focus:outline-none">
+            บทที่ 19.3 ทวิภาวะของคลื่นและอนุภาค <br class="hidden sm:inline" />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-300">
+              Wave–Particle Duality & สมมติฐานของเดอบรอยล์
+            </span>
+          </h2>
+          <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+            แสงซึ่งเป็นคลื่นแสดงสมบัติของอนุภาคได้ (โฟตอน) แล้วอนุภาคอย่างอิเล็กตรอนจะแสดงสมบัติของคลื่นได้หรือไม่?
+            เรียนรู้สมมติฐานของเดอบรอยล์ (\(\lambda = \frac{h}{p}\)) คำนวณความยาวคลื่นของอนุภาคและวัตถุในชีวิตประจำวัน
+            ทำความเข้าใจทวิภาวะของคลื่นและอนุภาค และเชื่อมโยงสู่กลศาสตร์ควอนตัมและเทคโนโลยีรอบตัว
+          </p>
+          <div
+            class="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/10 w-fit">
+            <div class="flex items-center gap-2 text-xs md:text-sm text-slate-200">
+              <i class="fa-solid fa-book-open-reader text-cyan-400 text-lg" aria-hidden="true"></i>
+              <span>เนื้อหา 4 ส่วน: <strong class="text-white">PART A–D</strong></span>
+            </div>
+            <button type="button" onclick="showSection('learn')"
+              class="text-cyan-300 hover:text-cyan-100 font-semibold text-xs flex items-center gap-1 transition ml-2 cursor-pointer">
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i> เริ่มเรียน
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Graphic: Inline SVG — a moving particle and its de Broglie wave -->
+        <div class="w-full md:w-72 flex justify-center relative z-10">
+          <svg class="w-64 h-56 drop-shadow-xl" viewBox="0 0 250 195" fill="none" xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="แผนภาพอนุภาคที่เคลื่อนที่ด้วยโมเมนตัม p ซึ่งเกี่ยวข้องกับคลื่นที่มีความยาวคลื่น λ เท่ากับ h หารด้วย p">
+            <defs>
+              <linearGradient id="matterWaveGrad" x1="70" y1="0" x2="230" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#c084fc" />
+              </linearGradient>
+              <radialGradient id="particleGlow" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.5" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <!-- Particle with glow and momentum arrow -->
+            <circle cx="42" cy="75" r="26" fill="url(#particleGlow)" />
+            <circle cx="42" cy="75" r="11" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1.5" />
+            <text x="42" y="79" fill="#ffffff" font-size="11" font-weight="bold" font-family="Fira Code"
+              text-anchor="middle">e⁻</text>
+            <line x1="26" y1="102" x2="58" y2="102" stroke="#4ade80" stroke-width="2" />
+            <polygon points="62,102 54,98 54,106" fill="#4ade80" />
+            <text x="42" y="118" fill="#86efac" font-size="9.5" font-weight="bold" font-family="Fira Code"
+              text-anchor="middle">p = mv</text>
+
+            <!-- Matter wave -->
+            <path d="M 70 75 C 80 55 100 55 110 75 S 140 95 150 75 S 180 55 190 75 S 220 95 230 75"
+              stroke="url(#matterWaveGrad)" stroke-width="2.5" fill="none" />
+
+            <!-- Wavelength bracket between two crests -->
+            <line x1="90" y1="38" x2="170" y2="38" stroke="#fbbf24" stroke-width="1.5" />
+            <line x1="90" y1="33" x2="90" y2="43" stroke="#fbbf24" stroke-width="1.5" />
+            <line x1="170" y1="33" x2="170" y2="43" stroke="#fbbf24" stroke-width="1.5" />
+            <line x1="90" y1="43" x2="90" y2="58" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3,3" />
+            <line x1="170" y1="43" x2="170" y2="58" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3,3" />
+            <text x="130" y="29" fill="#fde68a" font-size="11" font-weight="bold" font-family="Fira Code"
+              text-anchor="middle">λ</text>
+            <text x="150" y="124" fill="#7dd3fc" font-size="9.5" font-weight="bold" font-family="Prompt"
+              text-anchor="middle">คลื่นเดอบรอยล์</text>
+
+            <!-- Bottom Formula Badges -->
+            <rect x="12" y="148" width="114" height="30" rx="6" fill="#0f172a" stroke="#334155" />
+            <text x="69" y="168" fill="#38bdf8" font-size="10.5" font-weight="bold" font-family="Fira Code"
+              text-anchor="middle">λ = h / p</text>
+
+            <rect x="134" y="148" width="104" height="30" rx="6" fill="#0f172a" stroke="#334155" />
+            <text x="186" y="168" fill="#4ade80" font-size="10.5" font-weight="bold" font-family="Fira Code"
+              text-anchor="middle">λ = h / mv</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           4 MAIN ACTION NAVIGATION CARDS (1 available + 3 unavailable)
+           ====================================================================== -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- 1. Learn (available) -->
+        <button type="button" onclick="showSection('learn')" data-nav-card="learn" data-availability="available"
+          class="group text-left bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all duration-300 relative overflow-hidden cursor-pointer">
+          <div
+            class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110">
+          </div>
+          <div
+            class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-xl mb-4 relative z-10">
+            <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2 relative z-10">
+            1. บทเรียน PART A–D <i
+              class="fa-solid fa-arrow-right text-sm text-blue-500 opacity-0 group-hover:opacity-100 transform -translate-x-2 group-hover:translate-x-0 transition-all"
+              aria-hidden="true"></i>
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed relative z-10">
+            เปิดโลกฟิสิกส์อะตอม สมมติฐานของเดอบรอยล์ กลศาสตร์ควอนตัมและทวิภาวะ และฟิสิกส์ในชีวิตประจำวัน
+          </p>
+        </button>
+
+        <!-- 2. Simulations (unavailable) -->
+        <button type="button" onclick="showSection('simulations')" data-nav-card="simulations"
+          data-availability="unavailable"
+          class="text-left bg-slate-50 rounded-2xl p-6 border-2 border-dashed border-slate-300 hover:border-slate-400 transition-all duration-300 relative overflow-hidden cursor-pointer">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-12 bg-slate-200 text-slate-500 rounded-xl flex items-center justify-center text-xl">
+              <i class="fa-solid fa-flask" aria-hidden="true"></i>
+            </div>
+            <span
+              class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold px-2 py-0.5 rounded-full">
+              <i class="fa-solid fa-lock text-[10px]" aria-hidden="true"></i> เร็ว ๆ นี้
+            </span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-700 mb-2">2. Simulations</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            แบบจำลองเชิงโต้ตอบ — <strong>ยังไม่เปิดให้ใช้งาน</strong>
+          </p>
+        </button>
+
+        <!-- 3. Practice (unavailable) -->
+        <button type="button" onclick="showSection('practice')" data-nav-card="practice"
+          data-availability="unavailable"
+          class="text-left bg-slate-50 rounded-2xl p-6 border-2 border-dashed border-slate-300 hover:border-slate-400 transition-all duration-300 relative overflow-hidden cursor-pointer">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-12 bg-slate-200 text-slate-500 rounded-xl flex items-center justify-center text-xl">
+              <i class="fa-solid fa-pencil" aria-hidden="true"></i>
+            </div>
+            <span
+              class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold px-2 py-0.5 rounded-full">
+              <i class="fa-solid fa-lock text-[10px]" aria-hidden="true"></i> เร็ว ๆ นี้
+            </span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-700 mb-2">3. ฝึกทำโจทย์</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            คลังโจทย์ฝึกทำ — <strong>ยังไม่เปิดให้ใช้งาน</strong>
+          </p>
+        </button>
+
+        <!-- 4. Exam (unavailable) -->
+        <button type="button" onclick="showSection('exam')" data-nav-card="exam" data-availability="unavailable"
+          class="text-left bg-slate-50 rounded-2xl p-6 border-2 border-dashed border-slate-300 hover:border-slate-400 transition-all duration-300 relative overflow-hidden cursor-pointer">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-12 bg-slate-200 text-slate-500 rounded-xl flex items-center justify-center text-xl">
+              <i class="fa-solid fa-stopwatch" aria-hidden="true"></i>
+            </div>
+            <span
+              class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold px-2 py-0.5 rounded-full">
+              <i class="fa-solid fa-lock text-[10px]" aria-hidden="true"></i> เร็ว ๆ นี้
+            </span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-700 mb-2">4. สอบเก็บคะแนน</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            แบบทดสอบจับเวลา — <strong>ยังไม่เปิดให้ใช้งาน</strong>
+          </p>
+        </button>
+      </div>
+
+      <!-- Learning objectives -->
+      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-bullseye text-cyan-600" aria-hidden="true"></i> จุดประสงค์การเรียนรู้ (สสวท.)
+        </h3>
+        <p class="text-sm text-slate-600">เมื่อเรียนจบหัวข้อ 19.3 (ใช้เวลาเรียนประมาณ 6 ชั่วโมง) ผู้เรียนสามารถ:</p>
+        <ol class="list-decimal pl-5 space-y-1.5 text-sm text-slate-800">
+          <li>อธิบายและคำนวณความยาวคลื่นเดอบรอยล์ (PART B — 19.3.1)</li>
+          <li>อธิบายทวิภาวะของคลื่นและอนุภาค (PART C — 19.3.2)</li>
+        </ol>
+      </div>
+
+      <!-- ======================================================================
+           4 QUICK CONCEPT SUMMARY CARDS (DARK SLATE BOX — สสวท. 19.3)
+           ====================================================================== -->
+      <div
+        class="bg-gradient-to-r from-slate-900 to-slate-950 p-6 rounded-2xl border border-slate-800 text-white shadow-lg space-y-4">
+        <div class="border-b border-slate-800 pb-3 flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-base font-bold text-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-atom text-cyan-400" aria-hidden="true"></i> สรุปแก่นทฤษฎีและสูตรสำคัญประจำบทที่ 19.3 (สสวท.)
+          </h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Card A -->
+          <div
+            class="bg-black/30 p-4 rounded-xl border border-white/10 hover:border-cyan-500/50 transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-cyan-400 font-bold text-xs mb-1 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-globe" aria-hidden="true"></i> PART A · เปิดโลกฟิสิกส์อะตอม
+              </div>
+              <h4 class="font-bold text-sm mb-2 text-slate-100">จากสสาร โมเลกุล และอะตอม สู่คำถามเรื่องทวิภาวะ</h4>
+              <p class="text-xs text-slate-300 leading-relaxed mb-2">
+                ทบทวนว่าสสารประกอบด้วยอะไร ความคิดเรื่องอะตอมพัฒนามาอย่างไร และปรากฏการณ์โฟโตอิเล็กทริกแสดงว่าแสงมีสมบัติของอนุภาค
+              </p>
+              <div
+                class="text-xs font-mono text-cyan-300 bg-black/40 p-2 rounded text-center border border-white/5">
+                \( E = hf = \frac{hc}{\lambda} \)
+              </div>
+            </div>
+            <button type="button" onclick="openLearnPart('part-a')"
+              class="self-start text-cyan-300 hover:text-cyan-100 font-semibold text-xs flex items-center gap-1 cursor-pointer">
+              ไปที่ PART A <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <!-- Card B -->
+          <div
+            class="bg-black/30 p-4 rounded-xl border border-white/10 hover:border-blue-500/50 transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-blue-400 font-bold text-xs mb-1 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-wave-square" aria-hidden="true"></i> PART B · 19.3.1 สมมติฐานของเดอบรอยล์
+              </div>
+              <h4 class="font-bold text-sm mb-2 text-slate-100">อนุภาคก็มีความยาวคลื่น</h4>
+              <p class="text-xs text-slate-300 leading-relaxed mb-2">
+                อนุภาคที่มีโมเมนตัม \(p\) เกี่ยวข้องกับคลื่นที่มีความยาวคลื่น \(\lambda\) ซึ่งหาได้จาก
+              </p>
+              <div
+                class="text-xs font-mono text-cyan-300 bg-black/40 p-2 rounded text-center border border-white/5 mb-2">
+                \( \lambda = \frac{h}{p} = \frac{h}{mv} \)
+              </div>
+              <ul class="space-y-1 text-[11px] text-slate-300 list-disc pl-4 leading-normal">
+                <li>ค่าคงตัวของพลังค์: \(h = 6.626 \times 10^{-34}\text{ J}\cdot\text{s}\)</li>
+                <li>\(p = mv\) ใช้เมื่อ \(v \ll c\) (ไม่คิดผลเชิงสัมพัทธภาพ)</li>
+              </ul>
+            </div>
+            <button type="button" onclick="openLearnPart('part-b')"
+              class="self-start text-cyan-300 hover:text-cyan-100 font-semibold text-xs flex items-center gap-1 cursor-pointer">
+              ไปที่ PART B <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <!-- Card C -->
+          <div
+            class="bg-black/30 p-4 rounded-xl border border-white/10 hover:border-purple-500/50 transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-purple-400 font-bold text-xs mb-1 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-nodes" aria-hidden="true"></i> PART C · 19.3.2 กลศาสตร์ควอนตัมและทวิภาวะ
+              </div>
+              <h4 class="font-bold text-sm mb-2 text-slate-100">คลื่นและอนุภาค: สองด้านของธรรมชาติเดียวกัน</h4>
+              <p class="text-xs text-slate-300 leading-relaxed mb-2">
+                แสงและอิเล็กตรอนต่างแสดงได้ทั้งสมบัติของคลื่นและของอนุภาค ขึ้นอยู่กับการทดลองที่ใช้สังเกต
+                ไม่ใช่การ "สลับร่าง" ไปมา
+              </p>
+              <ul class="space-y-1 text-[11px] text-slate-300 list-disc pl-4 leading-normal">
+                <li>แสง: แทรกสอด/เลี้ยวเบน (คลื่น) · โฟโตอิเล็กทริก (อนุภาค)</li>
+                <li>อิเล็กตรอน: เลี้ยวเบนจากผลึก (คลื่น) · ถูกตรวจพบเป็นก้อน (อนุภาค)</li>
+              </ul>
+            </div>
+            <button type="button" onclick="openLearnPart('part-c')"
+              class="self-start text-cyan-300 hover:text-cyan-100 font-semibold text-xs flex items-center gap-1 cursor-pointer">
+              ไปที่ PART C <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <!-- Card D -->
+          <div
+            class="bg-black/30 p-4 rounded-xl border border-white/10 hover:border-emerald-500/50 transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-emerald-400 font-bold text-xs mb-1 tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> PART D · ฟิสิกส์ในชีวิตประจำวัน
+              </div>
+              <h4 class="font-bold text-sm mb-2 text-slate-100">เทคโนโลยีที่เกิดจากฟิสิกส์อะตอมและควอนตัม</h4>
+              <p class="text-xs text-slate-300 leading-relaxed mb-2">
+                7 ตัวอย่าง: สมาร์ตโฟน, LED, เซลล์สุริยะ, กล้องจุลทรรศน์อิเล็กตรอน, เลเซอร์, ตัวนำยวดยิ่ง
+                และสารสนเทศควอนตัม — แต่ละอย่างใช้หลักควอนตัมต่างกัน
+              </p>
+            </div>
+            <button type="button" onclick="openLearnPart('part-d')"
+              class="self-start text-cyan-300 hover:text-cyan-100 font-semibold text-xs flex items-center gap-1 cursor-pointer">
+              ไปที่ PART D <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SECTION 2: LEARN (sec-learn — 4 Sub-Tabs: PART A–D)
+         ======================================================================== -->
+    <section id="sec-learn" class="hidden space-y-6 animate-[fadeIn_0.3s_ease-out]">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <h2 tabindex="-1" class="text-2xl font-bold text-slate-800 focus:outline-none">
+            📖 บทเรียน: ทวิภาวะของคลื่นและอนุภาค
+          </h2>
+          <p class="text-sm text-slate-600">
+            PART A เปิดโลกฟิสิกส์อะตอม · PART B สมมติฐานของเดอบรอยล์ · PART C กลศาสตร์ควอนตัมและทวิภาวะ · PART D ฟิสิกส์ในชีวิตประจำวัน
+          </p>
+        </div>
+        <button type="button" onclick="showSection('home')"
+          class="self-start sm:self-auto px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold border border-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> กลับหน้าแรก
+        </button>
+      </div>
+
+      <!-- 4 Sub-Tab Navigation Pills -->
+      <div role="tablist" aria-label="ส่วนของบทเรียน"
+        class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200 overflow-x-auto">
+        <button type="button" role="tab" id="btn-tab-part-a" aria-controls="learn-tab-part-a" aria-selected="true"
+          onclick="switchLearnTab('part-a')"
+          class="flex-1 min-w-[160px] text-center py-2.5 text-xs md:text-sm font-bold rounded-lg transition-all duration-200 bg-white text-blue-600 shadow-sm cursor-pointer">
+          PART A · เปิดโลกฟิสิกส์อะตอม
+        </button>
+        <button type="button" role="tab" id="btn-tab-part-b" aria-controls="learn-tab-part-b" aria-selected="false"
+          onclick="switchLearnTab('part-b')"
+          class="flex-1 min-w-[160px] text-center py-2.5 text-xs md:text-sm font-bold rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-800 hover:bg-slate-200/50 cursor-pointer">
+          PART B · 19.3.1 สมมติฐานเดอบรอยล์
+        </button>
+        <button type="button" role="tab" id="btn-tab-part-c" aria-controls="learn-tab-part-c" aria-selected="false"
+          onclick="switchLearnTab('part-c')"
+          class="flex-1 min-w-[160px] text-center py-2.5 text-xs md:text-sm font-bold rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-800 hover:bg-slate-200/50 cursor-pointer">
+          PART C · 19.3.2 ควอนตัมและทวิภาวะ
+        </button>
+        <button type="button" role="tab" id="btn-tab-part-d" aria-controls="learn-tab-part-d" aria-selected="false"
+          onclick="switchLearnTab('part-d')"
+          class="flex-1 min-w-[160px] text-center py-2.5 text-xs md:text-sm font-bold rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-800 hover:bg-slate-200/50 cursor-pointer">
+          PART D · ฟิสิกส์ในชีวิตประจำวัน
+        </button>
+      </div>
+
+      <!-- ======================================================================
+           PART A — เปิดโลกฟิสิกส์อะตอม
+           ====================================================================== -->
+      <div id="learn-tab-part-a" role="tabpanel" aria-labelledby="btn-tab-part-a" tabindex="0" class="space-y-6">
+
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-lg font-bold text-cyan-700 flex items-center gap-2">
+            <i class="fa-solid fa-globe" aria-hidden="true"></i> PART A · เปิดโลกฟิสิกส์อะตอม
+          </h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            ก่อนเข้าสู่เรื่องทวิภาวะ เรามาทบทวนกันสั้น ๆ ว่าสสารประกอบด้วยอะไร ความรู้เรื่องอะตอมพัฒนามาอย่างไร
+            และสิ่งที่เรียนมาในหัวข้อ 19.1 และ 19.2 พาเรามาถึงคำถามของหัวข้อ 19.3 ได้อย่างไร
+          </p>
+        </div>
+
+        <!-- A1: matter and molecules -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-droplet text-blue-600" aria-hidden="true"></i> สสารและโมเลกุล
+          </h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            <strong>สสาร (matter)</strong> คือสิ่งที่มีมวลและต้องการที่อยู่ เช่น น้ำ อากาศ และโลหะ
+            เมื่อแบ่งสสารที่เป็นสารประกอบให้เล็กลงเรื่อย ๆ จะได้หน่วยเล็กที่ยังคงสมบัติทางเคมีของสารนั้น เรียกว่า
+            <strong>โมเลกุล (molecule)</strong> เช่น โมเลกุลของน้ำ (\(\text{H}_2\text{O}\))
+            ประกอบด้วยอะตอมไฮโดรเจน 2 อะตอมกับอะตอมออกซิเจน 1 อะตอมที่ยึดเหนี่ยวกัน
+            ส่วนสสารบางชนิด เช่น โลหะทองแดง ประกอบด้วยอะตอมที่จัดเรียงตัวเป็นผลึกโดยตรง
+          </p>
+        </div>
+
+        <!-- A2: relationship between matter, molecules, atoms, particles -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-4">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-indigo-600" aria-hidden="true"></i>
+            ความสัมพันธ์ระหว่างสสาร อะตอม และอนุภาค
+          </h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            สสารประกอบด้วยโมเลกุลหรืออะตอม และอะตอมประกอบด้วยอนุภาคที่เล็กลงไปอีก
+            คำว่า <strong>อนุภาค (particle)</strong> ในฟิสิกส์อะตอมใช้เรียกหน่วยเล็ก ๆ เช่น อิเล็กตรอน โปรตอน นิวตรอน
+            และโฟตอน (ก้อนพลังงานของแสง)
+          </p>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <li class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+              <div class="font-bold text-sm text-slate-900">โมเลกุล</div>
+              <p class="text-xs text-slate-700">กลุ่มอะตอมที่ยึดเหนี่ยวกัน</p>
+              <p class="text-xs font-mono text-indigo-700">ประมาณ 10⁻¹⁰ – 10⁻⁹ m</p>
+            </li>
+            <li class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+              <div class="font-bold text-sm text-slate-900">อะตอม</div>
+              <p class="text-xs text-slate-700">นิวเคลียสที่มีอิเล็กตรอนอยู่รอบ ๆ</p>
+              <p class="text-xs font-mono text-indigo-700">ประมาณ 10⁻¹⁰ m</p>
+            </li>
+            <li class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+              <div class="font-bold text-sm text-slate-900">นิวเคลียส</div>
+              <p class="text-xs text-slate-700">ประกอบด้วยโปรตอนและนิวตรอน</p>
+              <p class="text-xs font-mono text-indigo-700">ประมาณ 10⁻¹⁵ – 10⁻¹⁴ m</p>
+            </li>
+            <li class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+              <div class="font-bold text-sm text-slate-900">อิเล็กตรอน</div>
+              <p class="text-xs text-slate-700">มีประจุลบ ถือเป็นอนุภาคมูลฐาน</p>
+              <p class="text-xs font-mono text-indigo-700">\(m_e = 9.109 \times 10^{-31}\text{ kg}\)</p>
+            </li>
+          </ul>
+          <p class="text-xs text-slate-600">ขนาดที่แสดงเป็นเพียงค่าประมาณเชิงอันดับขนาด (order of magnitude) เพื่อเปรียบเทียบ</p>
+        </div>
+
+        <!-- A3: history of the atom concept -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-4">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-timeline text-amber-600" aria-hidden="true"></i> ความเป็นมาของแนวคิดเกี่ยวกับอะตอม
+          </h3>
+          <ol class="relative border-l-2 border-slate-200 ml-2 space-y-4">
+            <li class="ml-5">
+              <span class="inline-block text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 rounded-full px-2.5 py-0.5">ศตวรรษที่ 5 ก่อน ค.ศ.</span>
+              <p class="text-sm text-slate-700 mt-1">นักปรัชญากรีก เช่น เดโมคริตัส (Democritus) เสนอว่าสสารประกอบด้วยหน่วยเล็กที่แบ่งแยกต่อไปไม่ได้ เรียกว่า "อะตอม" (เป็นความคิดเชิงปรัชญา ยังไม่มีการทดลองรองรับ)</p>
+            </li>
+            <li class="ml-5">
+              <span class="inline-block text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 rounded-full px-2.5 py-0.5">ค.ศ. 1803–1808</span>
+              <p class="text-sm text-slate-700 mt-1">ดอลตัน (John Dalton) เสนอทฤษฎีอะตอม: อะตอมเป็นหน่วยเล็กที่แบ่งแยกไม่ได้ ธาตุชนิดเดียวกันมีอะตอมเหมือนกัน ใช้อธิบายปฏิกิริยาเคมี</p>
+            </li>
+            <li class="ml-5">
+              <span class="inline-block text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 rounded-full px-2.5 py-0.5">ค.ศ. 1897</span>
+              <p class="text-sm text-slate-700 mt-1">ทอมสัน (J.J. Thomson) ค้นพบอิเล็กตรอน แสดงว่าอะตอมมีส่วนประกอบย่อย และเสนอแบบจำลองอะตอมที่มีอิเล็กตรอนฝังอยู่ในเนื้ออะตอมที่มีประจุบวก</p>
+            </li>
+            <li class="ml-5">
+              <span class="inline-block text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 rounded-full px-2.5 py-0.5">ค.ศ. 1900</span>
+              <p class="text-sm text-slate-700 mt-1">พลังค์ (Max Planck) เสนอว่าพลังงานของคลื่นแม่เหล็กไฟฟ้าที่วัตถุดำแผ่หรือดูดกลืนมีค่าเป็นก้อน คือ \(E = nhf\) (ควอนตัมของพลังงาน)</p>
+            </li>
+            <li class="ml-5">
+              <span class="inline-block text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 rounded-full px-2.5 py-0.5">ค.ศ. 1905</span>
+              <p class="text-sm text-slate-700 mt-1">ไอน์สไตน์ (Albert Einstein) อธิบายปรากฏการณ์โฟโตอิเล็กทริก (ที่เฮิรตซ์พบเมื่อ ค.ศ. 1887) ด้วยแนวคิดว่าแสงเป็นก้อนพลังงาน \(hf\) เรียกว่าโฟตอน</p>
+            </li>
+            <li class="ml-5">
+              <span class="inline-block text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 rounded-full px-2.5 py-0.5">ค.ศ. 1909–1911</span>
+              <p class="text-sm text-slate-700 mt-1">การทดลองกระเจิงอนุภาคแอลฟาด้วยแผ่นทองคำบาง นำไปสู่แบบจำลองอะตอมของรัทเทอร์ฟอร์ด (Ernest Rutherford): อะตอมมีนิวเคลียสขนาดเล็กที่มีประจุบวกอยู่ตรงกลาง</p>
+            </li>
+            <li class="ml-5">
+              <span class="inline-block text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 rounded-full px-2.5 py-0.5">ค.ศ. 1913</span>
+              <p class="text-sm text-slate-700 mt-1">โบร์ (Niels Bohr) เสนอทฤษฎีอะตอมไฮโดรเจน: อิเล็กตรอนอยู่ในวงโคจรที่มีพลังงานเฉพาะบางค่า อธิบายสเปกตรัมแบบเส้นได้</p>
+            </li>
+            <li class="ml-5">
+              <span class="inline-block text-xs font-bold bg-cyan-100 text-cyan-900 border border-cyan-300 rounded-full px-2.5 py-0.5">ค.ศ. 1924</span>
+              <p class="text-sm text-slate-700 mt-1">เดอบรอยล์ (Louis de Broglie) เสนอว่าอนุภาคก็แสดงสมบัติของคลื่นได้ → <strong>หัวข้อ 19.3.1 (PART B)</strong></p>
+            </li>
+            <li class="ml-5">
+              <span class="inline-block text-xs font-bold bg-cyan-100 text-cyan-900 border border-cyan-300 rounded-full px-2.5 py-0.5">ค.ศ. 1925–1927</span>
+              <p class="text-sm text-slate-700 mt-1">นักฟิสิกส์หลายคน (เช่น ไฮเซนเบิร์ก ชเรอดิงเงอร์) พัฒนากลศาสตร์ควอนตัม และการทดลองของเดวิสสัน–เจอร์เมอร์ (ค.ศ. 1927) แสดงการเลี้ยวเบนของอิเล็กตรอน → <strong>หัวข้อ 19.3.2 (PART C)</strong></p>
+            </li>
+          </ol>
+        </div>
+
+        <!-- A4: recap of 19.1 and 19.2 -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-4">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-rotate-left text-emerald-600" aria-hidden="true"></i> ทบทวนสาระสำคัญจากบทที่ 19.1 และ 19.2
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+              <div class="font-bold text-sm text-slate-900">19.1 สมมติฐานของพลังค์และทฤษฎีอะตอมของโบร์</div>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                <li>พลังงานของคลื่นแม่เหล็กไฟฟ้าที่แผ่หรือดูดกลืนเป็นจำนวนเต็มเท่าของ \(hf\): \(E = nhf\)</li>
+                <li>อิเล็กตรอนในอะตอมไฮโดรเจนอยู่ในวงโคจรเฉพาะบางค่า (\(mvr = n\hbar\)) และมีพลังงานเฉพาะบางค่า</li>
+                <li>เมื่ออิเล็กตรอนเปลี่ยนวงโคจร จะรับหรือปล่อยโฟตอนที่มีพลังงาน \(hf = E_i - E_f\) เกิดสเปกตรัมแบบเส้น</li>
+              </ul>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+              <div class="font-bold text-sm text-slate-900">19.2 ปรากฏการณ์โฟโตอิเล็กทริก</div>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                <li>แสงที่มีความถี่ \(f \ge f_0\) ทำให้อิเล็กตรอนหลุดจากผิวโลหะ (โฟโตอิเล็กตรอน)</li>
+                <li>แสงประกอบด้วยโฟตอน พลังงานโฟตอน \(E = hf\) และฟังก์ชันงาน \(W = hf_0\)</li>
+                <li>พลังงานจลน์สูงสุดของโฟโตอิเล็กตรอน \(E_{k,\max} = hf - W = eV_s\)</li>
+              </ul>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600">นี่เป็นเพียงบทสรุปสั้น ๆ รายละเอียดและแบบฝึกหัดของ 19.1 และ 19.2 อยู่ในสื่อการเรียนรู้ของหัวข้อนั้น ๆ</p>
+        </div>
+
+        <!-- A5: bridge to duality -->
+        <div class="rounded-2xl p-5 md:p-6 border border-indigo-300 bg-indigo-50 space-y-3">
+          <h3 class="text-base font-bold text-indigo-900 flex items-center gap-2">
+            <i class="fa-solid fa-link" aria-hidden="true"></i> จากโฟโตอิเล็กทริกสู่ทวิภาวะของคลื่นและอนุภาค
+          </h3>
+          <p class="text-sm text-indigo-950 leading-relaxed">
+            เรารู้จากการแทรกสอดและการเลี้ยวเบนว่าแสงเป็นคลื่น แต่ปรากฏการณ์โฟโตอิเล็กทริกแสดงว่าแสงยังมีสมบัติของ<strong>อนุภาค</strong>ได้ด้วย
+            (โฟตอนแต่ละก้อนมีพลังงาน \(E = hf\) และมีโมเมนตัม \(p = \frac{h}{\lambda}\) <span class="text-xs">— ข้อมูลเสริม</span>)
+          </p>
+          <p class="text-sm text-indigo-950 leading-relaxed">
+            <strong>คำถามต่อไป:</strong> ถ้าคลื่นแสดงสมบัติของอนุภาคได้ แล้ว<strong>อนุภาค</strong> เช่น อิเล็กตรอน จะแสดงสมบัติของ<strong>คลื่น</strong>ได้หรือไม่?
+          </p>
+          <button type="button" onclick="openLearnPart('part-b')"
+            class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold rounded-lg transition cursor-pointer inline-flex items-center gap-2">
+            ไปที่ PART B: สมมติฐานของเดอบรอยล์ <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           PART B — 19.3.1 สมมติฐานของเดอบรอยล์
+           ====================================================================== -->
+      <div id="learn-tab-part-b" role="tabpanel" aria-labelledby="btn-tab-part-b" tabindex="0" class="hidden space-y-6">
+
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-lg font-bold text-cyan-700 flex items-center gap-2">
+            <i class="fa-solid fa-wave-square" aria-hidden="true"></i> PART B · 19.3.1 สมมติฐานของเดอบรอยล์
+          </h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            ใน ค.ศ. 1924 หลุยส์ เดอ บรอยล์ (Louis de Broglie) นักฟิสิกส์ชาวฝรั่งเศส เสนอว่า ถ้าแสงซึ่งเป็นคลื่นแสดงสมบัติของอนุภาคได้
+            อนุภาคที่มีมวล เช่น อิเล็กตรอน ก็ควรแสดงสมบัติของคลื่นได้เช่นกัน อนุภาคที่มีโมเมนตัม \(p\) จะเกี่ยวข้องกับคลื่นที่มี
+            <strong>ความยาวคลื่นเดอบรอยล์ (de Broglie wavelength)</strong> และเรียกข้อเสนอนี้ว่า
+            <strong>สมมติฐานของเดอบรอยล์ (de Broglie hypothesis)</strong>
+          </p>
+        </div>
+
+        <!-- B2: equations -->
+        <div class="sim-formula-box rounded-2xl p-4 md:p-5 space-y-3">
+          <div class="sim-formula-title">สูตรสำคัญ: ความยาวคลื่นเดอบรอยล์</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="sim-formula-item">
+              <div class="sim-formula-label">ความสัมพันธ์ทั่วไป (de Broglie relation)</div>
+              <div class="sim-formula-math">\( \lambda = \dfrac{h}{p} \)</div>
+            </div>
+            <div class="sim-formula-item">
+              <div class="sim-formula-label">เมื่อ \(v \ll c\) ใช้ \(p = mv\) (ไม่คิดผลเชิงสัมพัทธภาพ)</div>
+              <div class="sim-formula-math-accent">\( \lambda = \dfrac{h}{mv} \)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-4">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-table text-indigo-600" aria-hidden="true"></i> ตัวแปร หน่วย และค่าคงตัว
+          </h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm text-left border-collapse">
+              <caption class="sr-only">ตัวแปร ความหมาย และหน่วย SI ในสมการของเดอบรอยล์</caption>
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th scope="col" class="p-3 font-bold">สัญลักษณ์</th>
+                  <th scope="col" class="p-3 font-bold">ความหมาย</th>
+                  <th scope="col" class="p-3 font-bold">หน่วย SI</th>
+                  <th scope="col" class="p-3 font-bold">ค่า / หมายเหตุ</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="p-3">\(\lambda\)</td><td class="p-3">ความยาวคลื่นเดอบรอยล์</td><td class="p-3">m</td><td class="p-3 text-slate-700">คำนวณได้</td></tr>
+                <tr><td class="p-3">\(h\)</td><td class="p-3">ค่าคงตัวของพลังค์</td><td class="p-3">J·s</td><td class="p-3 text-slate-700">\(6.626 \times 10^{-34}\text{ J}\cdot\text{s}\)</td></tr>
+                <tr><td class="p-3">\(p\)</td><td class="p-3">ขนาดของโมเมนตัม</td><td class="p-3">kg·m/s</td><td class="p-3 text-slate-700">\(p = mv\) เมื่อ \(v \ll c\)</td></tr>
+                <tr><td class="p-3">\(m\)</td><td class="p-3">มวลของอนุภาคหรือวัตถุ</td><td class="p-3">kg</td><td class="p-3 text-slate-700">อิเล็กตรอน \(9.109 \times 10^{-31}\text{ kg}\) · โปรตอน \(1.67 \times 10^{-27}\text{ kg}\)</td></tr>
+                <tr><td class="p-3">\(v\)</td><td class="p-3">อัตราเร็ว</td><td class="p-3">m/s</td><td class="p-3 text-slate-700">\(c = 3.00 \times 10^{8}\text{ m/s}\) เป็นอัตราเร็วแสง</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-sm text-slate-800 overflow-x-auto">
+            <strong>ตรวจสอบหน่วย:</strong>
+            \[ \dfrac{\text{J}\cdot\text{s}}{\text{kg}\cdot\text{m/s}} = \dfrac{\text{kg}\cdot\text{m}^2/\text{s}}{\text{kg}\cdot\text{m/s}} = \text{m} \]
+          </div>
+        </div>
+
+        <!-- B3: reading the equation -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-magnifying-glass-chart text-purple-600" aria-hidden="true"></i> อ่านสมการให้เข้าใจ: โมเมนตัมกับความยาวคลื่น
+          </h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            \(\lambda\) ขึ้นอยู่กับ<strong>โมเมนตัม</strong>เท่านั้น: โมเมนตัมมาก → ความยาวคลื่นสั้น (\(\lambda \propto \frac{1}{p}\))
+          </p>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm text-left border-collapse">
+              <caption class="sr-only">ผลของมวลและอัตราเร็วต่อโมเมนตัมและความยาวคลื่นเดอบรอยล์</caption>
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th scope="col" class="p-3 font-bold">เมื่อ</th>
+                  <th scope="col" class="p-3 font-bold">โมเมนตัม \(p\)</th>
+                  <th scope="col" class="p-3 font-bold">ความยาวคลื่น \(\lambda\)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="p-3">มวลมากขึ้น (อัตราเร็วเท่าเดิม)</td><td class="p-3">มากขึ้น</td><td class="p-3 font-semibold">สั้นลง</td></tr>
+                <tr><td class="p-3">อัตราเร็วมากขึ้น (มวลเท่าเดิม)</td><td class="p-3">มากขึ้น</td><td class="p-3 font-semibold">สั้นลง</td></tr>
+                <tr><td class="p-3">อนุภาค 2 ชนิดมีโมเมนตัมเท่ากัน</td><td class="p-3">เท่ากัน</td><td class="p-3 font-semibold">เท่ากัน</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- B3b: limitations -->
+        <div class="rounded-2xl p-5 md:p-6 border border-amber-300 bg-amber-50 space-y-2">
+          <h3 class="text-base font-bold text-amber-950 flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-amber-700" aria-hidden="true"></i> ขอบเขตและข้อจำกัดของสูตร \(\lambda = h/(mv)\)
+          </h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-amber-950">
+            <li>\(p = mv\) เป็นสูตรแบบไม่สัมพัทธภาพ ใช้ได้ดีเมื่ออัตราเร็วน้อยกว่าอัตราเร็วแสงมาก: ที่ \(v = 0.1c\) ค่าโมเมนตัมคลาดเคลื่อนประมาณ 0.5% และที่ \(v \approx 0.24c\) คลาดเคลื่อนประมาณ 3%</li>
+            <li>สำหรับอนุภาคที่เร็วมาก ๆ ต้องใช้โมเมนตัมเชิงสัมพัทธภาพ ซึ่งอยู่นอกขอบเขตของบทเรียนนี้ (ความสัมพันธ์ \(\lambda = h/p\) ยังใช้ได้ แต่ค่า \(p\) ต้องหาด้วยวิธีที่ถูกต้อง)</li>
+            <li>ถ้าวัตถุหยุดนิ่ง (\(p = 0\)) จะไม่มีความยาวคลื่นเดอบรอยล์ที่เป็นค่าจำกัด (\(\lambda \to \infty\))</li>
+            <li>ใช้เฉพาะ<strong>ขนาด</strong>ของโมเมนตัม ไม่คิดทิศทาง และต้องใช้หน่วย SI (kg, m/s) เสมอ</li>
+          </ul>
+        </div>
+
+        <!-- B4: worked examples (rendered from the Physics Domain) -->
+        <div class="space-y-3">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-calculator text-emerald-600" aria-hidden="true"></i> ตัวอย่างการคำนวณพร้อมหน่วย
+          </h3>
+          <p class="text-sm text-slate-700">ตัวอย่างที่ 1–3 ตรงกับโจทย์แบบฝึกหัด 19.3 ข้อ 1, 2 และ 4 ของ สสวท. ส่วนตัวอย่างที่ 4 เป็นตัวอย่างเพิ่มเติมที่ผู้พัฒนาสร้างขึ้นเพื่อเชื่อมสู่การทดลองของเดวิสสัน–เจอร์เมอร์ (ไม่ได้มาจากหนังสือเรียน) ค่าทุกค่าคำนวณจากสูตรในโมดูลฟิสิกส์ของโปรเจกต์</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div data-worked-example="proton" data-example-label="ตัวอย่างที่ 1"
+              class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 min-w-0"></div>
+            <div data-worked-example="race-car" data-example-label="ตัวอย่างที่ 2"
+              class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 min-w-0"></div>
+            <div data-worked-example="ball" data-example-label="ตัวอย่างที่ 3"
+              class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 min-w-0"></div>
+            <div data-worked-example="electron-54v" data-example-label="ตัวอย่างที่ 4"
+              class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 min-w-0"></div>
+          </div>
+        </div>
+
+        <!-- B5: atomic particles vs everyday objects -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-ruler-horizontal text-cyan-600" aria-hidden="true"></i> เปรียบเทียบ: อนุภาคระดับอะตอม กับวัตถุในชีวิตประจำวัน
+          </h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            วัตถุในชีวิตประจำวันมีมวลมาก \(p\) จึงมีค่ามาก ทำให้ \(\lambda\) เล็กมากจนสังเกตสมบัติคลื่นไม่ได้
+            ส่วนอนุภาคระดับอะตอมมีมวลน้อย \(\lambda\) จึงอยู่ในระดับเดียวกับระยะห่างระหว่างอะตอม สมบัติคลื่นจึงปรากฏชัดเมื่อเกิดการเลี้ยวเบน
+          </p>
+          <div data-wavelength-scale class="space-y-2"></div>
+        </div>
+
+        <!-- B6: think further -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-lightbulb text-amber-500" aria-hidden="true"></i> ชวนคิด
+          </h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            จงเปรียบเทียบความยาวคลื่นเดอบรอยล์ของอิเล็กตรอน (\(m_e = 9.11 \times 10^{-31}\text{ kg}\))
+            กับโปรตอน (\(m_p = 1.67 \times 10^{-27}\text{ kg}\)) เมื่อ (ก) อัตราเร็วเท่ากัน (ข) โมเมนตัมเท่ากัน (ค) พลังงานจลน์เท่ากัน
+          </p>
+          <details class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
+            <summary class="cursor-pointer font-semibold text-blue-700">ดูแนวคำตอบ</summary>
+            <ul class="list-disc pl-5 mt-2 space-y-1.5">
+              <li><strong>(ก) อัตราเร็วเท่ากัน:</strong> อิเล็กตรอนมีมวลน้อยกว่า จึงมีโมเมนตัมน้อยกว่า \(\lambda_e > \lambda_p\)
+                (\(\lambda_e/\lambda_p = m_p/m_e \approx 1.8 \times 10^{3}\) เท่า)</li>
+              <li><strong>(ข) โมเมนตัมเท่ากัน:</strong> \(\lambda = h/p\) เท่ากัน จึง \(\lambda_e = \lambda_p\)</li>
+              <li><strong>(ค) พลังงานจลน์เท่ากัน:</strong> จาก \(E_k = \frac{p^2}{2m}\) ได้ \(p = \sqrt{2mE_k}\) อิเล็กตรอนมีมวลน้อยกว่าจึงมี \(p\) น้อยกว่า
+                \(\lambda_e > \lambda_p\) (\(\lambda_e/\lambda_p = \sqrt{m_p/m_e} \approx 43\) เท่า)</li>
+            </ul>
+          </details>
+        </div>
+
+        <!-- B7: Davisson-Germer introduction -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-bullseye text-rose-600" aria-hidden="true"></i> บทนำ: การทดลองของเดวิสสัน–เจอร์เมอร์ (Davisson–Germer)
+          </h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            ใน ค.ศ. 1927 เดวิสสัน (Clinton Davisson) และเจอร์เมอร์ (Lester Germer) ยิงลำอิเล็กตรอนที่ถูกเร่งด้วยความต่างศักย์ประมาณ 54 V ไปที่ผลึกนิกเกิล
+            แล้ววัดความเข้มของอิเล็กตรอนที่กระเจิงออกมาที่มุมต่าง ๆ พบว่าความเข้มสูงมากที่มุมจำเพาะ (ประมาณ 50°)
+            ซึ่งเป็นรูปแบบเดียวกับการเลี้ยวเบนและแทรกสอดของคลื่นที่สะท้อนจากแถวอะตอมในผลึก
+            ความยาวคลื่นที่ได้จากรูปแบบการเลี้ยวเบนสอดคล้องกับ \(\lambda = h/p\) ของเดอบรอยล์ จึงเป็นหลักฐานสนับสนุนสมมติฐานของเดอบรอยล์
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+            <li>การเลี้ยวเบนสังเกตได้ชัดเมื่อความยาวคลื่นใกล้เคียงหรือมากกว่าขนาดช่องที่คลื่นผ่าน (ระยะห่างระหว่างอะตอมในผลึกอยู่ในระดับ \(10^{-10}\) m)</li>
+            <li>อิเล็กตรอน 54 V มี \(\lambda \approx 0.167\) nm (ตัวอย่างที่ 4) จึงอยู่ในระดับที่เลี้ยวเบนจากผลึกได้</li>
+          </ul>
+          <div class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-3 text-sm text-slate-700 flex items-center gap-2"
+            data-availability="unavailable">
+            <i class="fa-solid fa-lock text-slate-500" aria-hidden="true"></i>
+            <span>อินโฟกราฟิกและการจำลองการทดลอง Davisson–Germer: <strong>เร็ว ๆ นี้ (ยังไม่เปิดให้ใช้งาน)</strong></span>
+          </div>
+        </div>
+
+        <!-- B8: misconceptions -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-circle-question text-rose-600" aria-hidden="true"></i> ความเข้าใจคลาดเคลื่อนที่พบบ่อย (PART B)
+          </h3>
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 rounded-xl border border-slate-200 overflow-hidden">
+              <div class="bg-rose-50 p-4 text-sm text-rose-950 space-y-1">
+                <div class="font-bold text-rose-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> ความเข้าใจคลาดเคลื่อน</div>
+                <p>"อิเล็กตรอนในอะตอมโคจรตามเส้นทางที่ชัดเจนเหมือนดาวเคราะห์ จึงไม่แสดงพฤติกรรมของคลื่น"</p>
+              </div>
+              <div class="bg-emerald-50 p-4 text-sm text-emerald-950 space-y-1">
+                <div class="font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> แนวคิดที่ถูกต้อง</div>
+                <p>พฤติกรรมของอิเล็กตรอนในระดับอะตอมเป็นไปตามฟิสิกส์ควอนตัม ไม่สามารถระบุเส้นทางการเคลื่อนที่ที่ชัดเจนได้ จึงแสดงพฤติกรรมคล้ายคลื่นได้</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 rounded-xl border border-slate-200 overflow-hidden">
+              <div class="bg-rose-50 p-4 text-sm text-rose-950 space-y-1">
+                <div class="font-bold text-rose-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> ความเข้าใจคลาดเคลื่อน</div>
+                <p>"อิเล็กตรอนเป็นอนุภาคเท่านั้น ไม่เป็นคลื่น"</p>
+              </div>
+              <div class="bg-emerald-50 p-4 text-sm text-emerald-950 space-y-1">
+                <div class="font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> แนวคิดที่ถูกต้อง</div>
+                <p>อิเล็กตรอนนอกจากแสดงสมบัติของอนุภาคแล้ว ยังแสดงสมบัติของคลื่นได้ เช่น การเลี้ยวเบนผ่านผลึก</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 rounded-xl border border-slate-200 overflow-hidden">
+              <div class="bg-rose-50 p-4 text-sm text-rose-950 space-y-1">
+                <div class="font-bold text-rose-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> ความเข้าใจคลาดเคลื่อน</div>
+                <p>"วัตถุขนาดใหญ่ เช่น ลูกบอล รถยนต์ ไม่มีคลื่นเดอบรอยล์"</p>
+              </div>
+              <div class="bg-emerald-50 p-4 text-sm text-emerald-950 space-y-1">
+                <div class="font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> แนวคิดที่ถูกต้อง</div>
+                <p>วัตถุทุกชนิดที่เคลื่อนที่มีความยาวคลื่นเดอบรอยล์ แต่สำหรับวัตถุขนาดใหญ่ค่านี้เล็กมากจนสังเกตหรือวัดไม่ได้ด้วยเครื่องมือที่ทราบในปัจจุบัน</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 rounded-xl border border-slate-200 overflow-hidden">
+              <div class="bg-rose-50 p-4 text-sm text-rose-950 space-y-1">
+                <div class="font-bold text-rose-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> ความเข้าใจคลาดเคลื่อน</div>
+                <p>"ยิ่งเคลื่อนที่เร็ว ความยาวคลื่นเดอบรอยล์ยิ่งยาว"</p>
+              </div>
+              <div class="bg-emerald-50 p-4 text-sm text-emerald-950 space-y-1">
+                <div class="font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> แนวคิดที่ถูกต้อง</div>
+                <p>\(\lambda = h/p\) ดังนั้นยิ่งเร็ว (โมเมนตัมมาก) ความยาวคลื่นยิ่ง<strong>สั้น</strong></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           PART C — 19.3.2 กลศาสตร์ควอนตัมและทวิภาวะของคลื่นและอนุภาค
+           ====================================================================== -->
+      <div id="learn-tab-part-c" role="tabpanel" aria-labelledby="btn-tab-part-c" tabindex="0" class="hidden space-y-6">
+
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-lg font-bold text-cyan-700 flex items-center gap-2">
+            <i class="fa-solid fa-circle-nodes" aria-hidden="true"></i> PART C · 19.3.2 กลศาสตร์ควอนตัมและทวิภาวะของคลื่นและอนุภาค
+          </h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            จากแนวคิดของไอน์สไตน์ (แสงแสดงสมบัติของอนุภาคได้) และของเดอบรอยล์ (อนุภาคแสดงสมบัติของคลื่นได้) สรุปได้ว่า
+            <strong>คลื่นแสดงสมบัติของอนุภาคได้ และอนุภาคแสดงสมบัติของคลื่นได้</strong> เรียกสมบัตินี้ว่า
+            <strong>ทวิภาวะของคลื่นและอนุภาค (wave–particle duality)</strong>
+          </p>
+        </div>
+
+        <!-- C1/C2/C3: light and matter -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-sun text-amber-500" aria-hidden="true"></i> สมบัติคลื่นและสมบัติอนุภาคของแสง และของสสาร
+          </h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            ทั้งแสงและสสารต่างมีการทดลองที่แสดงสมบัติของคลื่น และการทดลองที่แสดงสมบัติของอนุภาค
+          </p>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm text-left border-collapse">
+              <caption class="sr-only">เปรียบเทียบการทดลองที่แสดงสมบัติคลื่นและสมบัติอนุภาคของแสงและอิเล็กตรอน</caption>
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th scope="col" class="p-3 font-bold w-1/5"></th>
+                  <th scope="col" class="p-3 font-bold w-2/5 text-cyan-300">การทดลองที่แสดงสมบัติของ<u>คลื่น</u></th>
+                  <th scope="col" class="p-3 font-bold w-2/5 text-emerald-300">การทดลองที่แสดงสมบัติของ<u>อนุภาค</u></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr>
+                  <th scope="row" class="p-3 font-bold text-slate-800">แสง</th>
+                  <td class="p-3 text-slate-700">การแทรกสอดและการเลี้ยวเบน (เช่น แสงผ่านช่องแคบ)</td>
+                  <td class="p-3 text-slate-700">ปรากฏการณ์โฟโตอิเล็กทริก: แสงเป็นก้อนพลังงาน (โฟตอน) \(E = hf\) ที่ถ่ายโอนพลังงานให้อิเล็กตรอนทีละ 1 ตัว</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="p-3 font-bold text-slate-800">อิเล็กตรอน (และนิวตรอน)</th>
+                  <td class="p-3 text-slate-700">การเลี้ยวเบนและแทรกสอด เช่น อิเล็กตรอนเลี้ยวเบนผ่านผลึกนิกเกิล (การทดลองของเดวิสสัน–เจอร์เมอร์) นิวตรอนก็เลี้ยวเบนและแทรกสอดได้</td>
+                  <td class="p-3 text-slate-700">การตรวจวัดแต่ละครั้งพบอิเล็กตรอนเป็น "ก้อน" เดียวที่ตำแหน่งหนึ่ง มีมวล \(m_e\) และประจุ \(e\)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- C4: interference and diffraction -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-water text-blue-600" aria-hidden="true"></i> การแทรกสอดและการเลี้ยวเบน: ลายเซ็นของคลื่น
+          </h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+            <li>การเลี้ยวเบนของคลื่นผ่านช่องแคบสังเกตได้ง่ายเมื่อความยาวคลื่นมีค่ามากกว่าหรือใกล้เคียงกับความกว้างของช่อง</li>
+            <li>เมื่อพบรูปแบบการเลี้ยวเบนหรือแทรกสอด (บริเวณสว่างสลับมืด) แสดงว่าสิ่งนั้นแสดงสมบัติของ<strong>คลื่น</strong></li>
+            <li>การที่อิเล็กตรอนให้รูปแบบการเลี้ยวเบนคล้ายแสง จึงเป็นหลักฐานว่าอิเล็กตรอนแสดงสมบัติของคลื่น</li>
+            <li>วัตถุขนาดใหญ่มี \(\lambda\) เล็กกว่าช่องแคบทุกช่องที่เป็นไปได้มาก จึงไม่เห็นการเลี้ยวเบน</li>
+          </ul>
+        </div>
+
+        <!-- C5: introduction to quantum mechanics -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-atom text-indigo-600" aria-hidden="true"></i> บทนำสู่กลศาสตร์ควอนตัม (quantum mechanics)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-[1fr_14rem] gap-4 items-center">
+            <div class="space-y-2 text-sm text-slate-700 leading-relaxed">
+              <p>
+                ทวิภาวะของคลื่นและอนุภาคเป็นรากฐานของ<strong>กลศาสตร์ควอนตัม</strong> ซึ่งเป็นสาขาของฟิสิกส์ที่ศึกษาธรรมชาติในระดับอะตอมและเล็กกว่า
+                และนำไปประยุกต์ใช้ประโยชน์ได้อย่างกว้างขวาง
+              </p>
+              <p>
+                ตามกลศาสตร์ควอนตัม <strong>ไม่สามารถระบุเส้นทางการเคลื่อนที่ที่ชัดเจนของอิเล็กตรอนในอะตอมได้</strong>
+                แต่บอกได้ว่ามีโอกาสพบอิเล็กตรอนในบริเวณใดมากน้อยเพียงใด ภาพที่ได้เรียกว่า
+                <strong>แบบจำลองกลุ่มหมอกอิเล็กตรอน (electron cloud)</strong> บริเวณที่หมอกทึบคือบริเวณที่มีโอกาสพบอิเล็กตรอนสูง
+                (วงโคจรของโบร์จึงเป็นภาพประมาณที่ช่วยให้เข้าใจระดับพลังงาน ไม่ใช่เส้นทางจริงของอิเล็กตรอน)
+              </p>
+              <p class="text-xs text-slate-600">ระดับ ม.6 ไม่เรียนสมการของชเรอดิงเงอร์หรือคณิตศาสตร์ขั้นสูงของกลศาสตร์ควอนตัม</p>
+            </div>
+            <svg viewBox="0 0 160 160" class="w-44 h-44 mx-auto" role="img"
+              aria-label="ภาพประกอบกลุ่มหมอกอิเล็กตรอน: จุดนิวเคลียสอยู่ตรงกลาง รอบ ๆ มีหมอกที่ทึบใกล้นิวเคลียสและจางลงเมื่อไกลออกไป">
+              <defs>
+                <radialGradient id="electronCloud" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="0%" stop-color="#6366f1" stop-opacity="0.85" />
+                  <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle cx="80" cy="80" r="76" fill="url(#electronCloud)" />
+              <circle cx="80" cy="80" r="4" fill="#0f172a" />
+              <text x="80" y="102" fill="#0f172a" font-size="9" font-family="Prompt" text-anchor="middle">นิวเคลียส</text>
+              <text x="80" y="152" fill="#334155" font-size="9" font-family="Prompt" text-anchor="middle">หมอกทึบ = โอกาสพบอิเล็กตรอนสูง</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- C6: role of experiments -->
+        <div class="rounded-2xl p-5 md:p-6 border border-indigo-300 bg-indigo-50 space-y-3">
+          <h3 class="text-base font-bold text-indigo-900 flex items-center gap-2">
+            <i class="fa-solid fa-flask-vial" aria-hidden="true"></i> บทบาทของการทดลองในการสังเกตสมบัติของระบบควอนตัม
+          </h3>
+          <p class="text-sm text-indigo-950 leading-relaxed">
+            อิเล็กตรอนไม่แสดงสมบัติของคลื่นและของอนุภาค<strong>อย่างเด่นชัดพร้อมกัน</strong>ในการทดลองเดียว
+            เราจะเห็นว่าเป็นคลื่นหรืออนุภาคก็ต่อเมื่อออกแบบการทดลองให้อิเล็กตรอนแสดงพฤติกรรมนั้นออกมา:
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-indigo-950">
+            <li>การทดลองเลี้ยวเบนผ่านผลึก → เห็นพฤติกรรมแบบ<strong>คลื่น</strong></li>
+            <li>การตรวจจับอิเล็กตรอนที่ตำแหน่งหนึ่ง → เห็นพฤติกรรมแบบ<strong>อนุภาค</strong></li>
+          </ul>
+          <p class="text-sm text-indigo-950 leading-relaxed">
+            พูดอย่างระมัดระวัง: อิเล็กตรอนไม่ใช่ทั้ง "ลูกบอลเล็ก ๆ" แบบฟิสิกส์แบบฉบับ และไม่ใช่ "คลื่นน้ำ" แต่เป็น<strong>วัตถุควอนตัม</strong>
+            ที่เมื่อใช้การทดลองต่างชนิดสังเกต จะแสดงพฤติกรรมคล้ายคลื่นหรือคล้ายอนุภาคต่างกันไป
+          </p>
+        </div>
+
+        <!-- C7: misconceptions -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-circle-question text-rose-600" aria-hidden="true"></i> ความเข้าใจคลาดเคลื่อนที่พบบ่อย (PART C)
+          </h3>
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 rounded-xl border border-slate-200 overflow-hidden">
+              <div class="bg-rose-50 p-4 text-sm text-rose-950 space-y-1">
+                <div class="font-bold text-rose-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> ความเข้าใจคลาดเคลื่อน</div>
+                <p>"อิเล็กตรอนเปลี่ยนร่างไปมาระหว่างการเป็นคลื่นกับการเป็นอนุภาค เหมือนสลับโหมด"</p>
+              </div>
+              <div class="bg-emerald-50 p-4 text-sm text-emerald-950 space-y-1">
+                <div class="font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> แนวคิดที่ถูกต้อง</div>
+                <p>อิเล็กตรอนเป็นวัตถุควอนตัมชนิดเดียว สมบัติที่เห็นเด่นชัดขึ้นกับการทดลองที่ใช้สังเกต ไม่ได้หมายความว่ามัน "กลายเป็น" คลื่นหรืออนุภาคแบบฟิสิกส์แบบฉบับ</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 rounded-xl border border-slate-200 overflow-hidden">
+              <div class="bg-rose-50 p-4 text-sm text-rose-950 space-y-1">
+                <div class="font-bold text-rose-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> ความเข้าใจคลาดเคลื่อน</div>
+                <p>"อิเล็กตรอนวิ่งส่ายเป็นเส้นโค้งรูปคลื่นไซน์ ความยาวคลื่นเดอบรอยล์คือระยะห่างของยอดคลื่นบนเส้นทางนั้น"</p>
+              </div>
+              <div class="bg-emerald-50 p-4 text-sm text-emerald-950 space-y-1">
+                <div class="font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> แนวคิดที่ถูกต้อง</div>
+                <p>คลื่นเดอบรอยล์ไม่ใช่เส้นทางการเคลื่อนที่ของอนุภาค ตามกลศาสตร์ควอนตัมไม่สามารถระบุเส้นทางที่ชัดเจนได้ คลื่นนี้เกี่ยวข้องกับโอกาสที่จะตรวจพบอนุภาคในแต่ละบริเวณ</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 rounded-xl border border-slate-200 overflow-hidden">
+              <div class="bg-rose-50 p-4 text-sm text-rose-950 space-y-1">
+                <div class="font-bold text-rose-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> ความเข้าใจคลาดเคลื่อน</div>
+                <p>"คลื่นเดอบรอยล์เป็นคลื่นแม่เหล็กไฟฟ้า (หรือคลื่นที่เกิดจากการสั่นของตัวกลาง) เหมือนคลื่นแสงหรือคลื่นน้ำ"</p>
+              </div>
+              <div class="bg-emerald-50 p-4 text-sm text-emerald-950 space-y-1">
+                <div class="font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> แนวคิดที่ถูกต้อง</div>
+                <p>คลื่นเดอบรอยล์เป็นแนวคิดทางกลศาสตร์ควอนตัมของอนุภาคที่มีมวล ไม่ใช่คลื่นแม่เหล็กไฟฟ้า และไม่ต้องมีตัวกลางสั่น</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 rounded-xl border border-slate-200 overflow-hidden">
+              <div class="bg-rose-50 p-4 text-sm text-rose-950 space-y-1">
+                <div class="font-bold text-rose-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> ความเข้าใจคลาดเคลื่อน</div>
+                <p>"ทวิภาวะใช้ได้เฉพาะกับอิเล็กตรอนหรือสิ่งที่เล็กมากเท่านั้น"</p>
+              </div>
+              <div class="bg-emerald-50 p-4 text-sm text-emerald-950 space-y-1">
+                <div class="font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> แนวคิดที่ถูกต้อง</div>
+                <p>ทวิภาวะใช้กับทั้งแสงและสสารทุกชนิด (นิวตรอนก็เลี้ยวเบนได้) เพียงแต่สมบัติคลื่นของวัตถุใหญ่ \(\lambda\) เล็กมากจนสังเกตไม่ได้</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           PART D — ฟิสิกส์ในชีวิตประจำวัน
+           ====================================================================== -->
+      <div id="learn-tab-part-d" role="tabpanel" aria-labelledby="btn-tab-part-d" tabindex="0" class="hidden space-y-6">
+
+        <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-lg font-bold text-cyan-700 flex items-center gap-2">
+            <i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> PART D · ฟิสิกส์ในชีวิตประจำวัน
+          </h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            ความรู้ด้านฟิสิกส์อะตอมและกลศาสตร์ควอนตัมถูกนำไปสร้างเทคโนโลยีรอบตัวเรา 7 ตัวอย่างต่อไปนี้แต่ละอย่างอธิบายว่า
+            เทคโนโลยีทำอะไร ใช้หลักฟิสิกส์อะไร ฟิสิกส์อะตอมหรือควอนตัมมีส่วนอย่างไร และเกี่ยวข้องกับชีวิตประจำวันอย่างไร
+          </p>
+          <div class="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 flex items-start gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-amber-700 mt-0.5" aria-hidden="true"></i>
+            <span><strong>ข้อควรระวัง:</strong> เทคโนโลยีเหล่านี้ใช้หลักควอนตัม<strong>คนละแบบ</strong>
+              ไม่ได้ทำงานด้วยความยาวคลื่นเดอบรอยล์เหมือนกันทั้งหมด มีเพียงกล้องจุลทรรศน์อิเล็กตรอนที่ใช้ความยาวคลื่นเดอบรอยล์ของอิเล็กตรอนโดยตรง</span>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm text-left border-collapse">
+              <caption class="sr-only">สรุปแนวคิดควอนตัมหลักของแต่ละเทคโนโลยี และว่าใช้ความยาวคลื่นเดอบรอยล์โดยตรงหรือไม่</caption>
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th scope="col" class="p-3 font-bold">เทคโนโลยี</th>
+                  <th scope="col" class="p-3 font-bold">แนวคิดควอนตัมหลักที่เกี่ยวข้อง</th>
+                  <th scope="col" class="p-3 font-bold">ใช้ความยาวคลื่นเดอบรอยล์โดยตรง?</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><th scope="row" class="p-3 font-bold text-slate-800">1. สมาร์ตโฟน</th><td class="p-3 text-slate-700">แถบพลังงานของอิเล็กตรอนในสารกึ่งตัวนำ, การทะลุผ่านกำแพงศักย์ (หน่วยความจำแฟลช)</td><td class="p-3">ไม่โดยตรง</td></tr>
+                <tr><th scope="row" class="p-3 font-bold text-slate-800">2. LED</th><td class="p-3 text-slate-700">ระดับ/แถบพลังงานและการปล่อยโฟตอน</td><td class="p-3">ไม่</td></tr>
+                <tr><th scope="row" class="p-3 font-bold text-slate-800">3. เซลล์สุริยะ</th><td class="p-3 text-slate-700">โฟตอนพลังงาน \(hf \ge E_g\) สร้างคู่อิเล็กตรอน–โฮล</td><td class="p-3">ไม่</td></tr>
+                <tr class="bg-cyan-50"><th scope="row" class="p-3 font-bold text-slate-800">4. กล้องจุลทรรศน์อิเล็กตรอน</th><td class="p-3 text-slate-700">คลื่นเดอบรอยล์ของอิเล็กตรอน \(\lambda = h/p\)</td><td class="p-3 font-bold text-cyan-800">ใช่</td></tr>
+                <tr><th scope="row" class="p-3 font-bold text-slate-800">5. เลเซอร์</th><td class="p-3 text-slate-700">ระดับพลังงานของอะตอม และการเปล่งแสงเร้า (stimulated emission)</td><td class="p-3">ไม่</td></tr>
+                <tr><th scope="row" class="p-3 font-bold text-slate-800">6. ตัวนำยวดยิ่ง</th><td class="p-3 text-slate-700">สถานะควอนตัมร่วมของอิเล็กตรอนที่จับคู่กัน</td><td class="p-3">ไม่</td></tr>
+                <tr><th scope="row" class="p-3 font-bold text-slate-800">7. สารสนเทศควอนตัม</th><td class="p-3 text-slate-700">สถานะซ้อนทับ (superposition) และการพัวพัน (entanglement)</td><td class="p-3">ไม่</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+          <!-- D1 Smartphone -->
+          <article class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 min-w-0">
+            <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-mobile-screen text-blue-600" aria-hidden="true"></i> 1. สมาร์ตโฟน (Smartphone)
+            </h4>
+            <dl class="space-y-2 text-sm">
+              <div><dt class="font-bold text-slate-800">ทำอะไร</dt><dd class="text-slate-700">ประมวลผลและเก็บข้อมูล ถ่ายภาพ แสดงภาพ และสื่อสารไร้สาย</dd></div>
+              <div><dt class="font-bold text-slate-800">หลักฟิสิกส์</dt><dd class="text-slate-700">ชิปประกอบด้วยทรานซิสเตอร์สารกึ่งตัวนำจำนวนมาก ควบคุมการไหลของกระแสไฟฟ้าด้วยสัญญาณไฟฟ้า เซนเซอร์ภาพรับแสงแล้วเปลี่ยนเป็นสัญญาณไฟฟ้า</dd></div>
+              <div><dt class="font-bold text-slate-800">ฟิสิกส์อะตอม/ควอนตัมมีส่วนอย่างไร</dt><dd class="text-slate-700">อิเล็กตรอนในผลึกสารกึ่งตัวนำมีพลังงานได้เฉพาะบางช่วง (แถบพลังงาน) ซึ่งอธิบายด้วยกลศาสตร์ควอนตัม ทำให้ออกแบบสวิตช์ขนาดจิ๋วได้ หน่วยความจำแฟลชใช้การทะลุผ่านกำแพงศักย์ของอิเล็กตรอนเพื่อเขียนและลบข้อมูล เซนเซอร์ภาพอาศัยแนวคิดโฟตอนที่ให้พลังงาน \(hf\) แก่อิเล็กตรอน</dd></div>
+              <div><dt class="font-bold text-slate-800">ในชีวิตประจำวัน</dt><dd class="text-slate-700">ถ่ายรูป ปลดล็อกหน้าจอ เก็บรูปและแอปจำนวนมากในเครื่องขนาดเล็ก</dd></div>
+            </dl>
+          </article>
+
+          <!-- D2 LED -->
+          <article class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 min-w-0">
+            <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-lightbulb text-amber-500" aria-hidden="true"></i> 2. LED (Light-Emitting Diode)
+            </h4>
+            <dl class="space-y-2 text-sm">
+              <div><dt class="font-bold text-slate-800">ทำอะไร</dt><dd class="text-slate-700">เปล่งแสงโดยใช้พลังงานไฟฟ้าน้อยกว่าหลอดไส้ ใช้เป็นไฟส่องสว่าง ไฟสัญญาณ และหน้าจอ</dd></div>
+              <div><dt class="font-bold text-slate-800">หลักฟิสิกส์</dt><dd class="text-slate-700">เมื่อให้ไบแอสไปข้างหน้ากับรอยต่อ p–n ของสารกึ่งตัวนำ อิเล็กตรอนไปรวมตัวกับโฮลแล้วปล่อยพลังงานออกมาเป็นโฟตอน</dd></div>
+              <div><dt class="font-bold text-slate-800">ฟิสิกส์อะตอม/ควอนตัมมีส่วนอย่างไร</dt><dd class="text-slate-700">พลังงานของอิเล็กตรอนมีค่าได้เฉพาะบางช่วง พลังงานโฟตอนที่ปล่อยจึงใกล้เคียงช่องว่างพลังงาน \(E_g\) ของวัสดุ (\(hf \approx E_g\)) ทำให้สีของแสงขึ้นกับวัสดุ ต่อยอดจากแนวคิดระดับพลังงานและ \(hf = E_i - E_f\) ใน 19.1</dd></div>
+              <div><dt class="font-bold text-slate-800">ในชีวิตประจำวัน</dt><dd class="text-slate-700">หลอดไฟ LED ไฟหน้ารถ จอแสดงผล ไฟแสดงสถานะของอุปกรณ์</dd></div>
+            </dl>
+          </article>
+
+          <!-- D3 Solar cell -->
+          <article class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 min-w-0">
+            <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-solar-panel text-emerald-600" aria-hidden="true"></i> 3. เซลล์สุริยะ (Solar Cell)
+            </h4>
+            <dl class="space-y-2 text-sm">
+              <div><dt class="font-bold text-slate-800">ทำอะไร</dt><dd class="text-slate-700">เปลี่ยนพลังงานแสงเป็นพลังงานไฟฟ้า</dd></div>
+              <div><dt class="font-bold text-slate-800">หลักฟิสิกส์</dt><dd class="text-slate-700">แสงตกกระทบรอยต่อ p–n ของสารกึ่งตัวนำ โฟตอนทำให้เกิดคู่อิเล็กตรอน–โฮล สนามไฟฟ้าที่รอยต่อแยกประจุออกจากกันจนเกิดกระแสไฟฟ้าในวงจรภายนอก</dd></div>
+              <div><dt class="font-bold text-slate-800">ฟิสิกส์อะตอม/ควอนตัมมีส่วนอย่างไร</dt><dd class="text-slate-700">โฟตอนต้องมีพลังงานอย่างน้อยเท่าช่องว่างพลังงานของวัสดุ (\(hf \ge E_g\)) จึงทำให้อิเล็กตรอนถูกกระตุ้นได้ คล้ายเงื่อนไข \(hf \ge W\) ในโฟโตอิเล็กทริก แต่อิเล็กตรอนยังอยู่ภายในวัสดุ ไม่ได้หลุดออกจากผิว</dd></div>
+              <div><dt class="font-bold text-slate-800">ในชีวิตประจำวัน</dt><dd class="text-slate-700">แผงโซลาร์เซลล์บนหลังคา เครื่องคิดเลขพลังงานแสงอาทิตย์ ไฟสนามพลังงานแสงอาทิตย์</dd></div>
+            </dl>
+          </article>
+
+          <!-- D4 Electron microscope -->
+          <article class="bg-white rounded-2xl p-5 shadow-sm border-2 border-cyan-300 space-y-3 min-w-0">
+            <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-microscope text-cyan-600" aria-hidden="true"></i> 4. กล้องจุลทรรศน์อิเล็กตรอน (Electron Microscope)
+              <span class="text-[11px] font-bold bg-cyan-100 text-cyan-900 border border-cyan-300 rounded-full px-2 py-0.5">ใช้คลื่นเดอบรอยล์โดยตรง</span>
+            </h4>
+            <dl class="space-y-2 text-sm">
+              <div><dt class="font-bold text-slate-800">ทำอะไร</dt><dd class="text-slate-700">สร้างภาพของวัตถุขนาดเล็กมาก (ระดับนาโนเมตรหรือเล็กกว่า) ที่เห็นรายละเอียดมากกว่ากล้องจุลทรรศน์แสง</dd></div>
+              <div><dt class="font-bold text-slate-800">หลักฟิสิกส์</dt><dd class="text-slate-700">ใช้ลำอิเล็กตรอนที่ถูกเร่งด้วยความต่างศักย์สูง และบังคับทิศทางด้วยสนามไฟฟ้าหรือสนามแม่เหล็ก รายละเอียดที่แยกได้ถูกจำกัดด้วยความยาวคลื่น: ยิ่งความยาวคลื่นสั้น ยิ่งแยกรายละเอียดเล็กได้</dd></div>
+              <div><dt class="font-bold text-slate-800">ฟิสิกส์อะตอม/ควอนตัมมีส่วนอย่างไร</dt><dd class="text-slate-700">อิเล็กตรอนมีความยาวคลื่นเดอบรอยล์ \(\lambda = \dfrac{h}{\sqrt{2m_e eV}}\) ซึ่งสั้นกว่าแสงที่ตามองเห็นมาก (ดูตัวอย่างด้านล่าง) นี่คือการประยุกต์ใช้สมมติฐานของเดอบรอยล์โดยตรง (ดูตัวอย่างการคำนวณใต้การ์ดทั้งเจ็ด)</dd></div>
+              <div><dt class="font-bold text-slate-800">ในชีวิตประจำวัน</dt><dd class="text-slate-700">ใช้ตรวจโครงสร้างวัสดุ ชิปคอมพิวเตอร์ ไวรัส และเซลล์ในงานวิจัยและการแพทย์</dd></div>
+            </dl>
+          </article>
+
+          <!-- D5 Laser -->
+          <article class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 min-w-0">
+            <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-bolt text-rose-600" aria-hidden="true"></i> 5. เลเซอร์ (Laser)
+            </h4>
+            <dl class="space-y-2 text-sm">
+              <div><dt class="font-bold text-slate-800">ทำอะไร</dt><dd class="text-slate-700">ให้ลำแสงแคบ มีความยาวคลื่นเกือบเดียว และมีเฟสสัมพันธ์กัน (LASER ย่อมาจาก Light Amplification by Stimulated Emission of Radiation)</dd></div>
+              <div><dt class="font-bold text-slate-800">หลักฟิสิกส์</dt><dd class="text-slate-700">โฟตอนที่มีพลังงานเท่ากับผลต่างของระดับพลังงานของอะตอมที่ถูกกระตุ้น ทำให้อะตอมนั้นปล่อยโฟตอนใหม่ที่เหมือนกัน (ความถี่ ทิศทาง และเฟส) เกิดการขยายแสงในโพรงสะท้อนแสง</dd></div>
+              <div><dt class="font-bold text-slate-800">ฟิสิกส์อะตอม/ควอนตัมมีส่วนอย่างไร</dt><dd class="text-slate-700">อะตอมมีระดับพลังงานไม่ต่อเนื่อง (\(hf = E_2 - E_1\)) และแสงเป็นโฟตอน ทั้งสองแนวคิดมาจาก 19.1 และ 19.2 การเปล่งแสงเร้าเป็นสมบัติเชิงควอนตัมที่ไอน์สไตน์เสนอไว้</dd></div>
+              <div><dt class="font-bold text-slate-800">ในชีวิตประจำวัน</dt><dd class="text-slate-700">เครื่องสแกนบาร์โค้ด ปากกาเลเซอร์ ใยแก้วนำแสงสำหรับอินเทอร์เน็ต เครื่องอ่านแผ่นดิสก์ และการผ่าตัดบางชนิด</dd></div>
+            </dl>
+          </article>
+
+          <!-- D6 Superconductor -->
+          <article class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 min-w-0">
+            <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-snowflake text-sky-600" aria-hidden="true"></i> 6. ตัวนำยวดยิ่ง (Superconductor)
+            </h4>
+            <dl class="space-y-2 text-sm">
+              <div><dt class="font-bold text-slate-800">ทำอะไร</dt><dd class="text-slate-700">เป็นวัสดุที่มีสภาพต้านทานไฟฟ้าเป็นศูนย์เมื่ออุณหภูมิต่ำกว่าค่าหนึ่ง (อุณหภูมิวิกฤต) กระแสไฟฟ้าจึงไหลได้โดยไม่สูญเสียพลังงานเป็นความร้อนในเนื้อวัสดุ</dd></div>
+              <div><dt class="font-bold text-slate-800">หลักฟิสิกส์</dt><dd class="text-slate-700">ที่อุณหภูมิต่ำมาก วัสดุเข้าสู่สถานะตัวนำยวดยิ่ง ใช้พันเป็นขดลวดสร้างสนามแม่เหล็กแรงสูงได้</dd></div>
+              <div><dt class="font-bold text-slate-800">ฟิสิกส์อะตอม/ควอนตัมมีส่วนอย่างไร</dt><dd class="text-slate-700">ต้องใช้กลศาสตร์ควอนตัมอธิบาย: ในตัวนำยวดยิ่งแบบดั้งเดิม อิเล็กตรอนจับคู่กันและประพฤติเป็นสถานะควอนตัมร่วมกัน (ตัวนำยวดยิ่งอุณหภูมิวิกฤตสูงบางชนิดยังเป็นหัวข้อวิจัย)</dd></div>
+              <div><dt class="font-bold text-slate-800">ในชีวิตประจำวัน</dt><dd class="text-slate-700">เครื่อง MRI ในโรงพยาบาลใช้ขดลวดตัวนำยวดยิ่งที่แช่ในฮีเลียมเหลว และใช้ในแม่เหล็กของเครื่องเร่งอนุภาค</dd></div>
+            </dl>
+          </article>
+
+          <!-- D7 Quantum information -->
+          <article class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 min-w-0 lg:col-span-2">
+            <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-shield-halved text-purple-600" aria-hidden="true"></i> 7. สารสนเทศควอนตัม (Quantum Information)
+            </h4>
+            <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+              <div><dt class="font-bold text-slate-800">ทำอะไร</dt><dd class="text-slate-700">นำสมบัติเชิงควอนตัมของอนุภาคมาใช้เก็บ ประมวลผล และส่งข้อมูล เช่น คอมพิวเตอร์ควอนตัม และการสื่อสารหรือการเข้ารหัสลับด้วยหลักควอนตัม เพื่อให้รวดเร็วและปลอดภัยยิ่งขึ้น</dd></div>
+              <div><dt class="font-bold text-slate-800">หลักฟิสิกส์</dt><dd class="text-slate-700">หน่วยข้อมูลควอนตัม (qubit) อยู่ในสถานะซ้อนทับของ 0 และ 1 ได้ และอนุภาคหลายตัวพัวพันกัน (entanglement) ได้ การวัดระบบควอนตัมทำให้สถานะของมันเปลี่ยน จึงใช้ตรวจจับการดักฟังได้</dd></div>
+              <div><dt class="font-bold text-slate-800">ฟิสิกส์อะตอม/ควอนตัมมีส่วนอย่างไร</dt><dd class="text-slate-700">สมบัติเหล่านี้ไม่มีในฟิสิกส์แบบฉบับ แนวคิดที่เชื่อมกับบทนี้คือ ผลการสังเกตขึ้นกับวิธีวัด และวัตถุควอนตัมไม่ใช่ทั้งคลื่นหรืออนุภาคแบบฟิสิกส์แบบฉบับ</dd></div>
+              <div><dt class="font-bold text-slate-800">ในชีวิตประจำวัน</dt><dd class="text-slate-700">ส่วนใหญ่ยังอยู่ในขั้นวิจัยและพัฒนา มีการทดลองใช้ในเครือข่ายสื่อสารบางแห่ง คอมพิวเตอร์ควอนตัมอาจเร็วกว่าเครื่องปัจจุบันมากสำหรับปัญหาเฉพาะบางประเภท ไม่ได้เร็วขึ้นในทุกงาน</dd></div>
+            </dl>
+          </article>
+        </div>
+
+        <!-- Worked example for item 4, kept outside the card grid so the seven cards stay balanced -->
+        <div class="space-y-3">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-calculator text-cyan-600" aria-hidden="true"></i> ตัวอย่างการคำนวณ: กล้องจุลทรรศน์อิเล็กตรอน
+          </h3>
+          <p class="text-sm text-slate-700">ตัวอย่างนี้เป็นตัวอย่างเพิ่มเติมที่ผู้พัฒนาสร้างขึ้น (ไม่ได้มาจากแบบฝึกหัดในหนังสือเรียน) ค่าทุกค่าคำนวณจากสูตรในโมดูลฟิสิกส์ของโปรเจกต์</p>
+          <div data-worked-example="electron-microscope-10kv" data-example-label="ตัวอย่าง"
+            class="max-w-3xl bg-white rounded-2xl p-5 shadow-sm border-2 border-cyan-300 space-y-3 min-w-0"></div>
+        </div>
+      </div>
+
+      <!-- References -->
+      <details class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 text-sm text-slate-700">
+        <summary class="cursor-pointer font-bold text-slate-800">แหล่งอ้างอิงของเนื้อหา</summary>
+        <ul class="list-disc pl-5 mt-3 space-y-1.5">
+          <li>สถาบันส่งเสริมการสอนวิทยาศาสตร์และเทคโนโลยี (สสวท.), <em>หนังสือเรียนและคู่มือครูรายวิชาเพิ่มเติม ฟิสิกส์ ชั้นมัธยมศึกษาปีที่ 6 เล่ม 6</em> (ฉบับปรับปรุง พ.ศ. 2560), บทที่ 19 ฟิสิกส์อะตอม หัวข้อ 19.3 — จุดประสงค์การเรียนรู้ ความเข้าใจคลาดเคลื่อน และเฉลยแบบฝึกหัด 19.3 ข้อ 1, 2 และ 4 (ใช้เป็นตัวอย่างที่ 1–3 ใน PART B) — ตัวอย่างอิเล็กตรอน 54 V และ 10 kV เป็นตัวอย่างเพิ่มเติมของผู้พัฒนา</li>
+          <li>ค่าคงตัวทางฟิสิกส์ตามค่าที่ใช้ในหนังสือเรียนของ สสวท. (\(h\), \(c\), \(e\), \(m_e\), \(m_p\))</li>
+          <li>คำอธิบายและตัวอย่างเทคโนโลยีใน PART D เขียนขึ้นใหม่เป็นภาพรวมระดับมัธยมปลายจากความรู้ฟิสิกส์ทั่วไป ไม่ได้คัดลอกจากตำรา</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- ========================================================================
+         SECTION 3: SIMULATIONS (sec-simulations) — UNAVAILABLE
+         ======================================================================== -->
+    <section id="sec-simulations" data-availability="unavailable"
+      class="hidden max-w-2xl mx-auto space-y-6 animate-[fadeIn_0.3s_ease-out]">
+      <div class="bg-white p-6 md:p-8 rounded-3xl border-2 border-dashed border-slate-300 shadow-sm space-y-5">
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 bg-slate-200 text-slate-500 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-2">
+            <i class="fa-solid fa-flask" aria-hidden="true"></i>
+          </div>
+          <h2 tabindex="-1" class="text-xl md:text-2xl font-extrabold text-slate-900 focus:outline-none">Simulations</h2>
+          <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1 rounded-full">
+            <i class="fa-solid fa-lock text-[11px]" aria-hidden="true"></i> เร็ว ๆ นี้ — ยังไม่เปิดให้ใช้งาน
+          </span>
+        </div>
+        <p class="text-sm text-slate-700 leading-relaxed text-center">
+          แบบจำลองเชิงโต้ตอบยังอยู่ระหว่างการพัฒนา ขณะนี้ยังไม่สามารถใช้งานได้ ระหว่างนี้สามารถเรียนเนื้อหาในส่วนบทเรียนได้ตามปกติ
+        </p>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700 space-y-1">
+          <div class="font-bold text-slate-800">แผนที่วางไว้:</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>SIM01: De Broglie Explorer</li>
+            <li>SIM02: Wave–Particle Duality Explorer</li>
+            <li>อินโฟกราฟิกการทดลอง Davisson–Germer</li>
+          </ul>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button type="button" onclick="showSection('learn')"
+            class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition shadow cursor-pointer flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-book-open" aria-hidden="true"></i> ไปที่บทเรียน
+          </button>
+          <button type="button" onclick="showSection('home')"
+            class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> กลับหน้าแรก
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SECTION 4: PRACTICE (sec-practice) — UNAVAILABLE
+         ======================================================================== -->
+    <section id="sec-practice" data-availability="unavailable"
+      class="hidden max-w-2xl mx-auto space-y-6 animate-[fadeIn_0.3s_ease-out]">
+      <div class="bg-white p-6 md:p-8 rounded-3xl border-2 border-dashed border-slate-300 shadow-sm space-y-5">
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 bg-slate-200 text-slate-500 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-2">
+            <i class="fa-solid fa-pencil" aria-hidden="true"></i>
+          </div>
+          <h2 tabindex="-1" class="text-xl md:text-2xl font-extrabold text-slate-900 focus:outline-none">ฝึกทำโจทย์</h2>
+          <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1 rounded-full">
+            <i class="fa-solid fa-lock text-[11px]" aria-hidden="true"></i> เร็ว ๆ นี้ — ยังไม่เปิดให้ใช้งาน
+          </span>
+        </div>
+        <p class="text-sm text-slate-700 leading-relaxed text-center">
+          ระบบฝึกทำโจทย์ยังอยู่ระหว่างการพัฒนา ขณะนี้ยังไม่มีโจทย์ให้ทำและไม่มีการบันทึกคะแนนใด ๆ
+        </p>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700 space-y-1">
+          <div class="font-bold text-slate-800">แผนที่วางไว้:</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>โจทย์ 15 ข้อ แบ่งเป็น 3 หมวด</li>
+            <li>โหมดมาตรฐาน และโหมดสุ่มตัวเลข</li>
+            <li>ตรวจคำตอบเชิงตัวเลขด้วยความคลาดเคลื่อนที่ยอมรับได้ ±3%</li>
+          </ul>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button type="button" onclick="showSection('learn')"
+            class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition shadow cursor-pointer flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-book-open" aria-hidden="true"></i> ไปที่บทเรียน
+          </button>
+          <button type="button" onclick="showSection('home')"
+            class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> กลับหน้าแรก
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SECTION 5: EXAM (sec-exam) — UNAVAILABLE
+         ======================================================================== -->
+    <section id="sec-exam" data-availability="unavailable"
+      class="hidden max-w-2xl mx-auto space-y-6 animate-[fadeIn_0.3s_ease-out]">
+      <div class="bg-white p-6 md:p-8 rounded-3xl border-2 border-dashed border-slate-300 shadow-sm space-y-5">
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 bg-slate-200 text-slate-500 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-2">
+            <i class="fa-solid fa-stopwatch" aria-hidden="true"></i>
+          </div>
+          <h2 tabindex="-1" class="text-xl md:text-2xl font-extrabold text-slate-900 focus:outline-none">สอบเก็บคะแนน</h2>
+          <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1 rounded-full">
+            <i class="fa-solid fa-lock text-[11px]" aria-hidden="true"></i> เร็ว ๆ นี้ — ยังไม่เปิดให้ใช้งาน
+          </span>
+        </div>
+        <p class="text-sm text-slate-700 leading-relaxed text-center">
+          แบบทดสอบจับเวลายังอยู่ระหว่างการพัฒนา ขณะนี้ยังไม่มีข้อสอบ ไม่มีการจับเวลา และไม่มีการเก็บชื่อหรือคะแนนของผู้เรียน
+        </p>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700 space-y-1">
+          <div class="font-bold text-slate-800">แผนที่วางไว้:</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>5 ข้อ คะแนนเต็ม 10 คะแนน เวลา 15 นาที เกณฑ์ผ่าน 60%</li>
+            <li>เนื้อหาแบ่งเป็นแนวคิด 60% และการคำนวณ 40%</li>
+          </ul>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button type="button" onclick="showSection('learn')"
+            class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition shadow cursor-pointer flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-book-open" aria-hidden="true"></i> ไปที่บทเรียน
+          </button>
+          <button type="button" onclick="showSection('home')"
+            class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> กลับหน้าแรก
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       FOOTER
+       ========================================================================== -->
+  <footer class="bg-[#070b14] text-slate-400 py-10 border-t border-slate-800/80 mt-12 text-center">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col items-center space-y-2">
+      <div class="font-bold text-slate-100 text-xs sm:text-sm md:text-base tracking-wide">
+        รายวิชา ฟิสิกส์ 6 รหัสวิชา ว33206 โรงเรียนห้องสอนศึกษา ในพระอุปถัมภ์ฯ
+      </div>
+      <p class="text-[11px] sm:text-xs md:text-sm text-slate-400">
+        บทที่ 19 ฟิสิกส์อะตอม (19.3 ทวิภาวะของคลื่นและอนุภาค) ตามหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน
+        (ฉบับปรับปรุง พ.ศ. 2560) สสวท.
+      </p>
+      <div class="flex items-center justify-center flex-wrap gap-2 text-xs text-slate-400 pt-1">
+        <span class="text-cyan-400 font-mono font-bold">&lt;/&gt;</span>
+        <span class="font-mono text-slate-300">DEV: Nopphorn Somboonchai</span>
+        <span class="text-slate-600">·</span>
+        <span class="inline-flex items-center gap-1.5 text-cyan-400">
+          <svg class="w-4 h-4 inline-block text-cyan-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 2L3.5 6.87v9.74L12 21.5l8.5-4.89V6.87L12 2zm0 2.24l6.5 3.73v7.46L12 19.16l-6.5-3.73V7.97L12 4.24z" />
+          </svg>
+          <span class="text-slate-300 font-sans">Physics Standard v1.13.0</span>
+        </span>
+      </div>
+      <p class="text-[10px] sm:text-[11px] text-slate-500 pt-0.5">
+        © 2026 Interactive Physics Learning Portal. สงวนลิขสิทธิ์เพื่อการศึกษา
+      </p>
+    </div>
+  </footer>
+
+  <!-- Production esbuild Bundle -->
+  <script src="./dist/bundle.js"></script>
+</body>
+
+</html>
