@@ -238,8 +238,8 @@
           </h3>
           <p class="text-sm text-slate-600 leading-relaxed relative z-10">
             SIM01 De Broglie Explorer — ปรับความเร็วของอิเล็กตรอนแล้วดูความยาวคลื่นเดอบรอยล์เปลี่ยนแปลงทันที ·
-            SIM02 ทวิภาวะของคลื่นและอนุภาค — ทดลองสองช่องแคบด้วยอิเล็กตรอนทีละตัว
-            (อินโฟกราฟิก <strong>เร็ว ๆ นี้</strong>)
+            SIM02 ทวิภาวะของคลื่นและอนุภาค — ทดลองสองช่องแคบด้วยอิเล็กตรอนทีละตัว ·
+            INFO01 อินโฟกราฟิกการทดลอง Davisson–Germer — จากความต่างศักย์ ไปสู่ความยาวคลื่น และการเลี้ยวเบนจากผลึก
           </p>
         </button>
 
@@ -765,10 +765,17 @@
             <li>การเลี้ยวเบนสังเกตได้ชัดเมื่อความยาวคลื่นใกล้เคียงหรือมากกว่าขนาดช่องที่คลื่นผ่าน (ระยะห่างระหว่างอะตอมในผลึกอยู่ในระดับ \(10^{-10}\) m)</li>
             <li>อิเล็กตรอน 54 V มี \(\lambda \approx 0.167\) nm (ตัวอย่างที่ 4) จึงอยู่ในระดับที่เลี้ยวเบนจากผลึกได้</li>
           </ul>
-          <div class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-3 text-sm text-slate-700 flex items-center gap-2"
-            data-availability="unavailable">
-            <i class="fa-solid fa-lock text-slate-500" aria-hidden="true"></i>
-            <span>อินโฟกราฟิกและการจำลองการทดลอง Davisson–Germer: <strong>เร็ว ๆ นี้ (ยังไม่เปิดให้ใช้งาน)</strong></span>
+          <div class="rounded-xl border border-cyan-200 bg-cyan-50 p-3 text-sm text-slate-700 flex items-center justify-between gap-3 flex-wrap"
+            data-availability="available" data-link="info01">
+            <span class="flex items-center gap-2">
+              <i class="fa-solid fa-diagram-project text-cyan-700" aria-hidden="true"></i>
+              <span>อินโฟกราฟิกการทดลอง Davisson–Germer: ปรับความต่างศักย์ ดูความยาวคลื่น และเลื่อนตัวตรวจจับหายอดการเลี้ยวเบน
+                (อยู่ท้ายหน้า Simulations)</span>
+            </span>
+            <button type="button" onclick="showSection('simulations')"
+              class="min-h-[44px] px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-lg transition cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-flask" aria-hidden="true"></i> เปิดหน้า Simulations
+            </button>
           </div>
         </div>
 
@@ -1150,7 +1157,7 @@
     </section>
 
     <!-- ========================================================================
-         SECTION 3: SIMULATIONS (sec-simulations) — SIM01 and SIM02 available; infographic coming soon
+         SECTION 3: SIMULATIONS (sec-simulations) — SIM01, SIM02 and the INFO01 infographic
          ======================================================================== -->
     <section id="sec-simulations" data-availability="available"
       class="hidden space-y-6 animate-[fadeIn_0.3s_ease-out]">
@@ -1160,7 +1167,8 @@
             🔬 Simulations: แบบจำลองเชิงโต้ตอบ
           </h2>
           <p class="text-sm text-slate-600">
-            SIM01 De Broglie Explorer · SIM02 Wave–Particle Duality Explorer
+            SIM01 De Broglie Explorer · SIM02 Wave–Particle Duality Explorer ·
+            <a href="#info01" class="text-cyan-700 underline hover:text-cyan-900">INFO01 อินโฟกราฟิก Davisson–Germer</a>
           </p>
         </div>
         <button type="button" onclick="showSection('home')"
@@ -1458,19 +1466,203 @@
         </details>
       </div>
 
-      <!-- Still to come (not part of SIM01 or SIM02) -->
-      <div data-availability="unavailable"
-        class="rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 p-5 space-y-2">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span
-            class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold px-2 py-0.5 rounded-full">
-            <i class="fa-solid fa-lock text-[10px]" aria-hidden="true"></i> เร็ว ๆ นี้
+      <!-- ======================================================================
+           INFO01 — Davisson–Germer infographic (wired by src/adapters/ui/davisson-germer-ui.js)
+           ====================================================================== -->
+      <div id="info01" data-sim="info01"
+        class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-lg font-bold text-cyan-700 flex items-center gap-2">
+            <i class="fa-solid fa-diagram-project" aria-hidden="true"></i> INFO01 · อินโฟกราฟิกการทดลอง Davisson–Germer
+          </h3>
+          <span class="text-xs text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+            \( \lambda = \dfrac{h}{\sqrt{2meV}} \quad|\quad D\sin\varphi = n\lambda \)
           </span>
-          <span class="text-sm font-bold text-slate-700">ยังไม่เปิดให้ใช้งาน</span>
         </div>
-        <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
-          <li>อินโฟกราฟิกการทดลอง Davisson–Germer</li>
+
+        <p class="text-sm text-slate-700 leading-relaxed">
+          <strong>ปืนอิเล็กตรอน</strong>ยิงอิเล็กตรอนที่ถูกเร่งด้วยความต่างศักย์ \(V\) ไปที่<strong>ผลึกนิกเกิล</strong>
+          แล้วให้<strong>ตัวตรวจจับ</strong>วัดอิเล็กตรอนที่กระเจิงออกมาที่มุม \(\varphi\) ต่าง ๆ —
+          ปรับ \(V\) เพื่อดูว่าโมเมนตัมและความยาวคลื่นเดอบรอยล์เปลี่ยนอย่างไร แล้วเลื่อนตัวตรวจจับหามุมที่อิเล็กตรอนมารวมกันมากที่สุด
+        </p>
+
+        <div class="bg-slate-950 rounded-xl overflow-hidden border border-slate-800">
+          <canvas id="info01-canvas" role="img" aria-label="ภาพการทดลองของเดวิสสัน–เจอร์เมอร์"
+            class="w-full h-[560px] lg:h-[430px] block">
+            เบราว์เซอร์นี้ไม่รองรับภาพ canvas — ดูค่าที่คำนวณได้และคำอธิบายด้านล่างแทน
+          </canvas>
+        </div>
+        <ul class="text-[11px] text-slate-600 leading-relaxed space-y-1">
+          <li class="flex items-start gap-1.5">
+            <i class="fa-solid fa-circle-info text-slate-400 mt-0.5" aria-hidden="true"></i>
+            <span>ภาพนี้ไม่ตรงสเกลจริง ยกเว้นความยาวคลื่น \(\lambda\) (ลำอิเล็กตรอนที่เป็นเส้นคลื่น) กับระยะห่างแถวอะตอม \(D\) ที่วาดด้วยสเกลเดียวกัน
+              จึงเห็นได้ว่า \(\lambda\) สั้นหรือยาวกว่า \(D\) ขนาดของปืน ผลึก อะตอม และส่วนโค้งของตัวตรวจจับเป็นเพียงภาพประกอบ</span>
+          </li>
+          <li class="flex items-start gap-1.5">
+            <i class="fa-solid fa-circle-info text-slate-400 mt-0.5" aria-hidden="true"></i>
+            <span>เส้นประสีชมพูคือทิศของยอดการเลี้ยวเบนที่คำนวณได้ · แถบสีเหลืองคือตัวตรวจจับ ·
+              รูปร่างของกราฟเป็นภาพประกอบ ตำแหน่งของยอดเท่านั้นที่คำนวณจากสูตร ไม่ใช่ข้อมูลที่วัดได้จริง</span>
+          </li>
         </ul>
+
+        <!-- Controls -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="info01-voltage" class="block text-xs font-bold text-slate-700">
+                ความต่างศักย์ที่เร่งอิเล็กตรอน (V):
+                <span id="info01-voltage-label" class="text-amber-700 font-mono">54 V</span>
+              </label>
+              <input type="range" id="info01-voltage" min="20" max="100" step="1" value="54"
+                aria-describedby="info01-voltage-hint" class="w-full h-8 accent-cyan-600 cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-slate-500 font-mono" aria-hidden="true">
+                <span data-info01-range="voltage-min">20 V</span>
+                <span data-info01-range="voltage-max">100 V</span>
+              </div>
+              <p id="info01-voltage-hint" class="text-[11px] text-slate-500 leading-relaxed">
+                เพิ่ม \(V\) → \(p\) มากขึ้น → \(\lambda\) สั้นลง ค่าเริ่มต้น 54 V คือกรณีศึกษาของเดวิสสัน–เจอร์เมอร์
+              </p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="info01-angle" class="block text-xs font-bold text-slate-700">
+                มุมของตัวตรวจจับ (\(\varphi\) วัดจากแนวลำอิเล็กตรอน):
+                <span id="info01-angle-label" class="text-amber-700 font-mono">50°</span>
+              </label>
+              <input type="range" id="info01-angle" min="20" max="90" step="1" value="50"
+                aria-describedby="info01-angle-hint" class="w-full h-8 accent-amber-500 cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-slate-500 font-mono" aria-hidden="true">
+                <span data-info01-range="angle-min">20°</span>
+                <span data-info01-range="angle-max">90°</span>
+              </div>
+              <p id="info01-angle-hint" class="text-[11px] text-slate-500 leading-relaxed">
+                เลื่อนไปมาแล้วดูว่ากระแสที่อ่านได้สูงที่มุมใด
+              </p>
+            </div>
+          </div>
+          <button type="button" id="info01-reset"
+            class="min-h-[44px] px-5 py-2 rounded-lg text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> กลับไปที่ 54 V และ 50° (Reset)
+          </button>
+        </div>
+
+        <!-- From V to λ: the chain of quantities (values come from the Physics Domain) -->
+        <div class="space-y-2">
+          <h4 class="text-sm font-bold text-slate-800">จากความต่างศักย์ไปสู่ความยาวคลื่น</h4>
+          <ol class="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3" aria-label="ลำดับการคำนวณ">
+            <li class="rounded-xl bg-white border border-slate-200 p-3 min-w-0">
+              <div class="text-[11px] font-bold text-slate-500">① ความต่างศักย์ (V)</div>
+              <div class="mt-0.5 font-mono text-sm md:text-base font-bold text-slate-900 break-words">
+                <span data-info01-value="voltage">54</span>
+                <span data-info01-unit="voltage" class="text-xs font-normal text-slate-600">V</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">อิเล็กตรอนเริ่มจากหยุดนิ่ง</div>
+            </li>
+            <li class="rounded-xl bg-white border border-slate-200 p-3 min-w-0">
+              <div class="text-[11px] font-bold text-slate-500">② พลังงานจลน์ \(E_k = eV\)</div>
+              <div class="mt-0.5 font-mono text-sm md:text-base font-bold text-slate-900 break-words">
+                <span data-info01-value="kineticEnergyEv">54</span>
+                <span data-info01-unit="kineticEnergyEv" class="text-xs font-normal text-slate-600">eV</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1 font-mono break-words">
+                = <span data-info01-value="kineticEnergy">8.65 × 10⁻¹⁸</span>
+                <span data-info01-unit="kineticEnergy">J</span>
+              </div>
+            </li>
+            <li class="rounded-xl bg-white border border-slate-200 p-3 min-w-0">
+              <div class="text-[11px] font-bold text-slate-500">③ โมเมนตัม \(p = \sqrt{2mE_k}\)</div>
+              <div class="mt-0.5 font-mono text-sm md:text-base font-bold text-slate-900 break-words">
+                <span data-info01-value="momentum">3.97 × 10⁻²⁴</span>
+                <span data-info01-unit="momentum" class="text-xs font-normal text-slate-600">kg·m/s</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">\(V\) มาก → \(p\) มาก</div>
+            </li>
+            <li class="rounded-xl bg-amber-50 border border-amber-300 p-3 min-w-0">
+              <div class="text-[11px] font-bold text-amber-800">④ ความยาวคลื่น \(\lambda = h/p\)</div>
+              <div class="mt-0.5 font-mono text-sm md:text-base font-bold text-amber-950 break-words">
+                <span data-info01-value="wavelength">0.167</span>
+                <span data-info01-unit="wavelength" class="text-xs font-normal text-amber-900">nm</span>
+              </div>
+              <div class="text-[11px] text-amber-900 mt-1 font-mono break-words">
+                = <span data-info01-value="wavelengthMetres">1.67 × 10⁻¹⁰</span>
+                <span data-info01-unit="wavelengthMetres">m</span>
+              </div>
+            </li>
+          </ol>
+
+          <dl class="grid grid-cols-1 min-[420px]:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-white border border-slate-200 p-3 min-w-0">
+              <dt class="text-[11px] font-bold text-slate-500">ระยะห่างแถวอะตอม Ni (\(D\))</dt>
+              <dd class="mt-0.5 font-mono text-sm md:text-base font-bold text-slate-900 break-words">
+                <span data-info01-value="rowSpacing">0.215</span>
+                <span data-info01-unit="rowSpacing" class="text-xs font-normal text-slate-600">nm</span>
+              </dd>
+            </div>
+            <div class="rounded-xl bg-pink-50 border border-pink-300 p-3 min-w-0">
+              <dt class="text-[11px] font-bold text-pink-800">มุมของยอดที่ทำนาย (\(D\sin\varphi = \lambda\))</dt>
+              <dd class="mt-0.5 font-mono text-sm md:text-base font-bold text-pink-950 break-words">
+                <span data-info01-value="firstOrderAngle">50.9</span><span data-info01-unit="firstOrderAngle">°</span>
+              </dd>
+            </div>
+            <div class="rounded-xl bg-cyan-50 border border-cyan-300 p-3 min-w-0">
+              <dt class="text-[11px] font-bold text-cyan-800">กระแสที่ตัวตรวจจับอ่านได้ (สัมพัทธ์ สูงสุด = 1)</dt>
+              <dd class="mt-0.5 font-mono text-sm md:text-base font-bold text-cyan-950 break-words">
+                <span data-info01-value="reading">0.97</span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="rounded-r-lg border-l-4 border-cyan-500 bg-slate-50 px-3 py-2">
+          <div class="text-[11px] font-bold text-slate-500">ตอนนี้เห็นอะไร</div>
+          <p id="info01-description" role="status" class="text-sm text-slate-800 leading-relaxed"></p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 space-y-2">
+          <h4 class="font-bold text-slate-800">อ่านภาพนี้อย่างไร</h4>
+          <ul class="list-disc pl-5 space-y-1.5 leading-relaxed">
+            <li><strong>ปืนอิเล็กตรอน:</strong> ไส้หลอดที่ร้อนปล่อยอิเล็กตรอนออกมา ความต่างศักย์ \(V\) เร่งให้ได้พลังงานจลน์ \(E_k = eV\)
+              จึงได้ \(p = \sqrt{2mE_k}\) และ \(\lambda = h/p = \dfrac{h}{\sqrt{2meV}}\) —
+              \(V\) มากขึ้น ความยาวคลื่นสั้นลง (\(\lambda \propto 1/\sqrt{V}\))</li>
+            <li><strong>ผลึกนิกเกิล:</strong> อะตอมที่ผิวผลึกเรียงเป็นแถวขนานกัน ห่างกัน \(D\)
+              ทำหน้าที่เหมือนเกรตติงสะท้อน ความยาวคลื่นของอิเล็กตรอนที่ 54 V (0.167 nm) มีขนาดใกล้เคียง \(D\) (0.215 nm)
+              จึงเลี้ยวเบนได้ชัดเจน</li>
+            <li><strong>ตัวตรวจจับ:</strong> เลื่อนไปตามส่วนโค้งเพื่อวัดกระแสของอิเล็กตรอนที่กระเจิงออกมาที่แต่ละมุม \(\varphi\)
+              (วัดจากแนวลำอิเล็กตรอนที่ตกตั้งฉากกับผิวผลึก)</li>
+            <li><strong>ทำไมจึงเป็นหลักฐานว่าอิเล็กตรอนมีสมบัติของคลื่น:</strong>
+              ถ้าอิเล็กตรอนเป็นเพียงอนุภาคเล็ก ๆ ที่กระเด็นชนอะตอม จะคาดว่าได้การกระเจิงกระจายทั่วไป
+              ไม่ใช่ยอดแหลมที่มุมเฉพาะซึ่งขยับตาม \(V\) แต่ถ้าเป็นคลื่น คลื่นที่สะท้อนจากแถวอะตอมข้างเคียงจะเสริมกันเมื่อ
+              \(D\sin\varphi = n\lambda\) และที่ 54 V ผลการทดลองพบยอดที่มุมประมาณ 50° ใกล้เคียงกับที่ \(\lambda = h/p\)
+              ของเดอบรอยล์ทำนายไว้</li>
+            <li><strong>ลองคำนวณที่ 54 V:</strong>
+              \(E_k = eV = (1.602 \times 10^{-19})(54) \approx 8.65 \times 10^{-18}\ \text{J}\),
+              \(p = \sqrt{2(9.109 \times 10^{-31})(8.65 \times 10^{-18})} \approx 3.97 \times 10^{-24}\ \text{kg·m/s}\),
+              \(\lambda = \dfrac{6.626 \times 10^{-34}}{3.97 \times 10^{-24}} \approx 1.67 \times 10^{-10}\ \text{m} = 0.167\ \text{nm}\)
+              จากนั้น \(\sin\varphi = \lambda/D = 0.167/0.215 \approx 0.777\) ได้ \(\varphi \approx 51^\circ\)
+              ในทางกลับกัน ถ้าวัดยอดได้ที่ \(50^\circ\) จะได้ \(\lambda = D\sin 50^\circ = (0.215)(0.766) \approx 0.165\ \text{nm}\)
+              ต่างจาก 0.167 nm ประมาณ 1%</li>
+          </ul>
+        </div>
+
+        <details class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+          <summary class="cursor-pointer font-bold text-slate-800">แบบจำลองนี้ใช้อะไร และมีข้อจำกัดอะไร</summary>
+          <ul class="list-disc pl-5 mt-3 space-y-1.5 leading-relaxed">
+            <li><strong>สูตรที่ใช้:</strong> \(E_k = eV\), \(p = \sqrt{2mE_k}\), \(\lambda = h/p\) (ค่า \(h\), \(e\), \(m\) ชุดเดียวกับตัวอย่างใน PART B)
+              และสมการเกรตติงของแถวอะตอมที่ผิวผลึก \(D\sin\varphi = n\lambda\)</li>
+            <li><strong>ค่า \(D = 0.215\ \text{nm}\):</strong> ระยะห่างของแถวอะตอมบนผิวนิกเกิล (ระนาบ 111) ที่ตำราทั่วไปใช้กับการทดลองนี้
+              ไม่ได้มาจากตัวอย่างใน PART B และเป็นค่าคงที่ปรับเปลี่ยนไม่ได้ในภาพนี้
+              ผลการทดลองปี ค.ศ. 1927 ที่ 54 V (ยอดที่ประมาณ 50°) แสดงไว้เพื่อเทียบเท่านั้น ไม่ได้นำไปใช้ในการคำนวณ</li>
+            <li><strong>ทำนายได้เฉพาะตำแหน่งของยอด:</strong> ในการทดลองจริงอิเล็กตรอนเจาะเข้าไปหลายชั้นอะตอม
+              ความสูงของยอดจึงเปลี่ยนตามความต่างศักย์ (ชัดที่สุดใกล้ 54 V) แต่ภาพนี้ไม่ได้จำลองเรื่องดังกล่าว
+              รูปร่างและความสูงของยอดที่วาดจึงเป็นภาพประกอบ</li>
+            <li><strong>ทำไมต่ำกว่าประมาณ 32.5 V จึงไม่มียอด:</strong> เมื่อ \(\lambda > D\) จะไม่มีมุม \(\varphi\) ที่ทำให้
+              \(D\sin\varphi = \lambda\) (ค่า \(\sin\varphi\) จะเกิน 1) ลองลด \(V\) ให้ต่ำกว่านี้แล้วดูกราฟ</li>
+            <li><strong>ช่วงความต่างศักย์ 20–100 V:</strong> อิเล็กตรอนมีอัตราเร็วไม่ถึง 2% ของความเร็วแสง จึงใช้สูตรแบบไม่สัมพัทธภาพได้
+              (เชิงสัมพัทธภาพอยู่นอกขอบเขตบทเรียนนี้)</li>
+            <li><strong>การทดลองจริง:</strong> อยู่ในสุญญากาศ และตัวตรวจจับวัดเฉพาะอิเล็กตรอนที่ไม่สูญเสียพลังงานจากการชนอะตอม
+              ค่ากระแสสัมพัทธ์ในภาพนี้เป็นค่าจากแบบจำลอง ไม่ใช่ข้อมูลที่วัดจริง</li>
+          </ul>
+        </details>
       </div>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3">

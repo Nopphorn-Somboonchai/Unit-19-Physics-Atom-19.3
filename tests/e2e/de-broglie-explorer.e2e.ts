@@ -148,12 +148,11 @@ describe('Unit 19.3 SIM01 — De Broglie Explorer (P02)', () => {
     await expect(browser.locator(SLIDER)).toHaveAttribute('aria-valuetext', /7\.00\s×\s10⁷\sm\/s/);
   });
 
-  test('only the Davisson–Germer infographic is still announced as coming soon (SIM02 is available)', async ({ browser }) => {
+  test('nothing on the Simulations page is announced as coming soon any more (SIM01, SIM02 and INFO01 are available)', async ({ browser }) => {
     await openSimulation(browser);
-    await expect(browser.locator('#sec-simulations [data-availability="unavailable"]')).toContainText('เร็ว ๆ นี้');
-    await expect(browser.locator('#sec-simulations [data-availability="unavailable"]')).not.toContainText('SIM02');
-    await expect(browser.locator('#sec-simulations [data-availability="unavailable"]')).toContainText('Davisson–Germer');
-    await expect(browser.locator('#sec-simulations canvas')).toHaveCount(2);
+    await expect(browser.locator('#sec-simulations [data-availability="unavailable"]')).toHaveCount(0);
+    await expect(browser.locator('#sec-simulations')).not.toContainText('เร็ว ๆ นี้');
+    await expect(browser.locator('#sec-simulations canvas')).toHaveCount(3);
   });
 
   test('leaving and returning keeps the canvas sharp and the state; the way back works', async ({ browser }) => {

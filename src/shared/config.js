@@ -27,9 +27,9 @@ export const APP_CONFIG = {
 
   /**
    * Feature availability. P01 delivers the learning content and P02 adds the simulations
-   * (SIM01 and SIM02 are live; the Davisson–Germer infographic is still announced as coming
-   * soon). Practice and Exam stay visible in the navigation but are presented as unavailable
-   * until their phase (P03) is implemented.
+   * (SIM01, SIM02 and the INFO01 Davisson–Germer infographic are live). Practice and Exam stay
+   * visible in the navigation but are presented as unavailable until their phase (P03) is
+   * implemented.
    */
   features: Object.freeze({
     learning: Object.freeze({ available: true, phase: 'P01' }),

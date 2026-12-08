@@ -19,6 +19,7 @@ import { APP_CONFIG, STORAGE_NAMESPACE } from '../src/shared/config.js';
 import { SECTION_IDS, LEARN_TAB_IDS } from '../src/adapters/ui/tab-navigator.js';
 import { listWorkedExampleIds } from '../src/application/worked-examples.js';
 import { EXPLORER_DEFAULT_SPEED, sliderFractionFromSpeed } from '../src/application/de-broglie-explorer.js';
+import { VOLTAGE_RANGE, ANGLE_RANGE } from '../src/application/davisson-germer-explorer.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src');
@@ -201,7 +202,7 @@ await run('Unit 19.2 residue — nothing executable carried over', {
     assert.doesNotMatch(html, /firebase|cloud\s*functions|signInWith|getAuth/i);
     // P02 added SIM01: its canvas and controls live ONLY inside #sec-simulations.
     const outsideSimulations = html.replace(sectionMarkup('sec-simulations'), '');
-    assert.doesNotMatch(outsideSimulations, /<canvas\b/i, 'the only canvases on the page are SIM01 and SIM02');
+    assert.doesNotMatch(outsideSimulations, /<canvas\b/i, 'the only canvases on the page are SIM01, SIM02 and INFO01');
     assert.doesNotMatch(outsideSimulations, /<form\b|<input\b|<textarea\b|<select\b/i, 'no quiz/exam inputs before P03');
     assert.doesNotMatch(html, /<form\b|<textarea\b|<select\b/i, 'SIM01 uses a slider and a text field, SIM02 buttons only');
     assert.doesNotMatch(html, /real-?test/i, 'Real-Test questions are not part of P01');
@@ -505,9 +506,11 @@ await run('index.html — unavailable future features', {
       if (state === 'unavailable') assert.match(body, /เร็ว ๆ นี้/, `${name} card needs a text badge, not colour alone`);
     }
   },
-  'Davisson–Germer infographic and simulation are announced as coming soon, not implemented'() {
+  'PART B introduces the Davisson–Germer experiment and links to the INFO01 infographic (no canvas of its own, no "coming soon")'() {
     const b = panelMarkup('learn-tab-part-b');
-    assert.match(b, /อินโฟกราฟิกและการจำลองการทดลอง Davisson–Germer[\s\S]*เร็ว ๆ นี้/);
+    assert.match(b, /อินโฟกราฟิกการทดลอง Davisson–Germer/);
+    assert.match(b, /data-link="info01"[^]*?showSection\('simulations'\)/, 'a button that opens the Simulations page');
+    assert.doesNotMatch(b, /data-availability="unavailable"/, 'nothing in PART B is announced as coming soon any more');
     assert.doesNotMatch(b, /<canvas|<svg[^>]*davisson/i);
   },
   'no P03 data leaks into the page (no names, scores, timers or roll numbers)'() {
@@ -516,18 +519,18 @@ await run('index.html — unavailable future features', {
 });
 
 await run('index.html and adapters — SIM01 De Broglie Explorer (P02)', {
-  'the Simulations section is available and still announces the Davisson–Germer infographic (not SIM02) as coming soon'() {
+  'the Simulations section is available, holds SIM01, SIM02 and INFO01, and announces nothing as coming soon'() {
     const section = sectionMarkup('sec-simulations');
     assert.match(section, /^<section id="sec-simulations" data-availability="available"/);
     assert.match(section, /<h2\b[^>]*tabindex="-1"/);
     assert.match(section, /showSection\('home'\)/, 'a way back to the home page');
     assert.match(section, /openLearnPart\('part-b'\)/, 'a link to the theory (PART B)');
-    assert.equal((section.match(/<canvas\b/g) ?? []).length, 2, 'only SIM01 and SIM02 have a canvas');
-
-    const soon = section.slice(section.indexOf('<div data-availability="unavailable"'));
-    assert.match(soon, /เร็ว ๆ นี้/);
-    assert.doesNotMatch(soon, /SIM02/, 'SIM02 is available now');
-    assert.match(soon, /Davisson–Germer/);
+    assert.equal((section.match(/<canvas\b/g) ?? []).length, 3, 'SIM01, SIM02 and INFO01 each have one canvas');
+    for (const id of ['sim01', 'sim02', 'info01']) {
+      assert.match(section, new RegExp(`<div id="${id}"`), `${id} is on the page`);
+    }
+    assert.doesNotMatch(section, /data-availability="unavailable"/, 'every item on the Simulations page is available');
+    assert.doesNotMatch(section, /เร็ว ๆ นี้/, 'no "coming soon" text is left on the Simulations page');
   },
   'SIM01 has every control and readout the adapter binds, with accessible names and descriptions'() {
     const section = sectionMarkup('sec-simulations');
@@ -641,5 +644,73 @@ await run('index.html and adapters — SIM02 Wave–Particle Duality Explorer (P
   'SIM01 and SIM02 do not share ids'() {
     const all = idsIn(html);
     assert.equal(new Set(all).size, all.length, 'ids are unique');
+  }
+});
+
+await run('index.html and adapters — INFO01 Davisson–Germer infographic (P02)', {
+  'INFO01 has every control and readout the adapter binds, with accessible names'() {
+    const section = sectionMarkup('sec-simulations');
+    const ids = new Set(idsIn(html));
+    for (const id of [
+      'info01', 'info01-canvas', 'info01-voltage', 'info01-angle', 'info01-reset',
+      'info01-voltage-label', 'info01-angle-label', 'info01-description'
+    ]) {
+      assert.ok(ids.has(id), `#${id} must exist (davisson-germer-ui.js binds it)`);
+    }
+    for (const quantity of [
+      'voltage', 'kineticEnergyEv', 'kineticEnergy', 'momentum', 'wavelength', 'wavelengthMetres',
+      'rowSpacing', 'firstOrderAngle', 'reading'
+    ]) {
+      assert.match(section, new RegExp(`data-info01-value="${quantity}"`), `${quantity} readout value`);
+    }
+    for (const quantity of ['voltage', 'kineticEnergyEv', 'kineticEnergy', 'momentum', 'wavelength', 'wavelengthMetres', 'rowSpacing', 'firstOrderAngle']) {
+      assert.match(section, new RegExp(`data-info01-unit="${quantity}"`), `${quantity} readout unit`);
+    }
+    assert.match(section, /<canvas id="info01-canvas" role="img" aria-label="[^"]+"/);
+    assert.match(section, /id="info01-description" role="status"/);
+    for (const id of ['info01-voltage', 'info01-angle']) {
+      assert.match(section, new RegExp(`<label for="${id}"`), `${id} has a visible label`);
+      assert.match(section.match(new RegExp(`<input type="range" id="${id}"[^>]*>`))[0], /aria-describedby="[^"]+"/, `${id} is described`);
+    }
+    const reset = section.match(/<button type="button" id="info01-reset"[^]*?<\/button>/)[0];
+    assert.match(reset, /Reset/, 'Reset is labelled in text');
+  },
+  'the slider defaults in the markup are the P01 case study (54 V) and the application defaults'() {
+    const voltage = html.match(/<input type="range" id="info01-voltage"[^>]*>/)[0];
+    const angle = html.match(/<input type="range" id="info01-angle"[^>]*>/)[0];
+    assert.match(voltage, new RegExp(`min="${VOLTAGE_RANGE.min}" max="${VOLTAGE_RANGE.max}" step="${VOLTAGE_RANGE.step}" value="${VOLTAGE_RANGE.default}"`));
+    assert.match(angle, new RegExp(`min="${ANGLE_RANGE.min}" max="${ANGLE_RANGE.max}" step="${ANGLE_RANGE.step}" value="${ANGLE_RANGE.default}"`));
+    assert.equal(VOLTAGE_RANGE.default, 54);
+  },
+  'the page shows the apparatus, the V → p → λ chain, the grating condition and the model limits'() {
+    const section = sectionMarkup('sec-simulations');
+    const info = section.slice(section.indexOf('<div id="info01"'));
+    for (const word of ['ปืนอิเล็กตรอน', 'ผลึกนิกเกิล', 'ตัวตรวจจับ', 'ความต่างศักย์', 'โมเมนตัม', 'ความยาวคลื่น', 'ไม่ตรงสเกลจริง']) {
+      assert.ok(info.includes(word), `the infographic text mentions ${word}`);
+    }
+    assert.ok(info.includes('E_k = eV'), 'E_k = eV is shown');
+    assert.ok(info.includes('\\sqrt{2mE_k}'), 'p = √(2mE_k) is shown');
+    assert.ok(info.includes('\\lambda = h/p'), 'λ = h/p is shown');
+    assert.ok(info.includes('D\\sin\\varphi = n\\lambda'), 'the grating condition is shown');
+    assert.ok(info.includes('0.167'), 'the 54 V wavelength from P01 is shown');
+    assert.ok(info.includes('1927'), 'the historical date is given');
+    assert.match(info, /ไม่ได้มาจากตัวอย่างใน PART B/, 'the page says D is not from the PART B examples');
+    assert.match(info, /ไม่ใช่ข้อมูลที่วัดจริง/, 'the page says the curve is not measured data');
+  },
+  'INFO01 adapters build the DOM without innerHTML and use no storage, network, timers, animation loop or eval'() {
+    for (const file of ['adapters/ui/davisson-germer-ui.js', 'adapters/canvas/davisson-germer-plotter.js']) {
+      const code = stripComments(read(join(SRC, file)));
+      for (const pattern of [
+        /\binnerHTML\b/, /\binsertAdjacentHTML\b/, /\blocalStorage\b/, /\bsessionStorage\b/, /\bfetch\s*\(/,
+        /\bXMLHttpRequest\b/, /\bsetInterval\b/, /\bsetTimeout\b/, /\beval\s*\(/,
+        /\brequestAnimationFrame\b/, /\bMath\.random\b/
+      ]) {
+        assert.doesNotMatch(code, pattern, `${file} must not use ${pattern}`);
+      }
+    }
+  },
+  'the plotter only draws: it imports nothing from the physics or application layers'() {
+    const plotter = read(join(SRC, 'adapters/canvas/davisson-germer-plotter.js'));
+    assert.deepEqual(parseImports(plotter), [], 'the plotter has no imports; it draws the snapshot it is given');
   }
 });

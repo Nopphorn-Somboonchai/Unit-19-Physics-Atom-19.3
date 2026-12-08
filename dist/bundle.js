@@ -16,9 +16,9 @@
     author: "Nopphorn Somboonchai",
     /**
      * Feature availability. P01 delivers the learning content and P02 adds the simulations
-     * (SIM01 and SIM02 are live; the Davisson–Germer infographic is still announced as coming
-     * soon). Practice and Exam stay visible in the navigation but are presented as unavailable
-     * until their phase (P03) is implemented.
+     * (SIM01, SIM02 and the INFO01 Davisson–Germer infographic are live). Practice and Exam stay
+     * visible in the navigation but are presented as unavailable until their phase (P03) is
+     * implemented.
      */
     features: Object.freeze({
       learning: Object.freeze({ available: true, phase: "P01" }),
@@ -54,6 +54,7 @@
   var ELEMENTARY_CHARGE = 1602e-22;
   var ELECTRON_MASS = 9109e-34;
   var PROTON_MASS = 167e-29;
+  var EV_TO_JOULES = ELEMENTARY_CHARGE;
   var JOULES_TO_EV = 1 / ELEMENTARY_CHARGE;
   var NON_RELATIVISTIC_ERROR_LIMITS = Object.freeze({
     valid: 0.01,
@@ -267,6 +268,10 @@
       throw new RangeError(`${name} must not be negative (received: ${value})`);
     }
     return value;
+  }
+  function joulesToElectronvolts(energyJ) {
+    requireFiniteNumber(energyJ, "energyJ");
+    return energyJ / EV_TO_JOULES;
   }
   function kilometresPerHourToMetresPerSecond(speedKmPerHour) {
     requireFiniteNumber(speedKmPerHour, "speedKmPerHour");
@@ -2202,6 +2207,849 @@
     }
   };
 
+  // src/adapters/canvas/davisson-germer-plotter.js
+  var COLORS3 = Object.freeze({
+    background: "#090D16",
+    panel: "#0f172a",
+    panelBorder: "#1e293b",
+    axis: "#cbd5e1",
+    tick: "#94a3b8",
+    faint: "#64748b",
+    gun: "#475569",
+    gunEdge: "#94a3b8",
+    crystal: "#334155",
+    crystalEdge: "#64748b",
+    atom: "#fbbf24",
+    atomEdge: "#b45309",
+    beam: "#38bdf8",
+    beamGlow: "rgba(56, 189, 248, 0.55)",
+    prediction: "#f472b6",
+    detector: "#fbbf24",
+    curve: "#22d3ee",
+    curveFill: "rgba(34, 211, 238, 0.14)",
+    title: "#67e8f9",
+    historical: "#a7f3d0",
+    labelBackground: "rgba(15, 23, 42, 0.92)"
+  });
+  var FONT_UI3 = "Prompt, Sarabun, sans-serif";
+  var FONT_MONO3 = "Fira Code, monospace";
+  var clamp2 = (value, low, high) => Math.min(high, Math.max(low, value));
+  var toRadians = (degrees) => degrees * Math.PI / 180;
+  var WIDE_LAYOUT_MIN_WIDTH = 760;
+  function splitLayout(width, height) {
+    const pad = width < 420 ? 8 : 14;
+    const gap = 10;
+    if (width >= WIDE_LAYOUT_MIN_WIDTH) {
+      const panelWidth2 = (width - 2 * pad - gap) / 2;
+      return {
+        wide: true,
+        apparatus: { x0: pad, y0: pad, x1: pad + panelWidth2, y1: height - pad },
+        graph: { x0: pad + panelWidth2 + gap, y0: pad, x1: width - pad, y1: height - pad }
+      };
+    }
+    const panelWidth = width - 2 * pad;
+    const radius = Math.min(172, panelWidth / 2 - 50);
+    const apparatusHeight = clamp2(radius + 128, 220, height * 0.62);
+    return {
+      wide: false,
+      apparatus: { x0: pad, y0: pad, x1: width - pad, y1: pad + apparatusHeight },
+      graph: { x0: pad, y0: pad + apparatusHeight + gap, x1: width - pad, y1: height - pad }
+    };
+  }
+  function detectorPosition(originX, originY, radius, angleDeg) {
+    const phi = toRadians(angleDeg);
+    return { x: originX + radius * Math.sin(phi), y: originY - radius * Math.cos(phi) };
+  }
+  function angleToX(angleDeg, minDeg, maxDeg, x0, x1) {
+    const t = clamp2((angleDeg - minDeg) / (maxDeg - minDeg), 0, 1);
+    return x0 + t * (x1 - x0);
+  }
+  function readingToY(reading, yBottom, yTop) {
+    const t = clamp2(reading / 1.1, 0, 1);
+    return yBottom - t * (yBottom - yTop);
+  }
+  function drawnWavelength(wavelengthToSpacing, spacingPx) {
+    return wavelengthToSpacing * spacingPx;
+  }
+  var DavissonGermerPlotter = class {
+    /**
+     * @param {import('./canvas-renderer.js').CanvasRenderer} renderer
+     */
+    constructor(renderer) {
+      this.r = renderer;
+      this.ctx = renderer.ctx;
+    }
+    resize() {
+      this.r.resize();
+    }
+    destroy() {
+      this.r.destroy();
+    }
+    /**
+     * @param {object} snapshot - From `DavissonGermerExplorer.getSnapshot()`.
+     */
+    render(snapshot) {
+      const w = this.r.width;
+      const h = this.r.height;
+      this.r.clear(COLORS3.background);
+      const layout = splitLayout(w, h);
+      this.#drawApparatus(snapshot, layout.apparatus);
+      this.#drawGraph(snapshot, layout.graph);
+    }
+    #panel(box, title) {
+      const { x0, y0, x1, y1 } = box;
+      this.r.drawRoundedRect(x0, y0, x1 - x0, y1 - y0, 10, { fill: COLORS3.panel, stroke: COLORS3.panelBorder });
+      this.r.drawLabel(title, x0 + 10, y0 + 15, {
+        font: `bold ${x1 - x0 < 360 ? 11 : 12}px ${FONT_UI3}`,
+        color: COLORS3.title,
+        align: "left"
+      });
+    }
+    // ---------------------------------------------------------------------------------------------
+    // Panel A — apparatus
+    // ---------------------------------------------------------------------------------------------
+    #drawApparatus(snapshot, box) {
+      const { x0, y0, x1, y1 } = box;
+      const pw = x1 - x0;
+      const compact = pw < 360;
+      const { values, text, units, maxima } = snapshot;
+      this.#panel(box, compact ? "\u0E20\u0E32\u0E1E\u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07 (\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E2A\u0E40\u0E01\u0E25\u0E08\u0E23\u0E34\u0E07)" : "\u0E20\u0E32\u0E1E\u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07 (\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E2A\u0E40\u0E01\u0E25\u0E08\u0E23\u0E34\u0E07 \u0E22\u0E01\u0E40\u0E27\u0E49\u0E19 \u03BB \u0E01\u0E31\u0E1A D)");
+      const cx = x0 + pw / 2;
+      const crystalHeight = 30;
+      const surfaceY = y1 - crystalHeight - 14;
+      const gunHeight = 30;
+      const gunGap = 8;
+      const spacingPx = clamp2(pw * 0.085, 18, 34);
+      const atomRadius = Math.min(7, spacingPx * 0.3);
+      const originX = cx;
+      const originY = surfaceY - atomRadius;
+      const radiusByWidth = pw / 2 - (compact ? 46 : 54);
+      const radiusByHeight = originY - (y0 + 30) - gunHeight - gunGap;
+      const radius = clamp2(Math.min(radiusByWidth, radiusByHeight, 230), 60, 230);
+      const gunBottom = originY - radius - gunGap;
+      const gunTop = gunBottom - gunHeight;
+      this.#drawCrystal(x0, x1, cx, surfaceY, crystalHeight, spacingPx, atomRadius, text, units, compact);
+      this.#drawTrack(originX, originY, radius, snapshot);
+      this.#drawBeam(cx, gunBottom, originY - atomRadius * 0.4, values.wavelengthToSpacing, spacingPx, text, units, compact);
+      this.#drawGun(cx, gunTop, gunHeight, text, compact);
+      this.#drawPrediction(originX, originY, radius, maxima);
+      this.#drawDetector(originX, originY, radius, snapshot, { x0, x1 }, compact);
+    }
+    #drawCrystal(x0, x1, cx, surfaceY, height, spacingPx, atomRadius, text, units, compact) {
+      const ctx = this.ctx;
+      const left = x0 + 8;
+      const right = x1 - 8;
+      this.r.drawRoundedRect(left, surfaceY, right - left, height, 4, { fill: COLORS3.crystal, stroke: COLORS3.crystalEdge });
+      ctx.save();
+      ctx.fillStyle = COLORS3.atom;
+      ctx.strokeStyle = COLORS3.atomEdge;
+      ctx.lineWidth = 1;
+      const firstK = Math.ceil((left + atomRadius + 2 - cx) / spacingPx - 0.5);
+      for (let k = firstK; ; k += 1) {
+        const x = cx + (k + 0.5) * spacingPx;
+        if (x > right - atomRadius - 2) break;
+        ctx.beginPath();
+        ctx.arc(x, surfaceY, atomRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+      const rowB = compact ? -3 : -2;
+      const xA = cx + (rowB - 1 + 0.5) * spacingPx;
+      const xB = cx + (rowB + 0.5) * spacingPx;
+      const dimensionY = surfaceY - atomRadius - 11;
+      this.r.drawLine(xA, surfaceY - atomRadius - 2, xA, dimensionY - 4, COLORS3.atom, 1, [2, 2]);
+      this.r.drawLine(xB, surfaceY - atomRadius - 2, xB, dimensionY - 4, COLORS3.atom, 1, [2, 2]);
+      this.r.drawArrow(xA + 1, dimensionY, xB - 1, dimensionY, COLORS3.atom, 1.4, 4);
+      this.r.drawArrow(xB - 1, dimensionY, xA + 1, dimensionY, COLORS3.atom, 1.4, 4);
+      this.r.drawLabel(`D = ${text.rowSpacing} ${units.rowSpacing}`, (xA + xB) / 2, dimensionY - 12, {
+        font: `bold ${compact ? 10 : 11}px ${FONT_MONO3}`,
+        color: COLORS3.atom,
+        bgColor: COLORS3.labelBackground,
+        padding: 2
+      });
+      this.r.drawLabel(compact ? "\u0E1C\u0E25\u0E36\u0E01\u0E19\u0E34\u0E01\u0E40\u0E01\u0E34\u0E25 (Ni)" : "\u0E1C\u0E25\u0E36\u0E01\u0E19\u0E34\u0E01\u0E40\u0E01\u0E34\u0E25 (Nickel crystal)", cx, surfaceY + height / 2 + 5, {
+        font: `bold ${compact ? 11 : 12}px ${FONT_UI3}`,
+        color: "#e2e8f0"
+      });
+    }
+    #drawTrack(originX, originY, radius, snapshot) {
+      const ctx = this.ctx;
+      const { min, max } = snapshot.angleRange;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(originX, originY, radius, -Math.PI / 2 + toRadians(min), -Math.PI / 2 + toRadians(max));
+      ctx.strokeStyle = COLORS3.faint;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.restore();
+      for (let angle = min; angle <= max; angle += 10) {
+        const inner = detectorPosition(originX, originY, radius - 4, angle);
+        const outer = detectorPosition(originX, originY, radius + 4, angle);
+        this.r.drawLine(inner.x, inner.y, outer.x, outer.y, COLORS3.faint, 1);
+      }
+    }
+    #drawGun(cx, gunTop, gunHeight, text, compact) {
+      const ctx = this.ctx;
+      const bodyWidth = compact ? 34 : 40;
+      this.r.drawRoundedRect(cx - bodyWidth / 2, gunTop, bodyWidth, gunHeight, 5, { fill: COLORS3.gun, stroke: COLORS3.gunEdge });
+      ctx.save();
+      ctx.beginPath();
+      const fy = gunTop + 9;
+      ctx.moveTo(cx - 9, fy);
+      for (let i = 0; i < 6; i += 1) ctx.lineTo(cx - 9 + (i + 1) * 3, fy + (i % 2 === 0 ? -4 : 4));
+      ctx.strokeStyle = "#fb923c";
+      ctx.lineWidth = 1.6;
+      ctx.shadowColor = "#fb923c";
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.restore();
+      this.r.drawLine(cx - 12, gunTop + gunHeight - 8, cx + 12, gunTop + gunHeight - 8, COLORS3.gunEdge, 1.5);
+      this.r.drawLine(cx - 12, gunTop + gunHeight - 3, cx - 3, gunTop + gunHeight - 3, COLORS3.gunEdge, 1.5);
+      this.r.drawLine(cx + 3, gunTop + gunHeight - 3, cx + 12, gunTop + gunHeight - 3, COLORS3.gunEdge, 1.5);
+      const labelX = cx - bodyWidth / 2 - 8;
+      this.r.drawLabel(compact ? "\u0E1B\u0E37\u0E19\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19" : "\u0E1B\u0E37\u0E19\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19 (Electron gun)", labelX, gunTop + 8, {
+        font: `bold ${compact ? 10.5 : 11.5}px ${FONT_UI3}`,
+        color: "#e2e8f0",
+        align: "right"
+      });
+      this.r.drawLabel(`\u0E40\u0E23\u0E48\u0E07\u0E14\u0E49\u0E27\u0E22 V = ${text.voltage} V`, labelX, gunTop + 24, {
+        font: `bold ${compact ? 10.5 : 11.5}px ${FONT_MONO3}`,
+        color: COLORS3.detector,
+        align: "right"
+      });
+    }
+    #drawBeam(cx, beamTop, beamBottom, wavelengthToSpacing, spacingPx, text, units, compact) {
+      const ctx = this.ctx;
+      const length = Math.max(10, beamBottom - beamTop);
+      const lambdaPx = Math.max(6, drawnWavelength(wavelengthToSpacing, spacingPx));
+      const amplitude = 5.5;
+      ctx.save();
+      ctx.beginPath();
+      for (let s = 0; s <= length; s += 1) {
+        const x = cx + amplitude * Math.sin(2 * Math.PI * s / lambdaPx);
+        const y = beamTop + s;
+        if (s === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = COLORS3.beam;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.shadowColor = COLORS3.beamGlow;
+      ctx.shadowBlur = 6;
+      ctx.stroke();
+      ctx.restore();
+      this.r.drawArrow(cx, beamBottom - 8, cx, beamBottom, COLORS3.beam, 2, 7);
+      const wavesFit = Math.floor((length - 8) / lambdaPx);
+      if (wavesFit >= 1) {
+        const startS = 0.75 * lambdaPx + Math.floor(wavesFit * 0.3) * lambdaPx;
+        const endS = startS + lambdaPx;
+        if (endS < length - 4) {
+          const xGuide = cx - amplitude - 10;
+          const y1 = beamTop + startS;
+          const y2 = beamTop + endS;
+          this.r.drawLine(cx - amplitude - 1, y1, xGuide - 4, y1, COLORS3.title, 1, [2, 2]);
+          this.r.drawLine(cx - amplitude - 1, y2, xGuide - 4, y2, COLORS3.title, 1, [2, 2]);
+          this.r.drawArrow(xGuide, y1 + 1, xGuide, y2 - 1, COLORS3.title, 1.4, Math.min(5, lambdaPx / 4));
+          this.r.drawArrow(xGuide, y2 - 1, xGuide, y1 + 1, COLORS3.title, 1.4, Math.min(5, lambdaPx / 4));
+          this.r.drawLabel(`\u03BB = ${text.wavelength} ${units.wavelength}`, xGuide - 7, (y1 + y2) / 2, {
+            font: `bold ${compact ? 10 : 11}px ${FONT_MONO3}`,
+            color: COLORS3.title,
+            align: "right",
+            bgColor: COLORS3.labelBackground,
+            padding: 2
+          });
+        }
+      }
+    }
+    #drawPrediction(originX, originY, radius, maxima) {
+      for (const maximum of maxima) {
+        if (!maximum.inWindow) continue;
+        const end = detectorPosition(originX, originY, radius, maximum.angleDeg);
+        this.r.drawLine(originX, originY, end.x, end.y, COLORS3.prediction, 1.6, [6, 4]);
+        const label = detectorPosition(originX, originY, radius * 0.8, maximum.angleDeg);
+        this.r.drawLabel(`\u0E17\u0E33\u0E19\u0E32\u0E22 ${maximum.angleDeg.toFixed(1)}\xB0`, label.x, label.y, {
+          font: `bold 10.5px ${FONT_MONO3}`,
+          color: COLORS3.prediction,
+          bgColor: COLORS3.labelBackground,
+          padding: 2
+        });
+      }
+    }
+    #drawDetector(originX, originY, radius, snapshot, bounds, compact) {
+      const ctx = this.ctx;
+      const { values, text } = snapshot;
+      const angle = values.detectorAngle;
+      const reading = values.reading;
+      const position = detectorPosition(originX, originY, radius, angle);
+      this.r.drawLine(originX, originY, position.x, position.y, COLORS3.detector, 1, [2, 3]);
+      const arcRadius = Math.min(34, radius * 0.3);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(originX, originY, arcRadius, -Math.PI / 2, -Math.PI / 2 + toRadians(angle));
+      ctx.strokeStyle = COLORS3.detector;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+      const phiLabel = detectorPosition(originX, originY, arcRadius + 9, angle / 2);
+      this.r.drawLabel("\u03C6", phiLabel.x, phiLabel.y, {
+        font: `italic bold ${compact ? 11 : 12}px ${FONT_UI3}`,
+        color: COLORS3.detector
+      });
+      ctx.save();
+      ctx.translate(position.x, position.y);
+      ctx.rotate(toRadians(angle));
+      ctx.shadowColor = COLORS3.detector;
+      ctx.shadowBlur = 3 + 20 * reading;
+      ctx.fillStyle = COLORS3.detector;
+      ctx.fillRect(-8, -13, 16, 26);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(-5, 6, 10, 5);
+      ctx.restore();
+      const out = detectorPosition(originX, originY, radius + 30, angle);
+      const half = compact ? 48 : 54;
+      const wanted = Math.max(out.x, originX + 26 + half);
+      const labelX = clamp2(wanted, bounds.x0 + half + 4, bounds.x1 - half - 4);
+      const labelY = labelX < out.x - 1 ? out.y - 26 : out.y;
+      this.r.drawLabel(`\u0E15\u0E31\u0E27\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A \u03C6 = ${text.detectorAngle}\xB0`, labelX, labelY, {
+        font: `bold ${compact ? 10.5 : 11.5}px ${FONT_UI3}`,
+        color: COLORS3.detector,
+        bgColor: COLORS3.labelBackground,
+        padding: 2
+      });
+    }
+    // ---------------------------------------------------------------------------------------------
+    // Panel B — detector reading against angle
+    // ---------------------------------------------------------------------------------------------
+    #drawGraph(snapshot, box) {
+      const ctx = this.ctx;
+      const { x0, y0, x1, y1 } = box;
+      const pw = x1 - x0;
+      const compact = pw < 360;
+      const { values, text, curve, maxima, historical, angleRange } = snapshot;
+      this.#panel(box, compact ? "\u0E01\u0E23\u0E30\u0E41\u0E2A\u0E17\u0E35\u0E48\u0E15\u0E31\u0E27\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A\u0E2D\u0E48\u0E32\u0E19\u0E44\u0E14\u0E49 \u0E40\u0E17\u0E35\u0E22\u0E1A\u0E01\u0E31\u0E1A\u0E21\u0E38\u0E21 \u03C6" : "\u0E01\u0E23\u0E30\u0E41\u0E2A\u0E17\u0E35\u0E48\u0E15\u0E31\u0E27\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A\u0E2D\u0E48\u0E32\u0E19\u0E44\u0E14\u0E49 (\u0E2A\u0E31\u0E21\u0E1E\u0E31\u0E17\u0E18\u0E4C) \u0E40\u0E17\u0E35\u0E22\u0E1A\u0E01\u0E31\u0E1A\u0E21\u0E38\u0E21 \u03C6");
+      const left = x0 + 54;
+      const right = x1 - 14;
+      const top = y0 + 64;
+      const bottom = y1 - 64;
+      const xOf = (angle) => angleToX(angle, angleRange.min, angleRange.max, left, right);
+      const yOf = (reading) => readingToY(reading, bottom, top);
+      this.r.drawLine(left, bottom, right, bottom, COLORS3.axis, 1.2);
+      this.r.drawLine(left, bottom, left, top - 4, COLORS3.axis, 1.2);
+      for (const level of [0, 0.5, 1]) {
+        const y = yOf(level);
+        this.r.drawLine(left - 4, y, left, y, COLORS3.tick, 1);
+        if (level > 0) this.r.drawLine(left, y, right, y, "rgba(148, 163, 184, 0.18)", 1);
+        this.r.drawLabel(String(level), left - 8, y, {
+          font: `${compact ? 9.5 : 10.5}px ${FONT_MONO3}`,
+          color: COLORS3.tick,
+          align: "right"
+        });
+      }
+      for (let angle = angleRange.min; angle <= angleRange.max; angle += 10) {
+        const x = xOf(angle);
+        this.r.drawLine(x, bottom, x, bottom + 4, COLORS3.tick, 1);
+        this.r.drawLabel(String(angle), x, bottom + 15, {
+          font: `${compact ? 9.5 : 10.5}px ${FONT_MONO3}`,
+          color: COLORS3.tick
+        });
+      }
+      this.r.drawLabel("\u0E21\u0E38\u0E21\u0E02\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A \u03C6 (\u0E2D\u0E07\u0E28\u0E32)", (left + right) / 2, bottom + 31, {
+        font: `${compact ? 10.5 : 11}px ${FONT_UI3}`,
+        color: COLORS3.tick
+      });
+      ctx.save();
+      ctx.translate(x0 + 13, (top + bottom) / 2);
+      ctx.rotate(-Math.PI / 2);
+      this.r.drawLabel("\u0E01\u0E23\u0E30\u0E41\u0E2A\u0E2A\u0E31\u0E21\u0E1E\u0E31\u0E17\u0E18\u0E4C", 0, 0, { font: `${compact ? 10 : 11}px ${FONT_UI3}`, color: COLORS3.tick });
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath();
+      curve.angles.forEach((angle, i) => {
+        const x = xOf(angle);
+        const y = yOf(curve.readings[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(xOf(curve.angles[curve.angles.length - 1]), bottom);
+      ctx.lineTo(xOf(curve.angles[0]), bottom);
+      ctx.closePath();
+      ctx.fillStyle = COLORS3.curveFill;
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath();
+      curve.angles.forEach((angle, i) => {
+        const x = xOf(angle);
+        const y = yOf(curve.readings[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = COLORS3.curve;
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+      ctx.restore();
+      for (const maximum of maxima) {
+        if (!maximum.inWindow) continue;
+        const x = xOf(maximum.angleDeg);
+        this.r.drawLine(x, bottom, x, top - 4, COLORS3.prediction, 1.4, [5, 4]);
+        this.r.drawLabel(`\u0E17\u0E33\u0E19\u0E32\u0E22 ${maximum.angleDeg.toFixed(1)}\xB0`, clamp2(x, left + 34, right - 34), top - 12, {
+          font: `bold ${compact ? 10 : 11}px ${FONT_MONO3}`,
+          color: COLORS3.prediction
+        });
+      }
+      const detectorX = xOf(values.detectorAngle);
+      const detectorY = yOf(values.reading);
+      this.r.drawLine(detectorX, bottom, detectorX, top - 4, COLORS3.detector, 1.6);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(detectorX, detectorY, 5, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS3.detector;
+      ctx.shadowColor = COLORS3.detector;
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.restore();
+      this.r.drawLabel(`\u0E15\u0E31\u0E27\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A \u03C6 = ${text.detectorAngle}\xB0 \xB7 \u0E2D\u0E48\u0E32\u0E19\u0E44\u0E14\u0E49 ${text.reading}`, x1 - 10, y0 + 36, {
+        font: `bold ${compact ? 10 : 11}px ${FONT_MONO3}`,
+        color: COLORS3.detector,
+        align: "right",
+        bgColor: COLORS3.labelBackground,
+        padding: 3
+      });
+      if (historical.active) {
+        const x = xOf(historical.peakAngleDeg);
+        const y = bottom;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x, y - 6);
+        ctx.lineTo(x + 6, y);
+        ctx.lineTo(x, y + 6);
+        ctx.lineTo(x - 6, y);
+        ctx.closePath();
+        ctx.fillStyle = COLORS3.panel;
+        ctx.fill();
+        ctx.strokeStyle = COLORS3.historical;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.restore();
+        this.r.drawLabel(`\u25C7 \u0E1C\u0E25\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E1B\u0E35 1927 \u2248 ${historical.peakAngleDeg}\xB0`, clamp2(x, left + 80, right - 80), bottom + 49, {
+          font: `bold ${compact ? 10 : 11}px ${FONT_UI3}`,
+          color: COLORS3.historical
+        });
+      }
+      if (maxima.every((m) => !m.inWindow)) {
+        this.r.drawLabel("\u0E44\u0E21\u0E48\u0E21\u0E35\u0E22\u0E2D\u0E14\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19 (\u03BB > D)", (left + right) / 2, (top + bottom) / 2 - 10, {
+          font: `bold ${compact ? 11 : 12}px ${FONT_UI3}`,
+          color: COLORS3.prediction,
+          bgColor: COLORS3.labelBackground,
+          padding: 4
+        });
+      }
+    }
+  };
+
+  // src/physics/davisson-germer.js
+  function radiansToDegrees(radians) {
+    requireFiniteNumber(radians, "radians");
+    return radians * 180 / Math.PI;
+  }
+  function degreesToRadians(degrees) {
+    requireFiniteNumber(degrees, "degrees");
+    return degrees * Math.PI / 180;
+  }
+  function calculateAcceleratedKineticEnergy(charge, voltage) {
+    requirePositive(charge, "charge");
+    requireNonNegative(voltage, "voltage");
+    return charge * voltage;
+  }
+  function calculateBeamFromVoltage(mass, charge, voltage) {
+    requirePositive(mass, "mass");
+    requirePositive(charge, "charge");
+    requirePositive(voltage, "voltage");
+    const kineticEnergy = calculateAcceleratedKineticEnergy(charge, voltage);
+    const speed = calculateSpeedFromKineticEnergy(mass, kineticEnergy);
+    const momentum = calculateMomentum(mass, speed);
+    const wavelength = calculateDeBroglieWavelengthFromMomentum(momentum);
+    return { voltage, kineticEnergy, speed, momentum, wavelength };
+  }
+  function calculateGratingMaximumAngle(order, wavelength, spacing) {
+    requireFiniteNumber(order, "order");
+    if (!Number.isInteger(order) || order < 1) {
+      throw new RangeError(`order must be an integer of at least 1 (received: ${order})`);
+    }
+    requirePositive(wavelength, "wavelength");
+    requirePositive(spacing, "spacing");
+    const sine = order * wavelength / spacing;
+    if (sine > 1) return null;
+    return Math.asin(sine);
+  }
+  function listGratingMaxima(wavelength, spacing) {
+    requirePositive(wavelength, "wavelength");
+    requirePositive(spacing, "spacing");
+    const maxima = [];
+    for (let order = 1; order * wavelength <= spacing; order += 1) {
+      maxima.push({ order, angle: calculateGratingMaximumAngle(order, wavelength, spacing) });
+    }
+    return maxima;
+  }
+  function calculateWavelengthFromGratingAngle(angle, spacing, order = 1) {
+    requirePositive(angle, "angle");
+    if (angle > Math.PI / 2) {
+      throw new RangeError(`angle must not exceed 90\xB0 (received: ${radiansToDegrees(angle)}\xB0)`);
+    }
+    requirePositive(spacing, "spacing");
+    requireFiniteNumber(order, "order");
+    if (!Number.isInteger(order) || order < 1) {
+      throw new RangeError(`order must be an integer of at least 1 (received: ${order})`);
+    }
+    return spacing * Math.sin(angle) / order;
+  }
+
+  // src/application/davisson-germer-explorer.js
+  var DAVISSON_GERMER_PARTICLE = Object.freeze({
+    id: "electron",
+    nameTh: "\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19",
+    symbol: "e\u207B",
+    mass: ELECTRON_MASS,
+    charge: ELEMENTARY_CHARGE
+  });
+  var DAVISSON_GERMER_SETUP = Object.freeze({
+    rowSpacing: 215e-12
+  });
+  var VOLTAGE_RANGE = Object.freeze({ min: 20, max: 100, step: 1, default: 54 });
+  var ANGLE_RANGE = Object.freeze({ min: 20, max: 90, step: 1, default: 50 });
+  var HISTORICAL_RESULT = Object.freeze({ voltage: 54, peakAngleDeg: 50 });
+  var PEAK_WIDTH_DEG = 4;
+  var BACKGROUND_LEVEL = 0.05;
+  var READING_THRESHOLDS = Object.freeze({ onPeak: 0.8, nearPeak: 0.3 });
+  var CURVE_STEP_DEG = 0.5;
+  var DAVISSON_GERMER_UNITS = Object.freeze({
+    voltage: "V",
+    kineticEnergy: "J",
+    kineticEnergyEv: "eV",
+    momentum: "kg\xB7m/s",
+    wavelength: "nm",
+    wavelengthMetres: "m",
+    rowSpacing: "nm",
+    firstOrderAngle: "\xB0",
+    detectorAngle: "\xB0",
+    reading: ""
+  });
+  var NO_BREAK_SPACE3 = "\xA0";
+  var NM = 1e-9;
+  var quantity4 = (valueText, unit) => `${valueText} ${unit}`.replace(/ /g, NO_BREAK_SPACE3);
+  var plainNumber = (value) => String(Number(value.toPrecision(6)));
+  var INTEGER_PATTERN = /^[+-]?\d+$/;
+  function validateWholeNumber(raw, range, nameTh, unit) {
+    const reject = (reason, message) => ({ ok: false, reason, message });
+    let value = raw;
+    if (typeof raw === "string") {
+      const text = raw.trim();
+      if (text === "") return reject("empty", `\u0E01\u0E23\u0E38\u0E13\u0E32\u0E01\u0E23\u0E2D\u0E01${nameTh}`);
+      if (!INTEGER_PATTERN.test(text)) {
+        return reject("not-a-number", `${nameTh}\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E08\u0E33\u0E19\u0E27\u0E19\u0E40\u0E15\u0E47\u0E21 \u0E40\u0E0A\u0E48\u0E19 ${range.min} (\u0E2B\u0E19\u0E48\u0E27\u0E22 ${unit})`);
+      }
+      value = Number(text);
+    }
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      return reject("not-a-number", `${nameTh}\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02 (\u0E2B\u0E19\u0E48\u0E27\u0E22 ${unit})`);
+    }
+    if (!Number.isInteger(value)) {
+      return reject("not-an-integer", `${nameTh}\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E08\u0E33\u0E19\u0E27\u0E19\u0E40\u0E15\u0E47\u0E21 (\u0E2B\u0E19\u0E48\u0E27\u0E22 ${unit})`);
+    }
+    if (value < range.min || value > range.max) {
+      return reject("out-of-range", `${nameTh}\u0E15\u0E49\u0E2D\u0E07\u0E2D\u0E22\u0E39\u0E48\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07 ${range.min} \u0E16\u0E36\u0E07 ${range.max} ${unit}`);
+    }
+    return { ok: true, value };
+  }
+  function validateVoltageInput(raw) {
+    return validateWholeNumber(raw, VOLTAGE_RANGE, "\u0E04\u0E27\u0E32\u0E21\u0E15\u0E48\u0E32\u0E07\u0E28\u0E31\u0E01\u0E22\u0E4C", "V");
+  }
+  function validateAngleInput(raw) {
+    return validateWholeNumber(raw, ANGLE_RANGE, "\u0E21\u0E38\u0E21\u0E02\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A", "\xB0");
+  }
+  function relativeDetectorReading(angleDeg, maximaDeg) {
+    let peak = 0;
+    for (const centre of maximaDeg) {
+      const z = (angleDeg - centre) / PEAK_WIDTH_DEG;
+      peak = Math.max(peak, Math.exp(-0.5 * z * z));
+    }
+    return BACKGROUND_LEVEL + (1 - BACKGROUND_LEVEL) * peak;
+  }
+  function classifyReading(reading, hasMaxima) {
+    if (!hasMaxima) return { status: "no-peak", labelTh: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E22\u0E2D\u0E14\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19" };
+    if (reading >= READING_THRESHOLDS.onPeak) return { status: "on-peak", labelTh: "\u0E2D\u0E22\u0E39\u0E48\u0E17\u0E35\u0E48\u0E22\u0E2D\u0E14\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19" };
+    if (reading >= READING_THRESHOLDS.nearPeak) return { status: "near-peak", labelTh: "\u0E43\u0E01\u0E25\u0E49\u0E22\u0E2D\u0E14\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19" };
+    return { status: "off-peak", labelTh: "\u0E2B\u0E48\u0E32\u0E07\u0E08\u0E32\u0E01\u0E22\u0E2D\u0E14\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19" };
+  }
+  function buildSnapshot2(voltage, detectorAngle) {
+    const { mass, charge, nameTh, symbol, id } = DAVISSON_GERMER_PARTICLE;
+    const spacing = DAVISSON_GERMER_SETUP.rowSpacing;
+    const beam = calculateBeamFromVoltage(mass, charge, voltage);
+    const energyEv = joulesToElectronvolts(beam.kineticEnergy);
+    const wavelengthNm = beam.wavelength / NM;
+    const spacingNm = spacing / NM;
+    const maxima = listGratingMaxima(beam.wavelength, spacing).map(({ order, angle }) => {
+      const angleDeg = radiansToDegrees(angle);
+      return Object.freeze({
+        order,
+        angleDeg,
+        inWindow: angleDeg >= ANGLE_RANGE.min && angleDeg <= ANGLE_RANGE.max
+      });
+    });
+    const visibleMaximaDeg = maxima.filter((m) => m.inWindow).map((m) => m.angleDeg);
+    const first = maxima.find((m) => m.order === 1) ?? null;
+    const angles = [];
+    const readings = [];
+    const steps = Math.round((ANGLE_RANGE.max - ANGLE_RANGE.min) / CURVE_STEP_DEG);
+    for (let i = 0; i <= steps; i += 1) {
+      const angle = ANGLE_RANGE.min + i * CURVE_STEP_DEG;
+      angles.push(angle);
+      readings.push(relativeDetectorReading(angle, visibleMaximaDeg));
+    }
+    const reading = relativeDetectorReading(detectorAngle, visibleMaximaDeg);
+    const detector = classifyReading(reading, visibleMaximaDeg.length > 0);
+    const historicalActive = voltage === HISTORICAL_RESULT.voltage;
+    const measuredWavelengthNm = calculateWavelengthFromGratingAngle(degreesToRadians(HISTORICAL_RESULT.peakAngleDeg), spacing) / NM;
+    const text = Object.freeze({
+      voltage: plainNumber(voltage),
+      kineticEnergy: formatSignificant(beam.kineticEnergy, 3),
+      kineticEnergyEv: plainNumber(energyEv),
+      momentum: formatSignificant(beam.momentum, 3),
+      wavelength: formatSignificant(wavelengthNm, 3),
+      wavelengthMetres: formatSignificant(beam.wavelength, 3),
+      rowSpacing: formatSignificant(spacingNm, 3),
+      firstOrderAngle: first ? first.angleDeg.toFixed(1) : "\u2014",
+      detectorAngle: String(detectorAngle),
+      reading: reading.toFixed(2)
+    });
+    const beamSentence = `${nameTh}\u0E16\u0E39\u0E01\u0E40\u0E23\u0E48\u0E07\u0E14\u0E49\u0E27\u0E22\u0E04\u0E27\u0E32\u0E21\u0E15\u0E48\u0E32\u0E07\u0E28\u0E31\u0E01\u0E22\u0E4C V = ${quantity4(text.voltage, "V")} \u0E08\u0E36\u0E07\u0E21\u0E35 E_k = eV = ${quantity4(text.kineticEnergyEv, "eV")}, p = \u221A(2mE_k) = ${quantity4(text.momentum, DAVISSON_GERMER_UNITS.momentum)} \u0E41\u0E25\u0E30 \u03BB = h/p = ${quantity4(text.wavelength, "nm")}`;
+    const gratingSentence = first ? `\u0E1C\u0E34\u0E27\u0E1C\u0E25\u0E36\u0E01\u0E19\u0E34\u0E01\u0E40\u0E01\u0E34\u0E25\u0E21\u0E35\u0E23\u0E30\u0E22\u0E30\u0E2B\u0E48\u0E32\u0E07\u0E41\u0E16\u0E27\u0E2D\u0E30\u0E15\u0E2D\u0E21 D = ${quantity4(text.rowSpacing, "nm")} \u0E08\u0E32\u0E01 D sin \u03C6 = n\u03BB \u0E22\u0E2D\u0E14\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A\u0E17\u0E35\u0E48 1 \u0E2D\u0E22\u0E39\u0E48\u0E17\u0E35\u0E48 \u03C6 \u2248 ${text.firstOrderAngle}\xB0` : `\u03BB = ${quantity4(text.wavelength, "nm")} \u0E22\u0E32\u0E27\u0E01\u0E27\u0E48\u0E32\u0E23\u0E30\u0E22\u0E30\u0E2B\u0E48\u0E32\u0E07\u0E41\u0E16\u0E27\u0E2D\u0E30\u0E15\u0E2D\u0E21 D = ${quantity4(text.rowSpacing, "nm")} \u0E08\u0E36\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E21\u0E38\u0E21 \u03C6 \u0E17\u0E35\u0E48\u0E17\u0E33\u0E43\u0E2B\u0E49 D sin \u03C6 = \u03BB (sin \u03C6 \u0E08\u0E30\u0E40\u0E01\u0E34\u0E19 1) \u0E41\u0E1A\u0E1A\u0E08\u0E33\u0E25\u0E2D\u0E07\u0E19\u0E35\u0E49\u0E08\u0E36\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E22\u0E2D\u0E14\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19 \u0E25\u0E2D\u0E07\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E15\u0E48\u0E32\u0E07\u0E28\u0E31\u0E01\u0E22\u0E4C\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E43\u0E2B\u0E49 \u03BB \u0E2A\u0E31\u0E49\u0E19\u0E25\u0E07`;
+    let detectorSentence = `\u0E15\u0E31\u0E27\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A\u0E2D\u0E22\u0E39\u0E48\u0E17\u0E35\u0E48 \u03C6 = ${text.detectorAngle}\xB0 \u0E2D\u0E48\u0E32\u0E19\u0E04\u0E48\u0E32\u0E2A\u0E31\u0E21\u0E1E\u0E31\u0E17\u0E18\u0E4C ${text.reading}`;
+    if (detector.status === "on-peak") {
+      detectorSentence += " \u2014 \u0E2A\u0E39\u0E07 \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E04\u0E25\u0E37\u0E48\u0E19\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E08\u0E32\u0E01\u0E41\u0E16\u0E27\u0E2D\u0E30\u0E15\u0E2D\u0E21\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E01\u0E31\u0E19\u0E17\u0E35\u0E48\u0E21\u0E38\u0E21\u0E19\u0E35\u0E49";
+    } else if (detector.status === "near-peak") {
+      const direction = first && first.angleDeg > detectorAngle ? "\u0E40\u0E1E\u0E34\u0E48\u0E21" : "\u0E25\u0E14";
+      detectorSentence += ` \u2014 \u0E43\u0E01\u0E25\u0E49\u0E22\u0E2D\u0E14\u0E41\u0E25\u0E49\u0E27 \u0E25\u0E2D\u0E07${direction}\u0E21\u0E38\u0E21\u0E40\u0E02\u0E49\u0E32\u0E2B\u0E32 ${text.firstOrderAngle}\xB0`;
+    } else if (detector.status === "off-peak") {
+      detectorSentence += " \u2014 \u0E15\u0E48\u0E33 \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E17\u0E35\u0E48\u0E21\u0E38\u0E21\u0E19\u0E35\u0E49\u0E04\u0E25\u0E37\u0E48\u0E19\u0E44\u0E21\u0E48\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E01\u0E31\u0E19 (\u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E01\u0E32\u0E23\u0E01\u0E23\u0E30\u0E40\u0E08\u0E34\u0E07\u0E1E\u0E37\u0E49\u0E19\u0E2B\u0E25\u0E31\u0E07)";
+    } else {
+      detectorSentence += " \u2014 \u0E15\u0E48\u0E33\u0E17\u0E38\u0E01\u0E21\u0E38\u0E21 \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E44\u0E21\u0E48\u0E21\u0E35\u0E22\u0E2D\u0E14\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19";
+    }
+    let historicalSentence = "";
+    if (historicalActive && first) {
+      const difference = Math.abs(first.angleDeg - HISTORICAL_RESULT.peakAngleDeg);
+      historicalSentence = `\u0E1C\u0E25\u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E1B\u0E35 \u0E04.\u0E28. 1927 \u0E17\u0E35\u0E48 ${HISTORICAL_RESULT.voltage} V \u0E1E\u0E1A\u0E22\u0E2D\u0E14\u0E17\u0E35\u0E48 \u03C6 \u2248 ${HISTORICAL_RESULT.peakAngleDeg}\xB0 \u0E41\u0E1A\u0E1A\u0E08\u0E33\u0E25\u0E2D\u0E07\u0E17\u0E33\u0E19\u0E32\u0E22 ${text.firstOrderAngle}\xB0 \u0E15\u0E48\u0E32\u0E07\u0E01\u0E31\u0E19\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 ${difference.toFixed(1)}\xB0 \u0E08\u0E36\u0E07\u0E2A\u0E2D\u0E14\u0E04\u0E25\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19\u0E42\u0E14\u0E22\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13`;
+    }
+    const summaryTh = `${beamSentence}. ${gratingSentence}`;
+    const descriptionTh = [summaryTh, detectorSentence, historicalSentence].filter(Boolean).join(". ");
+    return Object.freeze({
+      particle: Object.freeze({ id, nameTh, symbol }),
+      voltageRange: VOLTAGE_RANGE,
+      angleRange: ANGLE_RANGE,
+      values: Object.freeze({
+        voltage,
+        kineticEnergy: beam.kineticEnergy,
+        kineticEnergyEv: energyEv,
+        speed: beam.speed,
+        momentum: beam.momentum,
+        wavelength: beam.wavelength,
+        wavelengthNm,
+        rowSpacing: spacing,
+        rowSpacingNm: spacingNm,
+        wavelengthToSpacing: beam.wavelength / spacing,
+        firstOrderAngle: first ? first.angleDeg : null,
+        detectorAngle,
+        reading
+      }),
+      text,
+      units: DAVISSON_GERMER_UNITS,
+      maxima: Object.freeze(maxima),
+      curve: Object.freeze({ angles, readings }),
+      detector: Object.freeze({ status: detector.status, labelTh: detector.labelTh }),
+      historical: Object.freeze({
+        active: historicalActive,
+        voltage: HISTORICAL_RESULT.voltage,
+        peakAngleDeg: HISTORICAL_RESULT.peakAngleDeg,
+        measuredWavelengthNm
+      }),
+      summaryTh,
+      descriptionTh
+    });
+  }
+  var DavissonGermerExplorer = class {
+    /**
+     * @param {{ plotter?: { render?: Function, resize?: Function, destroy?: Function } | null,
+     *           onUpdate?: ((snapshot: object) => void) | null,
+     *           voltage?: number, detectorAngle?: number }} [options]
+     * @throws {RangeError} When an initial value is not valid.
+     */
+    constructor({
+      plotter = null,
+      onUpdate = null,
+      voltage = VOLTAGE_RANGE.default,
+      detectorAngle = ANGLE_RANGE.default
+    } = {}) {
+      const checkedVoltage = validateVoltageInput(voltage);
+      if (!checkedVoltage.ok) throw new RangeError(`Invalid initial voltage: ${checkedVoltage.message}`);
+      const checkedAngle = validateAngleInput(detectorAngle);
+      if (!checkedAngle.ok) throw new RangeError(`Invalid initial detector angle: ${checkedAngle.message}`);
+      this.plotter = plotter;
+      this.onUpdate = onUpdate;
+      this.state = { voltage: checkedVoltage.value, detectorAngle: checkedAngle.value };
+      this.snapshot = buildSnapshot2(this.state.voltage, this.state.detectorAngle);
+      this.render();
+      this._emitUpdate();
+    }
+    setPlotter(plotter) {
+      this.plotter = plotter;
+      this.render();
+    }
+    setOnUpdate(callback) {
+      this.onUpdate = callback;
+      this._emitUpdate();
+    }
+    /**
+     * Set the accelerating voltage. An invalid or out-of-range value is rejected and the
+     * current state is kept.
+     * @param {unknown} raw - Whole number of volts (a number or a string of digits).
+     * @returns {ReturnType<typeof validateVoltageInput>}
+     */
+    setVoltage(raw) {
+      const checked = validateVoltageInput(raw);
+      if (checked.ok) this._apply(checked.value, this.state.detectorAngle);
+      return checked;
+    }
+    /**
+     * Set the detector angle φ. An invalid or out-of-range value is rejected and the current state kept.
+     * @param {unknown} raw - Whole number of degrees (a number or a string of digits).
+     * @returns {ReturnType<typeof validateAngleInput>}
+     */
+    setDetectorAngle(raw) {
+      const checked = validateAngleInput(raw);
+      if (checked.ok) this._apply(this.state.voltage, checked.value);
+      return checked;
+    }
+    /** Back to the P01 case study: 54 V, detector at 50°. */
+    reset() {
+      this._apply(VOLTAGE_RANGE.default, ANGLE_RANGE.default);
+    }
+    getSnapshot() {
+      return this.snapshot;
+    }
+    render() {
+      if (this.plotter && typeof this.plotter.render === "function") {
+        this.plotter.render(this.snapshot);
+      }
+    }
+    resize() {
+      if (this.plotter && typeof this.plotter.resize === "function") {
+        this.plotter.resize();
+      }
+      this.render();
+    }
+    destroy() {
+      if (this.plotter && typeof this.plotter.destroy === "function") {
+        this.plotter.destroy();
+      }
+    }
+    _apply(voltage, detectorAngle) {
+      this.state = { voltage, detectorAngle };
+      this.snapshot = buildSnapshot2(voltage, detectorAngle);
+      this.render();
+      this._emitUpdate();
+    }
+    _emitUpdate() {
+      if (typeof this.onUpdate === "function") {
+        this.onUpdate(this.snapshot);
+      }
+    }
+  };
+
+  // src/adapters/ui/davisson-germer-ui.js
+  var noBreak3 = (text) => text.replace(/ /g, "\xA0");
+  var DavissonGermerUIAdapter = class {
+    /**
+     * Wire INFO01 if its markup is present.
+     * @param {Document} [root=document]
+     * @returns {DavissonGermerExplorer | null} The explorer, or null when `#info01` is absent.
+     */
+    static init(root = document) {
+      const host = root.getElementById("info01");
+      if (!host) return null;
+      const canvas = host.querySelector("#info01-canvas");
+      const voltageSlider = host.querySelector("#info01-voltage");
+      const angleSlider = host.querySelector("#info01-angle");
+      const resetButton = host.querySelector("#info01-reset");
+      const voltageLabel = host.querySelector("#info01-voltage-label");
+      const angleLabel = host.querySelector("#info01-angle-label");
+      const description = host.querySelector("#info01-description");
+      for (const [slider, range] of [[voltageSlider, VOLTAGE_RANGE], [angleSlider, ANGLE_RANGE]]) {
+        slider.min = String(range.min);
+        slider.max = String(range.max);
+        slider.step = String(range.step);
+      }
+      host.querySelectorAll("[data-info01-range]").forEach((el2) => {
+        const [which, edge] = el2.dataset.info01Range.split("-");
+        const range = which === "voltage" ? VOLTAGE_RANGE : ANGLE_RANGE;
+        el2.textContent = `${range[edge]} ${which === "voltage" ? "V" : "\xB0"}`;
+      });
+      let source = "init";
+      const showSnapshot = (snapshot) => {
+        host.querySelectorAll("[data-info01-value]").forEach((el2) => {
+          const next = noBreak3(snapshot.text[el2.dataset.info01Value]);
+          if (el2.textContent !== next) el2.textContent = next;
+        });
+        host.querySelectorAll("[data-info01-unit]").forEach((el2) => {
+          const next = snapshot.units[el2.dataset.info01Unit];
+          if (el2.textContent !== next) el2.textContent = next;
+        });
+        const voltageText = `${snapshot.text.voltage} V`;
+        const angleText = `${snapshot.text.detectorAngle}\xB0`;
+        voltageLabel.textContent = noBreak3(voltageText);
+        angleLabel.textContent = noBreak3(angleText);
+        voltageSlider.setAttribute("aria-valuetext", `${snapshot.text.voltage} \u0E42\u0E27\u0E25\u0E15\u0E4C`);
+        angleSlider.setAttribute("aria-valuetext", `${snapshot.text.detectorAngle} \u0E2D\u0E07\u0E28\u0E32`);
+        if (source !== "voltage") voltageSlider.value = String(snapshot.values.voltage);
+        if (source !== "angle") angleSlider.value = String(snapshot.values.detectorAngle);
+        if (description.textContent !== snapshot.descriptionTh) description.textContent = snapshot.descriptionTh;
+        host.dataset.detectorStatus = snapshot.detector.status;
+        const label = `\u0E20\u0E32\u0E1E\u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E02\u0E2D\u0E07\u0E40\u0E14\u0E27\u0E34\u0E2A\u0E2A\u0E31\u0E19\u2013\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E40\u0E21\u0E2D\u0E23\u0E4C: ${snapshot.summaryTh}. \u0E15\u0E31\u0E27\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A\u0E17\u0E35\u0E48 \u03C6 = ${snapshot.text.detectorAngle}\xB0 \u0E2D\u0E48\u0E32\u0E19\u0E04\u0E48\u0E32\u0E2A\u0E31\u0E21\u0E1E\u0E31\u0E17\u0E18\u0E4C ${snapshot.text.reading}`;
+        if (canvas.getAttribute("aria-label") !== label) canvas.setAttribute("aria-label", label);
+      };
+      let renderer = null;
+      let plotter = null;
+      try {
+        renderer = new CanvasRenderer(canvas);
+        plotter = new DavissonGermerPlotter(renderer);
+      } catch (err) {
+        console.warn("[DavissonGermer] Canvas is not available; showing numbers only.", err);
+      }
+      const explorer = new DavissonGermerExplorer({ plotter, onUpdate: showSnapshot });
+      if (renderer) renderer.onResize = () => explorer.render();
+      source = "user";
+      voltageSlider.addEventListener("input", () => {
+        source = "voltage";
+        explorer.setVoltage(voltageSlider.value);
+        source = "user";
+      });
+      angleSlider.addEventListener("input", () => {
+        source = "angle";
+        explorer.setDetectorAngle(angleSlider.value);
+        source = "user";
+      });
+      resetButton.addEventListener("click", () => {
+        source = "reset";
+        explorer.reset();
+        source = "user";
+      });
+      return explorer;
+    }
+  };
+
   // src/main.js
   setupErrorBoundary();
   document.addEventListener("DOMContentLoaded", () => {
@@ -2217,6 +3065,7 @@
       ScrollRegionsAdapter.init();
       DeBroglieExplorerUIAdapter.init(document);
       DoubleSlitExplorerUIAdapter.init(document);
+      DavissonGermerUIAdapter.init(document);
       console.log("[Physics Portal] Unit 19.3 Wave\u2013Particle Duality portal initialized successfully.");
     } catch (err) {
       console.error("[Physics Portal Error] Failed to initialize portal modules:", err);

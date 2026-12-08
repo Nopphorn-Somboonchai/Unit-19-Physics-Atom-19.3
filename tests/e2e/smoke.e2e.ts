@@ -66,10 +66,14 @@ describe('Unit 19.3 Wave–Particle Duality Portal — P01 smoke', () => {
     await expect(browser.locator('[data-wavelength-scale] li')).toHaveCount(6);
   });
 
-  test('Davisson–Germer infographic is announced as coming soon, not implemented', async ({ browser }) => {
+  test('PART B points to the Davisson–Germer infographic, which opens on the Simulations page', async ({ browser }) => {
     await browser.locator('[data-nav-card="learn"]').click();
     await browser.locator('#btn-tab-part-b').click();
-    await expect(browser.locator('#learn-tab-part-b [data-availability="unavailable"]')).toContainText('เร็ว ๆ นี้');
+    await expect(browser.locator('#learn-tab-part-b [data-availability="unavailable"]')).toHaveCount(0);
+    await expect(browser.locator('#learn-tab-part-b [data-link="info01"]')).toContainText('อินโฟกราฟิกการทดลอง Davisson–Germer');
+    await browser.locator('#learn-tab-part-b [data-link="info01"] button').click();
+    await expect(browser.locator('#sec-simulations')).toBeVisible();
+    await expect(browser.locator('#info01-canvas')).toBeAttached();
   });
 
   test('Practice and Exam open an unavailable page and offer a way back', async ({ browser }) => {
