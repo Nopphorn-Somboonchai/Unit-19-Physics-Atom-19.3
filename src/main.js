@@ -3,7 +3,7 @@
  * @description Main application entry point for the Unit 19.3 Interactive Physics Learning Portal
  * (Wave–Particle Duality). Composition root: renders the worked examples, initialises section
  * navigation, sets up the global error boundary, initialises offline KaTeX formula rendering and
- * starts the SIM01 De Broglie Explorer.
+ * starts the SIM01 De Broglie Explorer and SIM02 Wave–Particle Duality Explorer.
  * Conforms to Physics Learning Standard (v1.13.0).
  */
 
@@ -14,6 +14,7 @@ import { TabNavigatorAdapter } from './adapters/ui/tab-navigator.js';
 import { WorkedExamplesUIAdapter } from './adapters/ui/worked-examples-ui.js';
 import { ScrollRegionsAdapter } from './adapters/ui/scroll-regions.js';
 import { DeBroglieExplorerUIAdapter } from './adapters/ui/de-broglie-explorer-ui.js';
+import { DoubleSlitExplorerUIAdapter } from './adapters/ui/double-slit-explorer-ui.js';
 import { KaTeXAdapter } from './adapters/formula/katex-adapter.js';
 
 setupErrorBoundary();
@@ -41,6 +42,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 5. SIM01 — De Broglie Explorer (last, so the learning content never depends on it)
     DeBroglieExplorerUIAdapter.init(document);
+
+    // 6. SIM02 — Wave–Particle Duality Explorer (double slit; also independent of the learning content)
+    DoubleSlitExplorerUIAdapter.init(document);
 
     console.log('[Physics Portal] Unit 19.3 Wave–Particle Duality portal initialized successfully.');
   } catch (err) {

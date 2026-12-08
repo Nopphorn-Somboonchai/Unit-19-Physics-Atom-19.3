@@ -201,9 +201,9 @@ await run('Unit 19.2 residue — nothing executable carried over', {
     assert.doesNotMatch(html, /firebase|cloud\s*functions|signInWith|getAuth/i);
     // P02 added SIM01: its canvas and controls live ONLY inside #sec-simulations.
     const outsideSimulations = html.replace(sectionMarkup('sec-simulations'), '');
-    assert.doesNotMatch(outsideSimulations, /<canvas\b/i, 'the only canvas on the page is SIM01');
+    assert.doesNotMatch(outsideSimulations, /<canvas\b/i, 'the only canvases on the page are SIM01 and SIM02');
     assert.doesNotMatch(outsideSimulations, /<form\b|<input\b|<textarea\b|<select\b/i, 'no quiz/exam inputs before P03');
-    assert.doesNotMatch(html, /<form\b|<textarea\b|<select\b/i, 'SIM01 uses a slider and a text field only');
+    assert.doesNotMatch(html, /<form\b|<textarea\b|<select\b/i, 'SIM01 uses a slider and a text field, SIM02 buttons only');
     assert.doesNotMatch(html, /real-?test/i, 'Real-Test questions are not part of P01');
   },
   'index.html loads only local scripts (no CDN JavaScript)'() {
@@ -516,17 +516,17 @@ await run('index.html — unavailable future features', {
 });
 
 await run('index.html and adapters — SIM01 De Broglie Explorer (P02)', {
-  'the Simulations section is available and still announces SIM02 and the Davisson–Germer infographic as coming soon'() {
+  'the Simulations section is available and still announces the Davisson–Germer infographic (not SIM02) as coming soon'() {
     const section = sectionMarkup('sec-simulations');
     assert.match(section, /^<section id="sec-simulations" data-availability="available"/);
     assert.match(section, /<h2\b[^>]*tabindex="-1"/);
     assert.match(section, /showSection\('home'\)/, 'a way back to the home page');
     assert.match(section, /openLearnPart\('part-b'\)/, 'a link to the theory (PART B)');
-    assert.equal((section.match(/<canvas\b/g) ?? []).length, 1, 'only SIM01 has a canvas');
+    assert.equal((section.match(/<canvas\b/g) ?? []).length, 2, 'only SIM01 and SIM02 have a canvas');
 
     const soon = section.slice(section.indexOf('<div data-availability="unavailable"'));
     assert.match(soon, /เร็ว ๆ นี้/);
-    assert.match(soon, /SIM02/);
+    assert.doesNotMatch(soon, /SIM02/, 'SIM02 is available now');
     assert.match(soon, /Davisson–Germer/);
   },
   'SIM01 has every control and readout the adapter binds, with accessible names and descriptions'() {
@@ -584,5 +584,62 @@ await run('index.html and adapters — SIM01 De Broglie Explorer (P02)', {
         assert.doesNotMatch(code, pattern, `${file} must not use ${pattern}`);
       }
     }
+  }
+});
+
+await run('index.html and adapters — SIM02 Wave–Particle Duality Explorer (P02)', {
+  'SIM02 has every control and readout the adapter binds, with accessible names'() {
+    const section = sectionMarkup('sec-simulations');
+    const ids = new Set(idsIn(html));
+    for (const id of ['sim02', 'sim02-canvas', 'sim02-start', 'sim02-pause', 'sim02-reset', 'sim02-status', 'sim02-description']) {
+      assert.ok(ids.has(id), `#${id} must exist (double-slit-explorer-ui.js binds it)`);
+    }
+    for (const quantity of ['count', 'maxCount', 'speed', 'wavelength', 'slitSeparation', 'screenDistance', 'fringeSpacing']) {
+      assert.match(section, new RegExp(`data-sim02-value="${quantity}"`), `${quantity} readout value`);
+    }
+    for (const quantity of ['count', 'speed', 'wavelength', 'slitSeparation', 'screenDistance', 'fringeSpacing']) {
+      assert.match(section, new RegExp(`data-sim02-unit="${quantity}"`), `${quantity} readout unit`);
+    }
+    assert.match(section, /<canvas id="sim02-canvas" role="img" aria-label="[^"]+"/);
+    assert.match(section, /id="sim02-description" role="status"/);
+    for (const [id, word] of [['sim02-start', 'Start'], ['sim02-pause', 'Pause'], ['sim02-reset', 'Reset']]) {
+      const button = section.match(new RegExp(`<button type="button" id="${id}"[^]*?</button>`))[0];
+      assert.match(button, new RegExp(word), `${id} is labelled in text`);
+    }
+    assert.match(section.match(/<button type="button" id="sim02-pause"[^>]*>/)[0], /\sdisabled/, 'Pause starts disabled');
+    assert.doesNotMatch(section.match(/<button type="button" id="sim02-start"[^>]*>/)[0], /\sdisabled(?!:)/, 'Start starts enabled');
+  },
+  'the page explains the physics: particle and wave behaviour, probability, Δy = λL/d and the limits'() {
+    const section = sectionMarkup('sec-simulations');
+    const sim02 = section.slice(section.indexOf('<div id="sim02"'));
+    assert.match(sim02, /ทีละตัว/);
+    assert.match(sim02, /ความเป็นคลื่น/);
+    assert.match(sim02, /ความเป็นอนุภาค/);
+    assert.match(sim02, /ความน่าจะเป็น/);
+    assert.ok(sim02.includes('\\Delta y \\approx'), 'the fringe-spacing formula Δy ≈ λL/d is shown');
+    assert.ok(sim02.includes('\\lambda L'));
+    assert.ok(sim02.includes('d\\sin\\theta = m\\lambda'), 'the bright-fringe condition is shown');
+    assert.match(sim02, /ไม่ตรงสเกลจริง/);
+    assert.match(sim02, /จำลองด้วยคอมพิวเตอร์/);
+    assert.match(sim02, /ไม่ได้วาดเส้นทางของอิเล็กตรอน/);
+  },
+  'SIM02 adapters build the DOM without innerHTML and use no storage, network, timers or eval; only the UI adapter animates'() {
+    for (const file of ['adapters/ui/double-slit-explorer-ui.js', 'adapters/canvas/double-slit-plotter.js']) {
+      const code = stripComments(read(join(SRC, file)));
+      for (const pattern of [
+        /\binnerHTML\b/, /\binsertAdjacentHTML\b/, /\blocalStorage\b/, /\bsessionStorage\b/, /\bfetch\s*\(/,
+        /\bXMLHttpRequest\b/, /\bsetInterval\b/, /\bsetTimeout\b/, /\beval\s*\(/
+      ]) {
+        assert.doesNotMatch(code, pattern, `${file} must not use ${pattern}`);
+      }
+    }
+    const plotter = stripComments(read(join(SRC, 'adapters/canvas/double-slit-plotter.js')));
+    assert.doesNotMatch(plotter, /\brequestAnimationFrame\b|\bMath\.random\b/, 'the plotter only draws a snapshot');
+    const ui = stripComments(read(join(SRC, 'adapters/ui/double-slit-explorer-ui.js')));
+    assert.match(ui, /cancelAnimationFrame/, 'the loop is stopped on Pause / Reset');
+  },
+  'SIM01 and SIM02 do not share ids'() {
+    const all = idsIn(html);
+    assert.equal(new Set(all).size, all.length, 'ids are unique');
   }
 });

@@ -16,7 +16,7 @@
     author: "Nopphorn Somboonchai",
     /**
      * Feature availability. P01 delivers the learning content and P02 adds the simulations
-     * (SIM01 is live; SIM02 and the Davisson–Germer infographic are still announced as coming
+     * (SIM01 and SIM02 are live; the Davisson–Germer infographic is still announced as coming
      * soon). Practice and Exam stay visible in the navigation but are presented as unavailable
      * until their phase (P03) is implemented.
      */
@@ -1480,6 +1480,728 @@
     }
   };
 
+  // src/adapters/canvas/double-slit-plotter.js
+  var COLORS2 = Object.freeze({
+    background: "#090D16",
+    panel: "#0f172a",
+    panelBorder: "#1e293b",
+    axis: "#cbd5e1",
+    tick: "#94a3b8",
+    faint: "#64748b",
+    wave: "rgba(56, 189, 248, 0.5)",
+    incoming: "rgba(56, 189, 248, 0.32)",
+    barrier: "#64748b",
+    source: "#22d3ee",
+    screen: "#e2e8f0",
+    profile: "#fbbf24",
+    profileFill: "rgba(251, 191, 36, 0.18)",
+    dot: "rgba(34, 211, 238, 0.9)",
+    latest: "#f472b6",
+    bar: "rgba(56, 189, 248, 0.55)",
+    curve: "#fbbf24",
+    labelBackground: "rgba(15, 23, 42, 0.88)"
+  });
+  var FONT_UI2 = "Prompt, Sarabun, sans-serif";
+  var FONT_MONO2 = "Fira Code, monospace";
+  function screenPositionToX(y, halfWidth, x0, x1) {
+    const t = Math.min(1, Math.max(0, (y + halfWidth) / (2 * halfWidth)));
+    return x0 + t * (x1 - x0);
+  }
+  function wavefrontRadii(phase, spacing, maxRadius) {
+    const radii = [];
+    for (let r = phase * spacing; r <= maxRadius; r += spacing) {
+      if (r > 0.5) radii.push(r);
+    }
+    return radii;
+  }
+  function fringeOrderTicks(halfWidthInFringes, step) {
+    const ticks = [];
+    const limit = Math.floor(halfWidthInFringes);
+    for (let m = -limit; m <= limit; m += 1) {
+      if (m % step === 0) ticks.push(m);
+    }
+    return ticks;
+  }
+  var DoubleSlitPlotter = class {
+    /**
+     * @param {import('./canvas-renderer.js').CanvasRenderer} renderer
+     */
+    constructor(renderer) {
+      this.r = renderer;
+      this.ctx = renderer.ctx;
+    }
+    resize() {
+      this.r.resize();
+    }
+    destroy() {
+      this.r.destroy();
+    }
+    /**
+     * @param {object} snapshot - Snapshot of `DoubleSlitExplorer` (see its `_buildSnapshot`).
+     */
+    render(snapshot) {
+      const w = this.r.width;
+      const h = this.r.height;
+      const compact = w < 520;
+      const padX = compact ? 12 : 24;
+      this.r.clear(COLORS2.background);
+      const panelA = { top: 30, bottom: Math.round(h * 0.38) };
+      this.#drawSchematic(snapshot, panelA, w, padX, compact);
+      const panelB = { top: panelA.bottom + 56, bottom: h - 8 };
+      this.#drawDetector(snapshot, panelB, w, padX, compact);
+    }
+    // ---------------------------------------------------------------- panel A: schematic side view
+    #drawSchematic(snapshot, panel, w, padX, compact) {
+      const ctx = this.ctx;
+      const { top, bottom } = panel;
+      const midY = (top + bottom) / 2;
+      const profileWidth = compact ? 30 : 56;
+      const sourceX = padX + (compact ? 14 : 22);
+      const barrierX = padX + (w - 2 * padX) * (compact ? 0.3 : 0.26);
+      const screenX = w - padX - profileWidth - 8;
+      const slitGap = Math.min(compact ? 30 : 44, (bottom - top) * 0.36);
+      const slitHalf = 3.5;
+      const spacing = compact ? 11 : 14;
+      this.r.drawLabel(
+        compact ? "\u0E20\u0E32\u0E1E\u0E1B\u0E23\u0E30\u0E01\u0E2D\u0E1A (\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E2A\u0E40\u0E01\u0E25\u0E08\u0E23\u0E34\u0E07)" : "\u0E20\u0E32\u0E1E\u0E1B\u0E23\u0E30\u0E01\u0E2D\u0E1A\u0E14\u0E49\u0E32\u0E19\u0E02\u0E49\u0E32\u0E07 \u2014 \u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E2A\u0E40\u0E01\u0E25\u0E08\u0E23\u0E34\u0E07",
+        padX,
+        14,
+        { font: `bold ${compact ? 10.5 : 11.5}px ${FONT_UI2}`, color: COLORS2.tick, align: "left" }
+      );
+      ctx.save();
+      ctx.shadowColor = COLORS2.source;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(sourceX, midY, compact ? 7 : 9, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS2.source;
+      ctx.fill();
+      ctx.restore();
+      this.r.drawLabel(compact ? "e\u207B" : "\u0E41\u0E2B\u0E25\u0E48\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19", sourceX - (compact ? 6 : 14), bottom + 14, {
+        font: `${compact ? 10 : 10.5}px ${FONT_UI2}`,
+        color: COLORS2.source,
+        align: "left"
+      });
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(sourceX + 12, top, barrierX - sourceX - 12, bottom - top);
+      ctx.clip();
+      ctx.strokeStyle = COLORS2.incoming;
+      ctx.lineWidth = 1.4;
+      for (let x = barrierX - (1 - snapshot.wavePhase) * spacing; x > sourceX + 12; x -= spacing) {
+        ctx.beginPath();
+        ctx.moveTo(x, top + 4);
+        ctx.lineTo(x, bottom - 4);
+        ctx.stroke();
+      }
+      ctx.restore();
+      const slitYs = [midY - slitGap / 2, midY + slitGap / 2];
+      const maxRadius = Math.hypot(screenX - barrierX, bottom - top);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(barrierX + 2, top, screenX - barrierX - 2, bottom - top);
+      ctx.clip();
+      ctx.strokeStyle = COLORS2.wave;
+      ctx.lineWidth = 1.2;
+      for (const slitY of slitYs) {
+        for (const radius of wavefrontRadii(snapshot.wavePhase, spacing, maxRadius)) {
+          ctx.beginPath();
+          ctx.arc(barrierX, slitY, radius, -Math.PI / 2, Math.PI / 2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      const barrierWidth = 5;
+      ctx.save();
+      ctx.fillStyle = COLORS2.barrier;
+      const gaps = slitYs.map((y) => [y - slitHalf, y + slitHalf]);
+      let cursor = top;
+      for (const [gapTop, gapBottom] of gaps) {
+        ctx.fillRect(barrierX - barrierWidth / 2, cursor, barrierWidth, gapTop - cursor);
+        cursor = gapBottom;
+      }
+      ctx.fillRect(barrierX - barrierWidth / 2, cursor, barrierWidth, bottom - cursor);
+      ctx.restore();
+      this.r.drawLabel(compact ? "2 \u0E0A\u0E48\u0E2D\u0E07" : "\u0E2A\u0E2D\u0E07\u0E0A\u0E48\u0E2D\u0E07\u0E41\u0E04\u0E1A", barrierX, bottom + 14, {
+        font: `${compact ? 10 : 10.5}px ${FONT_UI2}`,
+        color: COLORS2.tick
+      });
+      this.r.drawLine(screenX, top, screenX, bottom, COLORS2.screen, 3);
+      this.r.drawLabel("\u0E09\u0E32\u0E01", screenX, bottom + 14, {
+        font: `${compact ? 10 : 10.5}px ${FONT_UI2}`,
+        color: COLORS2.tick
+      });
+      const half = snapshot.values.halfWidth;
+      const yToPx = (y) => midY + y / half * (bottom - top - 8) / 2;
+      const profile = snapshot.profile;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(screenX + 4, yToPx(-half));
+      for (let i = 0; i < profile.length; i += 1) {
+        const y = -half + (i + 0.5) / profile.length * 2 * half;
+        ctx.lineTo(screenX + 4 + profile[i] * profileWidth, yToPx(y));
+      }
+      ctx.lineTo(screenX + 4, yToPx(half));
+      ctx.closePath();
+      ctx.fillStyle = COLORS2.profileFill;
+      ctx.fill();
+      ctx.strokeStyle = COLORS2.profile;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+      this.r.drawLabel("I(y)", screenX + 4 + profileWidth / 2, bottom + 14, {
+        font: `italic ${compact ? 10 : 10.5}px ${FONT_UI2}`,
+        color: COLORS2.profile
+      });
+      if (snapshot.lastHeight !== null) {
+        const y = yToPx(snapshot.lastHeight);
+        ctx.save();
+        ctx.shadowColor = COLORS2.latest;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(screenX, y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS2.latest;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    // ------------------------------------------------------------ panel B: detector, dots, histogram
+    #drawDetector(snapshot, panel, w, padX, compact) {
+      const ctx = this.ctx;
+      const { top, bottom } = panel;
+      const x0 = padX;
+      const x1 = w - padX;
+      const half = snapshot.values.halfWidth;
+      const spacingM = snapshot.values.fringeSpacing;
+      const xFor = (y) => screenPositionToX(y, half, x0, x1);
+      this.r.drawLabel(
+        compact ? `\u0E08\u0E38\u0E14 1 \u0E08\u0E38\u0E14 = e\u207B 1 \u0E15\u0E31\u0E27 \xB7 \u0E15\u0E23\u0E27\u0E08\u0E1E\u0E1A ${snapshot.count} \u0E15\u0E31\u0E27` : `\u0E09\u0E32\u0E01\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A (\u0E21\u0E2D\u0E07\u0E15\u0E23\u0E07\u0E2B\u0E19\u0E49\u0E32): \u0E08\u0E38\u0E14 1 \u0E08\u0E38\u0E14 = \u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19 1 \u0E15\u0E31\u0E27 \xB7 \u0E15\u0E23\u0E27\u0E08\u0E1E\u0E1A\u0E41\u0E25\u0E49\u0E27 ${snapshot.count} \u0E15\u0E31\u0E27`,
+        padX,
+        top - 14,
+        { font: `bold ${compact ? 10.5 : 11.5}px ${FONT_UI2}`, color: COLORS2.axis, align: "left" }
+      );
+      const available = bottom - top;
+      const stripHeight = Math.max(46, Math.round(available * 0.34));
+      const axisHeight = compact ? 34 : 38;
+      const histTop = top + stripHeight + 10;
+      const histBottom = bottom - axisHeight;
+      this.r.drawRoundedRect(x0, top, x1 - x0, stripHeight, 4, { fill: COLORS2.panel, stroke: COLORS2.panelBorder });
+      const { heights, across, count } = snapshot.hits;
+      const size = compact ? 2 : 2.4;
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i < count; i += 1) {
+        const x = xFor(heights[i]);
+        const y = top + 4 + across[i] * (stripHeight - 8);
+        ctx.rect(x - size / 2, y - size / 2, size, size);
+      }
+      ctx.fillStyle = COLORS2.dot;
+      ctx.fill();
+      ctx.restore();
+      if (snapshot.lastHeight !== null) {
+        const latestY = top + 4 + across[count - 1] * (stripHeight - 8);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(xFor(snapshot.lastHeight), latestY, 5, 0, Math.PI * 2);
+        ctx.strokeStyle = COLORS2.latest;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+      const { counts, expectedShare, bins } = snapshot.histogram;
+      const total = snapshot.count;
+      let peak = 5;
+      for (let i = 0; i < bins; i += 1) peak = Math.max(peak, counts[i], expectedShare[i] * total);
+      const yFor = (value) => histBottom - value / peak * (histBottom - histTop - 4);
+      const binWidthPx = (x1 - x0) / bins;
+      this.r.drawLine(x0, histBottom, x1, histBottom, COLORS2.faint, 1);
+      ctx.save();
+      ctx.fillStyle = COLORS2.bar;
+      for (let i = 0; i < bins; i += 1) {
+        if (counts[i] === 0) continue;
+        const barTop = yFor(counts[i]);
+        ctx.fillRect(x0 + i * binWidthPx + 0.5, barTop, Math.max(1, binWidthPx - 1), histBottom - barTop);
+      }
+      ctx.restore();
+      if (total > 0) {
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < bins; i += 1) {
+          const x = x0 + (i + 0.5) * binWidthPx;
+          const y = yFor(expectedShare[i] * total);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = COLORS2.curve;
+        ctx.lineWidth = 1.8;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+        ctx.restore();
+      }
+      const step = compact ? 2 : 1;
+      for (const m of fringeOrderTicks(half / spacingM, step)) {
+        const x = xFor(m * spacingM);
+        this.r.drawLine(x, histBottom, x, histBottom + 5, COLORS2.tick, 1);
+        this.r.drawLabel(m === 0 ? "0" : String(m), x, histBottom + 14, {
+          font: `${compact ? 9.5 : 10.5}px ${FONT_MONO2}`,
+          color: COLORS2.tick
+        });
+      }
+      this.r.drawLabel(
+        compact ? "\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E1A\u0E19\u0E09\u0E32\u0E01 (\u0E2B\u0E19\u0E48\u0E27\u0E22 \u0394y)" : "\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E1A\u0E19\u0E09\u0E32\u0E01 \u0E27\u0E31\u0E14\u0E40\u0E1B\u0E47\u0E19\u0E08\u0E33\u0E19\u0E27\u0E19\u0E40\u0E17\u0E48\u0E32\u0E02\u0E2D\u0E07\u0E23\u0E30\u0E22\u0E30\u0E2B\u0E48\u0E32\u0E07\u0E23\u0E34\u0E49\u0E27 \u0394y (0 = \u0E01\u0E36\u0E48\u0E07\u0E01\u0E25\u0E32\u0E07) \u2014 \u0E41\u0E01\u0E19\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E2A\u0E40\u0E01\u0E25\u0E08\u0E23\u0E34\u0E07",
+        x0,
+        histBottom + 29,
+        { font: `${compact ? 10 : 10.5}px ${FONT_UI2}`, color: COLORS2.tick, align: "left" }
+      );
+      const legendX = x1;
+      this.r.drawLabel("\u2014 \u0E04\u0E48\u0E32\u0E17\u0E35\u0E48\u0E04\u0E32\u0E14\u0E08\u0E32\u0E01\u0E17\u0E24\u0E29\u0E0E\u0E35", legendX, histTop + 6, {
+        font: `${compact ? 9.5 : 10.5}px ${FONT_UI2}`,
+        color: COLORS2.curve,
+        align: "right"
+      });
+      this.r.drawLabel("\u25AE \u0E08\u0E33\u0E19\u0E27\u0E19\u0E17\u0E35\u0E48\u0E15\u0E23\u0E27\u0E08\u0E1E\u0E1A", legendX, histTop + 21, {
+        font: `${compact ? 9.5 : 10.5}px ${FONT_UI2}`,
+        color: COLORS2.bar,
+        align: "right"
+      });
+    }
+  };
+
+  // src/physics/double-slit.js
+  function requireGeometry({ wavelength, slitSeparation, slitWidth, screenDistance }) {
+    requirePositive(wavelength, "wavelength");
+    requirePositive(slitSeparation, "slitSeparation");
+    requirePositive(slitWidth, "slitWidth");
+    requirePositive(screenDistance, "screenDistance");
+    if (slitWidth > slitSeparation) {
+      throw new RangeError("slitWidth must not exceed slitSeparation (the slits would overlap)");
+    }
+  }
+  function calculateFringeSpacing(wavelength, screenDistance, slitSeparation) {
+    requirePositive(wavelength, "wavelength");
+    requirePositive(screenDistance, "screenDistance");
+    requirePositive(slitSeparation, "slitSeparation");
+    return wavelength * screenDistance / slitSeparation;
+  }
+  function calculateRelativeIntensity(y, geometry) {
+    requireFiniteNumber(y, "y");
+    requireGeometry(geometry);
+    const { wavelength, slitSeparation, slitWidth, screenDistance } = geometry;
+    const sinTheta = y / Math.sqrt(y * y + screenDistance * screenDistance);
+    const beta = Math.PI * slitSeparation * sinTheta / wavelength;
+    const alpha = Math.PI * slitWidth * sinTheta / wavelength;
+    const diffraction = Math.abs(alpha) < 1e-12 ? 1 : (Math.sin(alpha) / alpha) ** 2;
+    return Math.cos(beta) ** 2 * diffraction;
+  }
+  function buildDetectionTable(geometry, halfWidth, cells = 4e3) {
+    requireGeometry(geometry);
+    requirePositive(halfWidth, "halfWidth");
+    if (!Number.isInteger(cells) || cells < 2) throw new RangeError("cells must be an integer \u2265 2");
+    const cumulative = new Float64Array(cells);
+    const width = 2 * halfWidth / cells;
+    let total = 0;
+    for (let i = 0; i < cells; i += 1) {
+      total += calculateRelativeIntensity(-halfWidth + (i + 0.5) * width, geometry);
+      cumulative[i] = total;
+    }
+    for (let i = 0; i < cells; i += 1) cumulative[i] /= total;
+    return { halfWidth, cells, cumulative };
+  }
+  function sampleDetectionPosition(table, u) {
+    requireFiniteNumber(u, "u");
+    const { halfWidth, cells, cumulative } = table;
+    const target = Math.min(Math.max(u, 0), 1 - Number.EPSILON);
+    let low = 0;
+    let high = cells - 1;
+    while (low < high) {
+      const mid = low + high >> 1;
+      if (cumulative[mid] >= target) high = mid;
+      else low = mid + 1;
+    }
+    const before = low === 0 ? 0 : cumulative[low - 1];
+    const span = cumulative[low] - before;
+    const inside = span > 0 ? (target - before) / span : 0.5;
+    const width = 2 * halfWidth / cells;
+    return -halfWidth + (low + inside) * width;
+  }
+
+  // src/application/double-slit-explorer.js
+  var DOUBLE_SLIT_PARTICLE = Object.freeze({
+    id: "electron",
+    nameTh: "\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19",
+    symbol: "e\u207B",
+    mass: ELECTRON_MASS,
+    speed: 1e6
+  });
+  var DOUBLE_SLIT_GEOMETRY = Object.freeze({
+    slitSeparation: 2e-6,
+    slitWidth: 4e-7,
+    screenDistance: 1
+  });
+  var DOUBLE_SLIT_UNITS = Object.freeze({
+    count: "\u0E15\u0E31\u0E27",
+    speed: "m/s",
+    wavelength: "m",
+    slitSeparation: "m",
+    slitWidth: "m",
+    screenDistance: "m",
+    fringeSpacing: "m"
+  });
+  var DETECTION_RATE = 30;
+  var MAX_STEP = 0.1;
+  var MAX_DETECTIONS = 3e3;
+  var SCREEN_HALF_WIDTH_FRINGES = 5.5;
+  var HISTOGRAM_BINS = 66;
+  var BIN_SUB_SAMPLES = 16;
+  var PROFILE_SAMPLES = 240;
+  var WAVE_CYCLES_PER_SECOND = 0.35;
+  var STAGE_THRESHOLDS = Object.freeze({ scattered: 30, forming: 400 });
+  var RUN_STATUS = Object.freeze({
+    idle: "idle",
+    running: "running",
+    paused: "paused",
+    finished: "finished"
+  });
+  var NO_BREAK_SPACE2 = "\xA0";
+  var quantity3 = (valueText, unit) => `${valueText} ${unit}`.replace(/ /g, NO_BREAK_SPACE2);
+  var STATUS_LABELS_TH2 = Object.freeze({
+    idle: "\u0E1E\u0E23\u0E49\u0E2D\u0E21\u0E40\u0E23\u0E34\u0E48\u0E21 \u2014 \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19",
+    running: "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E22\u0E34\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E17\u0E35\u0E25\u0E30\u0E15\u0E31\u0E27",
+    paused: "\u0E2B\u0E22\u0E38\u0E14\u0E0A\u0E31\u0E48\u0E27\u0E04\u0E23\u0E32\u0E27",
+    finished: `\u0E04\u0E23\u0E1A ${MAX_DETECTIONS} \u0E15\u0E31\u0E27\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E01\u0E14\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E43\u0E2B\u0E21\u0E48`
+  });
+  function createSeededRandom(seed = 1) {
+    let state = seed >>> 0;
+    return () => {
+      state = state + 1831565813 >>> 0;
+      let t = state;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function buildExperiment() {
+    const wavelength = calculateDeBroglieWavelength(DOUBLE_SLIT_PARTICLE.mass, DOUBLE_SLIT_PARTICLE.speed);
+    const geometry = Object.freeze({ wavelength, ...DOUBLE_SLIT_GEOMETRY });
+    const fringeSpacing = calculateFringeSpacing(wavelength, geometry.screenDistance, geometry.slitSeparation);
+    const halfWidth = SCREEN_HALF_WIDTH_FRINGES * fringeSpacing;
+    const binWidth = 2 * halfWidth / HISTOGRAM_BINS;
+    const binProbability = new Float64Array(HISTOGRAM_BINS);
+    let total = 0;
+    for (let i = 0; i < HISTOGRAM_BINS; i += 1) {
+      for (let k = 0; k < BIN_SUB_SAMPLES; k += 1) {
+        binProbability[i] += calculateRelativeIntensity(-halfWidth + (i + (k + 0.5) / BIN_SUB_SAMPLES) * binWidth, geometry);
+      }
+      total += binProbability[i];
+    }
+    for (let i = 0; i < HISTOGRAM_BINS; i += 1) binProbability[i] /= total;
+    const profile = new Float64Array(PROFILE_SAMPLES);
+    for (let i = 0; i < PROFILE_SAMPLES; i += 1) {
+      const y = -halfWidth + (i + 0.5) / PROFILE_SAMPLES * 2 * halfWidth;
+      profile[i] = calculateRelativeIntensity(y, geometry);
+    }
+    const text = Object.freeze({
+      wavelength: formatSignificant(wavelength, 3),
+      slitSeparation: formatSignificant(geometry.slitSeparation, 2),
+      slitWidth: formatSignificant(geometry.slitWidth, 2),
+      screenDistance: formatSignificant(geometry.screenDistance, 3),
+      fringeSpacing: formatSignificant(fringeSpacing, 3),
+      speed: formatSignificant(DOUBLE_SLIT_PARTICLE.speed, 3)
+    });
+    return Object.freeze({
+      geometry,
+      fringeSpacing,
+      halfWidth,
+      table: buildDetectionTable(geometry, halfWidth),
+      binProbability,
+      profile,
+      text
+    });
+  }
+  var EXPERIMENT = buildExperiment();
+  function stageFor(status, count) {
+    if (status === RUN_STATUS.finished) return "finished";
+    if (count === 0) return "idle";
+    if (count < STAGE_THRESHOLDS.scattered) return "scattered";
+    if (count < STAGE_THRESHOLDS.forming) return "forming";
+    return "clear";
+  }
+  function describeStage(stage, status) {
+    const { text } = EXPERIMENT;
+    const paused = status === RUN_STATUS.paused ? "\u0E2B\u0E22\u0E38\u0E14\u0E0A\u0E31\u0E48\u0E27\u0E04\u0E23\u0E32\u0E27 \u2014 " : "";
+    switch (stage) {
+      case "idle":
+        return "\u0E01\u0E14 Start \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E22\u0E34\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E17\u0E35\u0E25\u0E30\u0E15\u0E31\u0E27\u0E1C\u0E48\u0E32\u0E19\u0E2A\u0E2D\u0E07\u0E0A\u0E48\u0E2D\u0E07\u0E41\u0E04\u0E1A \u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E41\u0E15\u0E48\u0E25\u0E30\u0E15\u0E31\u0E27\u0E08\u0E30\u0E16\u0E39\u0E01\u0E15\u0E23\u0E27\u0E08\u0E1E\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E08\u0E38\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27\u0E1A\u0E19\u0E09\u0E32\u0E01";
+      case "scattered":
+        return `${paused}\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49\u0E08\u0E38\u0E14\u0E22\u0E31\u0E07\u0E01\u0E23\u0E30\u0E08\u0E32\u0E22\u0E14\u0E39\u0E40\u0E2B\u0E21\u0E37\u0E2D\u0E19\u0E2A\u0E38\u0E48\u0E21 \u2014 \u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E15\u0E31\u0E27\u0E16\u0E31\u0E14\u0E44\u0E1B\u0E17\u0E33\u0E19\u0E32\u0E22\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u0E17\u0E33\u0E19\u0E32\u0E22\u0E44\u0E14\u0E49\u0E40\u0E1E\u0E35\u0E22\u0E07 "\u0E42\u0E2D\u0E01\u0E32\u0E2A" \u0E17\u0E35\u0E48\u0E08\u0E30\u0E15\u0E23\u0E27\u0E08\u0E1E\u0E1A\u0E43\u0E19\u0E41\u0E15\u0E48\u0E25\u0E30\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07`;
+      case "forming":
+        return `${paused}\u0E08\u0E38\u0E14\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2A\u0E30\u0E2A\u0E21\u0E40\u0E1B\u0E47\u0E19\u0E41\u0E19\u0E27\u0E2A\u0E27\u0E48\u0E32\u0E07 (\u0E08\u0E38\u0E14\u0E2B\u0E19\u0E32\u0E41\u0E19\u0E48\u0E19) \u0E2A\u0E25\u0E31\u0E1A\u0E41\u0E19\u0E27\u0E21\u0E37\u0E14 (\u0E08\u0E38\u0E14\u0E1A\u0E32\u0E07\u0E21\u0E32\u0E01) \u2014 \u0E42\u0E2D\u0E01\u0E32\u0E2A\u0E15\u0E23\u0E27\u0E08\u0E1E\u0E1A\u0E2A\u0E39\u0E07\u0E15\u0E23\u0E07\u0E17\u0E35\u0E48\u0E04\u0E25\u0E37\u0E48\u0E19\u0E41\u0E17\u0E23\u0E01\u0E2A\u0E2D\u0E14\u0E41\u0E1A\u0E1A\u0E40\u0E2A\u0E23\u0E34\u0E21 \u0E41\u0E25\u0E30\u0E15\u0E48\u0E33\u0E15\u0E23\u0E07\u0E17\u0E35\u0E48\u0E41\u0E17\u0E23\u0E01\u0E2A\u0E2D\u0E14\u0E41\u0E1A\u0E1A\u0E2B\u0E31\u0E01\u0E25\u0E49\u0E32\u0E07`;
+      case "clear":
+        return `${paused}\u0E40\u0E2B\u0E47\u0E19\u0E23\u0E34\u0E49\u0E27\u0E2A\u0E27\u0E48\u0E32\u0E07\u2013\u0E21\u0E37\u0E14\u0E0A\u0E31\u0E14\u0E40\u0E08\u0E19 \u0E23\u0E30\u0E22\u0E30\u0E2B\u0E48\u0E32\u0E07\u0E23\u0E34\u0E49\u0E27\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 \u0394y = \u03BBL/d = ${quantity3(text.fringeSpacing, DOUBLE_SLIT_UNITS.fringeSpacing)} \u0E41\u0E21\u0E49\u0E2A\u0E48\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E17\u0E35\u0E25\u0E30\u0E15\u0E31\u0E27 \u0E1C\u0E25\u0E23\u0E27\u0E21\u0E01\u0E47\u0E22\u0E31\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E23\u0E39\u0E1B\u0E41\u0E1A\u0E1A\u0E01\u0E32\u0E23\u0E41\u0E17\u0E23\u0E01\u0E2A\u0E2D\u0E14\u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19`;
+      default:
+        return `\u0E04\u0E23\u0E1A\u0E08\u0E33\u0E19\u0E27\u0E19\u0E17\u0E35\u0E48\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E23\u0E34\u0E49\u0E27\u0E2A\u0E27\u0E48\u0E32\u0E07\u2013\u0E21\u0E37\u0E14\u0E15\u0E23\u0E07\u0E01\u0E31\u0E1A\u0E40\u0E2A\u0E49\u0E19\u0E42\u0E04\u0E49\u0E07\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E21\u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19 (\u0E23\u0E30\u0E22\u0E30\u0E2B\u0E48\u0E32\u0E07\u0E23\u0E34\u0E49\u0E27 \u0394y = \u03BBL/d = ${quantity3(text.fringeSpacing, DOUBLE_SLIT_UNITS.fringeSpacing)})`;
+    }
+  }
+  var DoubleSlitExplorer = class {
+    /**
+     * @param {{ plotter?: { render?: Function, resize?: Function, destroy?: Function } | null,
+     *           onUpdate?: ((snapshot: object) => void) | null,
+     *           random?: () => number,
+     *           animateWave?: boolean }} [options]
+     *   `random` returns uniform numbers in [0, 1) (default: a fixed-seed generator, repeatable).
+     *   `animateWave: false` keeps the schematic wavefronts still (reduced-motion preference).
+     */
+    constructor({ plotter = null, onUpdate = null, random = createSeededRandom(1), animateWave = true } = {}) {
+      if (typeof random !== "function") throw new TypeError("random must be a function returning numbers in [0, 1)");
+      this.plotter = plotter;
+      this.onUpdate = onUpdate;
+      this.random = random;
+      this.animateWave = animateWave;
+      this._clear();
+      this.snapshot = this._buildSnapshot();
+      this.render();
+      this._emitUpdate();
+    }
+    setPlotter(plotter) {
+      this.plotter = plotter;
+      this.render();
+    }
+    setOnUpdate(callback) {
+      this.onUpdate = callback;
+      this._emitUpdate();
+    }
+    /** Start, or resume after a pause. Does nothing when the run has finished. */
+    start() {
+      if (this.status === RUN_STATUS.idle || this.status === RUN_STATUS.paused) {
+        this.status = RUN_STATUS.running;
+        this._publish();
+      }
+    }
+    /** Pause a running simulation (state is kept). Does nothing in any other status. */
+    pause() {
+      if (this.status === RUN_STATUS.running) {
+        this.status = RUN_STATUS.paused;
+        this._publish();
+      }
+    }
+    /** Clear every detection and return to the initial, not-started state. */
+    reset() {
+      this._clear();
+      this._publish();
+    }
+    /**
+     * Advance the simulation by `dt` seconds of running time. Ignored unless running.
+     * @param {number} dt - Elapsed seconds (≥ 0; larger values are limited to MAX_STEP).
+     * @returns {number} Number of electrons detected during this step.
+     * @throws {TypeError|RangeError} When `dt` is not a finite, non-negative number.
+     */
+    advance(dt) {
+      requireFiniteNumber(dt, "dt");
+      if (dt < 0) throw new RangeError("dt must be \u2265 0");
+      if (this.status !== RUN_STATUS.running) return 0;
+      const step = Math.min(dt, MAX_STEP);
+      if (this.animateWave) this.wavePhase = (this.wavePhase + step * WAVE_CYCLES_PER_SECOND) % 1;
+      this.carry += step * DETECTION_RATE;
+      const wanted = Math.floor(this.carry);
+      this.carry -= wanted;
+      const emitted = Math.min(wanted, MAX_DETECTIONS - this.count);
+      for (let i = 0; i < emitted; i += 1) this._detectOne();
+      if (this.count >= MAX_DETECTIONS) this.status = RUN_STATUS.finished;
+      this._publish();
+      return emitted;
+    }
+    getSnapshot() {
+      return this.snapshot;
+    }
+    render() {
+      if (this.plotter && typeof this.plotter.render === "function") {
+        this.plotter.render(this.snapshot);
+      }
+    }
+    resize() {
+      if (this.plotter && typeof this.plotter.resize === "function") {
+        this.plotter.resize();
+      }
+      this.render();
+    }
+    destroy() {
+      if (this.plotter && typeof this.plotter.destroy === "function") {
+        this.plotter.destroy();
+      }
+    }
+    _clear() {
+      this.status = RUN_STATUS.idle;
+      this.count = 0;
+      this.carry = 0;
+      this.wavePhase = 0;
+      this.heights = new Float32Array(MAX_DETECTIONS);
+      this.across = new Float32Array(MAX_DETECTIONS);
+      this.bins = new Int32Array(HISTOGRAM_BINS);
+    }
+    /** Detect one electron: position from I(y); the across-the-slit coordinate is only for drawing. */
+    _detectOne() {
+      const { table, halfWidth } = EXPERIMENT;
+      const y = sampleDetectionPosition(table, this.random());
+      this.heights[this.count] = y;
+      this.across[this.count] = this.random();
+      this.count += 1;
+      const bin = Math.min(
+        HISTOGRAM_BINS - 1,
+        Math.max(0, Math.floor((y + halfWidth) / (2 * halfWidth) * HISTOGRAM_BINS))
+      );
+      this.bins[bin] += 1;
+    }
+    _buildSnapshot() {
+      const { geometry, fringeSpacing, halfWidth, binProbability, profile, text } = EXPERIMENT;
+      const stage = stageFor(this.status, this.count);
+      return Object.freeze({
+        particle: Object.freeze({
+          id: DOUBLE_SLIT_PARTICLE.id,
+          nameTh: DOUBLE_SLIT_PARTICLE.nameTh,
+          symbol: DOUBLE_SLIT_PARTICLE.symbol
+        }),
+        status: this.status,
+        statusLabelTh: STATUS_LABELS_TH2[this.status],
+        stage,
+        canStart: this.status === RUN_STATUS.idle || this.status === RUN_STATUS.paused,
+        canPause: this.status === RUN_STATUS.running,
+        count: this.count,
+        maxCount: MAX_DETECTIONS,
+        wavePhase: this.wavePhase,
+        values: Object.freeze({
+          wavelength: geometry.wavelength,
+          slitSeparation: geometry.slitSeparation,
+          slitWidth: geometry.slitWidth,
+          screenDistance: geometry.screenDistance,
+          fringeSpacing,
+          halfWidth,
+          speed: DOUBLE_SLIT_PARTICLE.speed
+        }),
+        text: Object.freeze({ ...text, count: String(this.count), maxCount: String(MAX_DETECTIONS) }),
+        units: DOUBLE_SLIT_UNITS,
+        /** Detections so far: heights y (m) and the across-position 0…1 (drawing only). */
+        hits: Object.freeze({ heights: this.heights, across: this.across, count: this.count }),
+        histogram: Object.freeze({
+          counts: Int32Array.from(this.bins),
+          expectedShare: binProbability,
+          bins: HISTOGRAM_BINS
+        }),
+        profile,
+        lastHeight: this.count > 0 ? this.heights[this.count - 1] : null,
+        descriptionTh: describeStage(stage, this.status),
+        summaryTh: `${STATUS_LABELS_TH2[this.status]} \u2014 \u03BB = ${quantity3(text.wavelength, DOUBLE_SLIT_UNITS.wavelength)}, d = ${quantity3(text.slitSeparation, DOUBLE_SLIT_UNITS.slitSeparation)}, L = ${quantity3(text.screenDistance, DOUBLE_SLIT_UNITS.screenDistance)} \u0E08\u0E36\u0E07\u0E44\u0E14\u0E49\u0E23\u0E30\u0E22\u0E30\u0E2B\u0E48\u0E32\u0E07\u0E23\u0E34\u0E49\u0E27 \u0394y = \u03BBL/d = ${quantity3(text.fringeSpacing, DOUBLE_SLIT_UNITS.fringeSpacing)}`
+      });
+    }
+    _publish() {
+      this.snapshot = this._buildSnapshot();
+      this.render();
+      this._emitUpdate();
+    }
+    _emitUpdate() {
+      if (typeof this.onUpdate === "function") {
+        this.onUpdate(this.snapshot);
+      }
+    }
+  };
+
+  // src/adapters/ui/double-slit-explorer-ui.js
+  var noBreak2 = (text) => text.replace(/ /g, "\xA0");
+  var DoubleSlitExplorerUIAdapter = class {
+    /**
+     * Wire SIM02 if its markup is present.
+     * @param {Document} [root=document]
+     * @returns {DoubleSlitExplorer | null} The explorer, or null when `#sim02` is absent.
+     */
+    static init(root = document) {
+      const host = root.getElementById("sim02");
+      if (!host) return null;
+      const canvas = host.querySelector("#sim02-canvas");
+      const startButton = host.querySelector("#sim02-start");
+      const pauseButton = host.querySelector("#sim02-pause");
+      const resetButton = host.querySelector("#sim02-reset");
+      const statusLabel = host.querySelector("#sim02-status");
+      const description = host.querySelector("#sim02-description");
+      const showSnapshot = (snapshot) => {
+        host.querySelectorAll("[data-sim02-value]").forEach((el2) => {
+          const next = noBreak2(snapshot.text[el2.dataset.sim02Value]);
+          if (el2.textContent !== next) el2.textContent = next;
+        });
+        host.querySelectorAll("[data-sim02-unit]").forEach((el2) => {
+          const next = snapshot.units[el2.dataset.sim02Unit];
+          if (el2.textContent !== next) el2.textContent = next;
+        });
+        startButton.disabled = !snapshot.canStart;
+        pauseButton.disabled = !snapshot.canPause;
+        host.dataset.runStatus = snapshot.status;
+        if (statusLabel.textContent !== snapshot.statusLabelTh) statusLabel.textContent = snapshot.statusLabelTh;
+        if (description.textContent !== snapshot.descriptionTh) description.textContent = snapshot.descriptionTh;
+        const label = `\u0E20\u0E32\u0E1E\u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E2A\u0E2D\u0E07\u0E0A\u0E48\u0E2D\u0E07\u0E41\u0E04\u0E1A: ${snapshot.summaryTh}. \u0E15\u0E23\u0E27\u0E08\u0E1E\u0E1A\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E41\u0E25\u0E49\u0E27 ${snapshot.count} \u0E15\u0E31\u0E27`;
+        if (canvas.getAttribute("aria-label") !== label) canvas.setAttribute("aria-label", label);
+      };
+      let renderer = null;
+      let plotter = null;
+      try {
+        renderer = new CanvasRenderer(canvas);
+        plotter = new DoubleSlitPlotter(renderer);
+      } catch (err) {
+        console.warn("[DoubleSlitExplorer] Canvas is not available; showing numbers only.", err);
+      }
+      const reducedMotion = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const explorer = new DoubleSlitExplorer({
+        plotter,
+        onUpdate: showSnapshot,
+        random: Math.random,
+        animateWave: !reducedMotion
+      });
+      if (renderer) renderer.onResize = () => explorer.render();
+      let frameId = null;
+      let lastTime = null;
+      const isOnScreen = () => host.offsetParent !== null;
+      const frame = (now) => {
+        frameId = null;
+        if (!explorer.getSnapshot().canPause) {
+          lastTime = null;
+          return;
+        }
+        if (!isOnScreen()) {
+          lastTime = null;
+          explorer.pause();
+          return;
+        }
+        const dt = lastTime === null ? 0 : Math.max(0, (now - lastTime) / 1e3);
+        lastTime = now;
+        explorer.advance(dt);
+        if (explorer.getSnapshot().canPause) frameId = window.requestAnimationFrame(frame);
+      };
+      const startLoop = () => {
+        if (frameId !== null) return;
+        lastTime = null;
+        frameId = window.requestAnimationFrame(frame);
+      };
+      const stopLoop = () => {
+        if (frameId !== null) window.cancelAnimationFrame(frameId);
+        frameId = null;
+        lastTime = null;
+      };
+      startButton.addEventListener("click", () => {
+        explorer.start();
+        if (explorer.getSnapshot().canPause) {
+          startLoop();
+          pauseButton.focus();
+        }
+      });
+      pauseButton.addEventListener("click", () => {
+        stopLoop();
+        explorer.pause();
+        startButton.focus();
+      });
+      resetButton.addEventListener("click", () => {
+        stopLoop();
+        explorer.reset();
+      });
+      return explorer;
+    }
+  };
+
   // src/main.js
   setupErrorBoundary();
   document.addEventListener("DOMContentLoaded", () => {
@@ -1494,6 +2216,7 @@
       renderAllMathFormulas();
       ScrollRegionsAdapter.init();
       DeBroglieExplorerUIAdapter.init(document);
+      DoubleSlitExplorerUIAdapter.init(document);
       console.log("[Physics Portal] Unit 19.3 Wave\u2013Particle Duality portal initialized successfully.");
     } catch (err) {
       console.error("[Physics Portal Error] Failed to initialize portal modules:", err);

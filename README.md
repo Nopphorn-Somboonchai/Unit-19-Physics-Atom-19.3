@@ -146,7 +146,8 @@ $h$, $c$, $e$, $m_e$ ตรวจแล้วว่าเท่ากับค�
 | บทเรียน PART A–D | ✅ **พร้อมใช้งาน (P01)** | แท็บ ARIA, สูตร KaTeX ออฟไลน์, ตัวอย่างคำนวณที่คำนวณจากโมดูลฟิสิกส์ |
 | ตัวอย่างคำนวณ 5 ข้อ | ✅ **พร้อมใช้งาน** | โปรตอน, รถแข่ง, ลูกบอล, อิเล็กตรอน 54 V, อิเล็กตรอน 10 kV (กล้องจุลทรรศน์) — ขั้นตอน หน่วย และหมายเหตุความแม่นยำ |
 | SIM01 De Broglie Explorer | ✅ **พร้อมใช้งาน (P02)** | แถบเลื่อนความเร็วของอิเล็กตรอน คำนวณ $p = mv$ และ $\lambda = h/p$ แบบเรียลไทม์ พร้อมภาพคลื่นและการตรวจสอบค่าที่กรอก — ดู §5.1 |
-| SIM02 และอินโฟกราฟิก Davisson–Germer | ⏳ ยังไม่เปิดให้ใช้งาน (P02) | หน้า Simulations แจ้ง "เร็ว ๆ นี้" ไม่มีโค้ดจำลอง |
+| SIM02 Wave–Particle Duality Explorer | ✅ **พร้อมใช้งาน (P02, รอ Owner Review)** | ทดลองสองช่องแคบด้วยอิเล็กตรอนทีละตัว ปุ่ม Start / Pause / Reset แสดงริ้วแทรกสอดจากการสะสมจุด — ดู §5.2 |
+| อินโฟกราฟิก Davisson–Germer | ⏳ ยังไม่เปิดให้ใช้งาน (P02) | หน้า Simulations แจ้ง "เร็ว ๆ นี้" ไม่มีโค้ดจำลอง |
 | ฝึกทำโจทย์ | ⏳ ยังไม่เปิดให้ใช้งาน (P03) | ไม่มีโจทย์ ไม่เก็บคะแนน |
 | สอบเก็บคะแนน | ⏳ ยังไม่เปิดให้ใช้งาน (P03) | ไม่มีข้อสอบ ไม่มีตัวจับเวลา ไม่เก็บชื่อ/คะแนน |
 | Real-Test 16 ข้อ, Authentication, Admin Exam Control, Firebase, Cloud Functions, การเชื่อม Physics-Score-System, การพัฒนา Physics-Assessment-System | 🚫 **นอกขอบเขต v1.0** | ไม่ใช่ฟีเจอร์ที่เลื่อนไว้ใน repository นี้ (Physics-Assessment-System เป็นโครงการแยกในอนาคต) |
@@ -171,6 +172,22 @@ $h$, $c$, $e$, $m_e$ ตรวจแล้วว่าเท่ากับค�
 | ตัวอย่างตรวจสอบ | $v = 1.00 \times 10^{6}\ \text{m/s}$ → $p = 9.109 \times 10^{-25}\ \text{kg·m/s}$, $\lambda = 7.27 \times 10^{-10}\ \text{m}$; $v = 5.00 \times 10^{6}$ → $\lambda = 1.45 \times 10^{-10}\ \text{m}$; ความเร็วเป็น 2 เท่า → $\lambda$ เหลือครึ่งหนึ่ง; ตรงกับเส้นทางพลังงานของ PART B (เร่งด้วย 54 V) ในชุดทดสอบ `tests/explorer.test.js` |
 | การเข้าถึง | แถบเลื่อนและช่องกรอกมีป้ายชื่อ ใช้คีย์บอร์ดได้ (ลูกศร/Home/End) มีข้อความสรุป `role="status"` และคำอธิบายข้อความของ canvas ไม่พึ่งสีอย่างเดียว (มีไอคอนและข้อความสถานะ) การตรวจด้วย screen reader จริงและอุปกรณ์จริงอยู่ใน P04 |
 
+## 5.2 SIM02 — Wave–Particle Duality Explorer (P02)
+
+โค้ดอยู่ใน `src/physics/double-slit.js` (ฟิสิกส์ล้วน), `src/application/double-slit-explorer.js` (สถานะ Start/Pause/Reset, ขั้นเวลา, snapshot), `src/adapters/canvas/double-slit-plotter.js` (วาดภาพ) และ `src/adapters/ui/double-slit-explorer-ui.js` (ปุ่ม ค่าที่แสดง และลูป `requestAnimationFrame`) ไม่เพิ่ม dependency
+
+| หัวข้อ | รายละเอียด |
+| :--- | :--- |
+| จุดประสงค์ | แสดงทวิภาวะ: อิเล็กตรอนทีละตัวถูกตรวจพบเป็นจุดเดียว (อนุภาค) แต่ผลสะสมเป็นริ้วแทรกสอด (คลื่น) |
+| สูตร | $\lambda = h/(mv)$; ความเข้ม $I(y) = \cos^2\beta\,[\sin\alpha/\alpha]^2$ ($\beta = \pi d\sin\theta/\lambda$, $\alpha = \pi a\sin\theta/\lambda$); ริ้วสว่าง $d\sin\theta = m\lambda$, $\Delta y \approx \lambda L/d$ |
+| ค่าที่ตั้งไว้ (ปรับไม่ได้) | อิเล็กตรอน $v = 1.00 \times 10^{6}$ m/s ($\lambda \approx 7.27 \times 10^{-10}$ m, ค่าเริ่มต้นเดียวกับ SIM01), $d = 2.0\ \mu\text{m}$, $a = 0.40\ \mu\text{m}$, $L = 1.00$ m → $\Delta y \approx 3.64 \times 10^{-4}$ m |
+| การตรวจจับ | สุ่มตำแหน่งแต่ละตัวจากความน่าจะเป็น $I(y)$ (inverse-transform sampling) เป็นการจำลองด้วยคอมพิวเตอร์ ไม่ใช่ข้อมูลการทดลองจริง |
+| ขั้นเวลา | อัตราคงที่ 30 ตัว/วินาทีของเวลาที่กำลังรัน (ไม่ขึ้นกับ frame rate), จำกัดก้าวละ ≤ 0.1 วินาที, หยุดอัตโนมัติที่ 3000 ตัว (ต้อง Reset), Pause/Reset ตรึงหรือล้างสถานะ, ซ่อนหน้า Simulations แล้วจะ Pause เอง |
+| ภาพที่วาด | ภาพด้านข้าง (แหล่ง–ช่องแคบ–เส้นคลื่น–ฉาก) เป็นภาพประกอบ **ไม่ตรงสเกลจริง** และไม่วาดเส้นทางอิเล็กตรอน; ฉากตรวจจับ ฮิสโตแกรม เส้นทฤษฎี และแกนลำดับริ้ว เป็นสเกลจริง |
+| ข้อจำกัด | ช่องแคบอุดมคติ ฉากไกลพอ ($L \gg d^2/\lambda$) อนุภาคความยาวคลื่นเดียว ไม่คิดอันตรกิริยากับขอบช่อง ปรับ $d, a, L, v$ ไม่ได้ |
+| ตัวอย่างตรวจสอบ | $I(0) = 1$, $I(\Delta y/2) \approx 0$, ริ้วลำดับ $m = \pm 5$ หายไป ($d/a = 5$); ฮิสโตแกรมของตัวอย่างสุ่มสอดคล้องกับ $I(y)$ ใน `tests/double-slit.test.js` |
+| การเข้าถึง | ปุ่มมีข้อความและ `disabled` ตามสถานะ, ย้ายโฟกัสไปปุ่มคู่เมื่อปุ่มที่กดถูกปิด, คำอธิบาย `role="status"` เปลี่ยนเฉพาะเมื่อสถานะ/ช่วงเปลี่ยน (ไม่ทุกตัว), ปิดการขยับของเส้นคลื่นเมื่อผู้ใช้ตั้ง `prefers-reduced-motion` |
+
 ---
 
 # 6. สถาปัตยกรรมและโครงสร้างโปรเจกต์ (Architecture and Structure)
@@ -179,18 +196,18 @@ Domain-Centric Architecture ตามมาตรฐาน: `UI → Adapters →
 
 ```text
 .
-├── index.html                      # หน้าเว็บเดียว: Home, Learn (PART A–D), Simulations (SIM01), Practice/Exam (unavailable)
+├── index.html                      # หน้าเว็บเดียว: Home, Learn (PART A–D), Simulations (SIM01, SIM02), Practice/Exam (unavailable)
 ├── src/
 │   ├── main.js                     # Composition root
 │   ├── shared/                     # config.js (STORAGE_NAMESPACE = u19_3_), constants.js
-│   ├── physics/                    # de-broglie.js, photon.js, units.js  — ฟิสิกส์ล้วน
-│   ├── application/                # worked-examples.js, de-broglie-explorer.js (SIM01) — ประกอบข้อมูลจาก physics
+│   ├── physics/                    # de-broglie.js, double-slit.js, photon.js, units.js  — ฟิสิกส์ล้วน
+│   ├── application/                # worked-examples.js, de-broglie-explorer.js (SIM01), double-slit-explorer.js (SIM02) — ประกอบข้อมูลจาก physics
 │   ├── utils/                      # format.js — จัดรูปแบบตัวเลข/LaTeX
 │   └── adapters/
-│       ├── ui/                     # tab-navigator.js, worked-examples-ui.js, scroll-regions.js, de-broglie-explorer-ui.js
+│       ├── ui/                     # tab-navigator.js, worked-examples-ui.js, scroll-regions.js, de-broglie-explorer-ui.js, double-slit-explorer-ui.js
 │       ├── formula/                # katex-adapter.js (KaTeX ออฟไลน์)
 │       ├── storage/                # local-storage.js (สงวนสำหรับ P03; P01 ไม่เรียกใช้)
-│       └── canvas/                 # canvas-renderer.js, de-broglie-plotter.js (SIM01)
+│       └── canvas/                 # canvas-renderer.js, de-broglie-plotter.js (SIM01), double-slit-plotter.js (SIM02)
 ├── assets/styles/                  # main.css (Tailwind v4 source), animations.css, style.css (build output)
 ├── dist/bundle.js                  # esbuild output (ถูก track เพื่อ GitHub Pages)
 ├── vendor/katex/                   # KaTeX ออฟไลน์

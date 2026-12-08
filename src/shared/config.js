@@ -27,7 +27,7 @@ export const APP_CONFIG = {
 
   /**
    * Feature availability. P01 delivers the learning content and P02 adds the simulations
-   * (SIM01 is live; SIM02 and the Davisson–Germer infographic are still announced as coming
+   * (SIM01 and SIM02 are live; the Davisson–Germer infographic is still announced as coming
    * soon). Practice and Exam stay visible in the navigation but are presented as unavailable
    * until their phase (P03) is implemented.
    */

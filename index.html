@@ -237,8 +237,9 @@
               aria-hidden="true"></i>
           </h3>
           <p class="text-sm text-slate-600 leading-relaxed relative z-10">
-            SIM01 De Broglie Explorer — ปรับความเร็วของอิเล็กตรอนแล้วดูความยาวคลื่นเดอบรอยล์เปลี่ยนแปลงทันที
-            (SIM02 และอินโฟกราฟิก <strong>เร็ว ๆ นี้</strong>)
+            SIM01 De Broglie Explorer — ปรับความเร็วของอิเล็กตรอนแล้วดูความยาวคลื่นเดอบรอยล์เปลี่ยนแปลงทันที ·
+            SIM02 ทวิภาวะของคลื่นและอนุภาค — ทดลองสองช่องแคบด้วยอิเล็กตรอนทีละตัว
+            (อินโฟกราฟิก <strong>เร็ว ๆ นี้</strong>)
           </p>
         </button>
 
@@ -1149,7 +1150,7 @@
     </section>
 
     <!-- ========================================================================
-         SECTION 3: SIMULATIONS (sec-simulations) — SIM01 available; SIM02 and infographic coming soon
+         SECTION 3: SIMULATIONS (sec-simulations) — SIM01 and SIM02 available; infographic coming soon
          ======================================================================== -->
     <section id="sec-simulations" data-availability="available"
       class="hidden space-y-6 animate-[fadeIn_0.3s_ease-out]">
@@ -1159,7 +1160,7 @@
             🔬 Simulations: แบบจำลองเชิงโต้ตอบ
           </h2>
           <p class="text-sm text-slate-600">
-            SIM01 De Broglie Explorer · ปรับความเร็วของอิเล็กตรอนแล้วดูความยาวคลื่นเดอบรอยล์เปลี่ยนแปลงทันที
+            SIM01 De Broglie Explorer · SIM02 Wave–Particle Duality Explorer
           </p>
         </div>
         <button type="button" onclick="showSection('home')"
@@ -1312,7 +1313,152 @@
         </details>
       </div>
 
-      <!-- Still to come (not part of SIM01) -->
+      <!-- ======================================================================
+           SIM02 — Wave–Particle Duality Explorer (wired by src/adapters/ui/double-slit-explorer-ui.js)
+           ====================================================================== -->
+      <div id="sim02" data-sim="sim02"
+        class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-lg font-bold text-cyan-700 flex items-center gap-2">
+            <i class="fa-solid fa-circle-nodes" aria-hidden="true"></i> SIM02 · Wave–Particle Duality Explorer
+          </h3>
+          <span class="text-xs text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+            \( d\sin\theta = m\lambda \quad|\quad \Delta y \approx \dfrac{\lambda L}{d} \)
+          </span>
+        </div>
+
+        <p class="text-sm text-slate-700 leading-relaxed">
+          ยิง<strong>อิเล็กตรอนทีละตัว</strong>ผ่านสองช่องแคบไปยังฉากตรวจจับ — อิเล็กตรอนแต่ละตัวถูกตรวจพบเป็น
+          <strong>จุดเดียว</strong> (สมบัติความเป็นอนุภาค) แต่เมื่อสะสมจุดไปเรื่อย ๆ จะเกิดริ้วสว่าง–มืด
+          เหมือนการแทรกสอดของคลื่น (สมบัติความเป็นคลื่น) กด Start แล้วสังเกตว่าจุดกองรวมกันที่ตำแหน่งใด
+        </p>
+
+        <div class="bg-slate-950 rounded-xl overflow-hidden border border-slate-800">
+          <canvas id="sim02-canvas" role="img" aria-label="ภาพการทดลองสองช่องแคบด้วยอิเล็กตรอนทีละตัว"
+            class="w-full h-[470px] md:h-[500px] block">
+            เบราว์เซอร์นี้ไม่รองรับภาพ canvas — ดูค่าที่คำนวณได้และคำอธิบายด้านล่างแทน
+          </canvas>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          <i class="fa-solid fa-circle-info text-slate-400" aria-hidden="true"></i>
+          ภาพส่วนบน (ด้านข้าง) เป็นภาพประกอบ ไม่ตรงสเกลจริง: ระยะระหว่างช่อง ระยะห่างของเส้นคลื่น และการเคลื่อนที่ของเส้นคลื่นเป็นเพียงภาพแทนแนวคิด
+          และไม่ได้วาดเส้นทางของอิเล็กตรอน ส่วนภาพด้านล่าง (ฉากตรวจจับ) ตำแหน่งแต่ละจุด ฮิสโตแกรม และแกนตำแหน่งเป็นสเกลจริงของการทดลองนี้
+        </p>
+
+        <!-- Controls -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <div class="flex flex-wrap gap-2" role="group" aria-label="ปุ่มควบคุมการทดลอง">
+            <button type="button" id="sim02-start"
+              class="min-h-[44px] px-5 py-2 rounded-lg text-sm font-bold bg-cyan-600 text-white hover:bg-cyan-700 border border-cyan-700 cursor-pointer flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-play" aria-hidden="true"></i> เริ่ม (Start)
+            </button>
+            <button type="button" id="sim02-pause" disabled
+              class="min-h-[44px] px-5 py-2 rounded-lg text-sm font-bold bg-amber-400 text-slate-900 hover:bg-amber-500 border border-amber-600 cursor-pointer flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-pause" aria-hidden="true"></i> หยุดชั่วคราว (Pause)
+            </button>
+            <button type="button" id="sim02-reset"
+              class="min-h-[44px] px-5 py-2 rounded-lg text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> รีเซ็ต (Reset)
+            </button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap text-xs font-bold text-slate-700">
+            <i class="fa-solid fa-gauge-simple-high text-cyan-600" aria-hidden="true"></i>
+            สถานะ: <span id="sim02-status" class="font-semibold text-slate-900"></span>
+          </div>
+        </div>
+
+        <!-- Live readouts -->
+        <dl class="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="rounded-xl bg-cyan-50 border border-cyan-300 p-3 min-w-0">
+            <dt class="text-[11px] font-bold text-cyan-800">จำนวนอิเล็กตรอนที่ตรวจพบ</dt>
+            <dd class="mt-0.5 font-mono text-sm md:text-base font-bold text-cyan-950 break-words">
+              <span data-sim02-value="count">0</span>
+              <span class="text-xs font-normal text-cyan-900">/ <span data-sim02-value="maxCount">3000</span></span>
+              <span data-sim02-unit="count" class="text-xs font-normal text-cyan-900">ตัว</span>
+            </dd>
+          </div>
+          <div class="rounded-xl bg-white border border-slate-200 p-3 min-w-0">
+            <dt class="text-[11px] font-bold text-slate-500">ความเร็วอิเล็กตรอน (v)</dt>
+            <dd class="mt-0.5 font-mono text-sm md:text-base font-bold text-slate-900 break-words">
+              <span data-sim02-value="speed">1.00 × 10⁶</span>
+              <span data-sim02-unit="speed" class="text-xs font-normal text-slate-600">m/s</span>
+            </dd>
+          </div>
+          <div class="rounded-xl bg-white border border-slate-200 p-3 min-w-0">
+            <dt class="text-[11px] font-bold text-slate-500">ความยาวคลื่นเดอบรอยล์ (λ = h/mv)</dt>
+            <dd class="mt-0.5 font-mono text-sm md:text-base font-bold text-slate-900 break-words">
+              <span data-sim02-value="wavelength">7.27 × 10⁻¹⁰</span>
+              <span data-sim02-unit="wavelength" class="text-xs font-normal text-slate-600">m</span>
+            </dd>
+          </div>
+          <div class="rounded-xl bg-white border border-slate-200 p-3 min-w-0">
+            <dt class="text-[11px] font-bold text-slate-500">ระยะระหว่างช่องแคบ (d)</dt>
+            <dd class="mt-0.5 font-mono text-sm md:text-base font-bold text-slate-900 break-words">
+              <span data-sim02-value="slitSeparation">2.0 × 10⁻⁶</span>
+              <span data-sim02-unit="slitSeparation" class="text-xs font-normal text-slate-600">m</span>
+            </dd>
+          </div>
+          <div class="rounded-xl bg-white border border-slate-200 p-3 min-w-0">
+            <dt class="text-[11px] font-bold text-slate-500">ระยะจากช่องแคบถึงฉาก (L)</dt>
+            <dd class="mt-0.5 font-mono text-sm md:text-base font-bold text-slate-900 break-words">
+              <span data-sim02-value="screenDistance">1.00</span>
+              <span data-sim02-unit="screenDistance" class="text-xs font-normal text-slate-600">m</span>
+            </dd>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-300 p-3 min-w-0">
+            <dt class="text-[11px] font-bold text-amber-800">ระยะห่างริ้วสว่าง (Δy = λL/d)</dt>
+            <dd class="mt-0.5 font-mono text-sm md:text-base font-bold text-amber-950 break-words">
+              <span data-sim02-value="fringeSpacing">3.64 × 10⁻⁴</span>
+              <span data-sim02-unit="fringeSpacing" class="text-xs font-normal text-amber-900">m</span>
+            </dd>
+          </div>
+        </dl>
+
+        <div class="rounded-r-lg border-l-4 border-cyan-500 bg-slate-50 px-3 py-2">
+          <div class="text-[11px] font-bold text-slate-500">ตอนนี้เห็นอะไร</div>
+          <p id="sim02-description" role="status" class="text-sm text-slate-800 leading-relaxed"></p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 space-y-2">
+          <h4 class="font-bold text-slate-800">อ่านภาพนี้อย่างไร</h4>
+          <ul class="list-disc pl-5 space-y-1.5 leading-relaxed">
+            <li><strong>ความเป็นคลื่น:</strong> เส้นคลื่นจากช่องทั้งสองซ้อนทับกัน (แทรกสอด) ตรงที่คลื่นเสริมกัน
+              ความเข้ม \(I(y)\) สูง จึงมีโอกาสตรวจพบอิเล็กตรอนมาก (ริ้วสว่าง) ตรงที่หักล้างกันแทบไม่พบเลย (ริ้วมืด)</li>
+            <li><strong>ความเป็นอนุภาค:</strong> อิเล็กตรอนแต่ละตัวถูกตรวจพบเพียงครั้งเดียว เป็นจุดเดียวบนฉาก
+              ไม่ใช่ริ้วทั้งแถบ</li>
+            <li><strong>ทำนายได้แค่ความน่าจะเป็น:</strong> ตำแหน่งของอิเล็กตรอนตัวถัดไปทำนายไม่ได้
+              แต่เมื่อสะสมหลายตัว จำนวนที่ตรวจพบในแต่ละตำแหน่งเป็นไปตามเส้นโค้งความเข้ม (เส้นสีเหลืองในฮิสโตแกรม)</li>
+            <li><strong>ไม่ใช่อิเล็กตรอนชนกันเอง:</strong> ยิงทีละตัว จึงไม่มีอิเล็กตรอนตัวอื่นมาชน
+              แต่ยังเกิดริ้วแทรกสอด แสดงว่าการแทรกสอดเกิดกับอิเล็กตรอนแต่ละตัวเอง
+              และเราบอกไม่ได้ว่าอิเล็กตรอนแต่ละตัวผ่านช่องใด จึงไม่ได้วาดเส้นทางของมัน</li>
+            <li><strong>ตำแหน่งริ้วสว่าง:</strong> \(d\sin\theta = m\lambda\) เมื่อมุมเล็ก ริ้วสว่างอยู่ห่างกัน
+              \(\Delta y \approx \lambda L / d\) ลองคำนวณ:
+              \(\Delta y = \dfrac{(7.27 \times 10^{-10})(1.00)}{2.0 \times 10^{-6}} \approx 3.64 \times 10^{-4}\ \text{m}\)
+              ตรงกับระยะห่างระหว่างยอดของฮิสโตแกรม (ลำดับริ้ว \(m = 0, \pm 1, \pm 2, \ldots\) ที่แกนใต้ภาพ)</li>
+          </ul>
+        </div>
+
+        <details class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+          <summary class="cursor-pointer font-bold text-slate-800">แบบจำลองนี้ใช้อะไร และมีข้อจำกัดอะไร</summary>
+          <ul class="list-disc pl-5 mt-3 space-y-1.5 leading-relaxed">
+            <li><strong>อนุภาคและความยาวคลื่น:</strong> อิเล็กตรอนความเร็ว \(v = 1.00 \times 10^{6}\ \text{m/s}\)
+              (ค่าเริ่มต้นเดียวกับ SIM01) ได้ \(\lambda = h/(mv) \approx 7.27 \times 10^{-10}\ \text{m}\)
+              ไม่ต้องคิดผลเชิงสัมพัทธภาพเพราะ \(v \ll c\)</li>
+            <li><strong>ค่าที่ตั้งไว้:</strong> \(d = 2.0\ \mu\text{m}\), ความกว้างช่อง \(a = 0.40\ \mu\text{m}\),
+              \(L = 1.00\ \text{m}\) เป็นค่าสมมติเพื่อการเรียนรู้และปรับเปลี่ยนไม่ได้ ในการทดลองจริงอิเล็กตรอนต้องเคลื่อนที่ในสุญญากาศ</li>
+            <li><strong>ทำไมริ้วด้านข้างจางลง:</strong> ช่องแคบแต่ละช่องมีความกว้าง จึงเกิดการเลี้ยวเบนด้วย
+              ทำให้ความเข้มลดลงเมื่อห่างจากกึ่งกลาง (ที่ลำดับริ้ว \(m = \pm 5\) ความเข้มเป็นศูนย์
+              เพราะ \(d/a = 5\))</li>
+            <li><strong>จุดบนฉากมาจากการจำลองด้วยคอมพิวเตอร์:</strong> ตำแหน่งแต่ละจุดสุ่มตามความน่าจะเป็นที่คำนวณจากสูตรความเข้ม
+              ไม่ใช่ข้อมูลที่วัดจากการทดลองจริง จำนวนจุดและความเร็วของการยิง (30 ตัวต่อวินาที หยุดที่ 3000 ตัว)
+              ตั้งไว้เพื่อให้เห็นการสะสมของจุดเท่านั้น</li>
+            <li><strong>สมมติฐาน:</strong> ฉากอยู่ไกลพอ (\(L \gg d^{2}/\lambda\)) ช่องแคบเหมือนกันทั้งสอง
+              อิเล็กตรอนมีความยาวคลื่นเดียว และไม่คิดอันตรกิริยากับขอบช่อง</li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- Still to come (not part of SIM01 or SIM02) -->
       <div data-availability="unavailable"
         class="rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 p-5 space-y-2">
         <div class="flex items-center gap-2 flex-wrap">
@@ -1323,7 +1469,6 @@
           <span class="text-sm font-bold text-slate-700">ยังไม่เปิดให้ใช้งาน</span>
         </div>
         <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
-          <li>SIM02: Wave–Particle Duality Explorer</li>
           <li>อินโฟกราฟิกการทดลอง Davisson–Germer</li>
         </ul>
       </div>
