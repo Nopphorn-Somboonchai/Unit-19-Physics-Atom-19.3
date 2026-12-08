@@ -332,3 +332,9 @@ Generated artifacts were rebuilt after the last edit. `dist/bundle.js` is **byte
 **Owner-approved commit message** — `feat: establish unit 19.3 learning foundation`.
 
 **Authorized sequence.** Validate the documentation and reviewed assets, stage the verified inventory, create the initial local commit and verify the committed tree. The final verification report records P01 closure if those checks pass.
+
+---
+
+## 15. SIM01 — De Broglie Explorer (P02)
+
+**Status `SIM01 CLOSED`** — Owner approved SIM01 and all its decisions (2026-12-08). Implemented as `src/application/de-broglie-explorer.js`, `src/adapters/ui/de-broglie-explorer-ui.js`, `src/adapters/canvas/de-broglie-plotter.js`, wired in `src/main.js`/`index.html`/`config.js`/`style.css`; tests in `tests/explorer.test.js`, `tests/integration.test.js`, `tests/e2e/`. Committed locally as `feat: implement SIM01 de Broglie explorer`. Not pushed; the Owner pushes. SIM02, P03 and P04 have not started.

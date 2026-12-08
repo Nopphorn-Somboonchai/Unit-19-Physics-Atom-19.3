@@ -2,7 +2,8 @@
  * @file main.js
  * @description Main application entry point for the Unit 19.3 Interactive Physics Learning Portal
  * (Wave–Particle Duality). Composition root: renders the worked examples, initialises section
- * navigation, sets up the global error boundary, and initialises offline KaTeX formula rendering.
+ * navigation, sets up the global error boundary, initialises offline KaTeX formula rendering and
+ * starts the SIM01 De Broglie Explorer.
  * Conforms to Physics Learning Standard (v1.13.0).
  */
 
@@ -12,6 +13,7 @@ import { PLANCK_CONSTANT, SPEED_OF_LIGHT, ELEMENTARY_CHARGE, ELECTRON_MASS } fro
 import { TabNavigatorAdapter } from './adapters/ui/tab-navigator.js';
 import { WorkedExamplesUIAdapter } from './adapters/ui/worked-examples-ui.js';
 import { ScrollRegionsAdapter } from './adapters/ui/scroll-regions.js';
+import { DeBroglieExplorerUIAdapter } from './adapters/ui/de-broglie-explorer-ui.js';
 import { KaTeXAdapter } from './adapters/formula/katex-adapter.js';
 
 setupErrorBoundary();
@@ -28,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. Render worked examples and the wavelength comparison from the Physics Domain
     WorkedExamplesUIAdapter.renderAll(document);
 
-    // 2. Initialize section & tab navigation (Home first; Simulations/Practice/Exam are unavailable)
+    // 2. Initialize section & tab navigation (Home first; Practice/Exam are unavailable)
     TabNavigatorAdapter.init();
 
     // 3. Render all offline KaTeX mathematical expressions
@@ -36,6 +38,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 4. Keep sideways-scrolling equations and tables reachable by keyboard (only while they overflow)
     ScrollRegionsAdapter.init();
+
+    // 5. SIM01 — De Broglie Explorer (last, so the learning content never depends on it)
+    DeBroglieExplorerUIAdapter.init(document);
 
     console.log('[Physics Portal] Unit 19.3 Wave–Particle Duality portal initialized successfully.');
   } catch (err) {

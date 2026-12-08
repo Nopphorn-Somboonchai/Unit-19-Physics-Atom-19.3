@@ -15,12 +15,14 @@
     schoolName: "\u0E42\u0E23\u0E07\u0E40\u0E23\u0E35\u0E22\u0E19\u0E2B\u0E49\u0E2D\u0E07\u0E2A\u0E2D\u0E19\u0E28\u0E36\u0E01\u0E29\u0E32 \u0E43\u0E19\u0E1E\u0E23\u0E30\u0E2D\u0E38\u0E1B\u0E16\u0E31\u0E21\u0E20\u0E4C\u0E2F",
     author: "Nopphorn Somboonchai",
     /**
-     * Feature availability. P01 delivers learning content only. The other features stay visible
-     * in the navigation but are presented as unavailable until their phase is implemented.
+     * Feature availability. P01 delivers the learning content and P02 adds the simulations
+     * (SIM01 is live; SIM02 and the Davisson–Germer infographic are still announced as coming
+     * soon). Practice and Exam stay visible in the navigation but are presented as unavailable
+     * until their phase (P03) is implemented.
      */
     features: Object.freeze({
       learning: Object.freeze({ available: true, phase: "P01" }),
-      simulations: Object.freeze({ available: false, phase: "P02" }),
+      simulations: Object.freeze({ available: true, phase: "P02" }),
       practice: Object.freeze({ available: false, phase: "P03" }),
       exam: Object.freeze({ available: false, phase: "P03" })
     }),
@@ -757,6 +759,727 @@
     }
   };
 
+  // src/adapters/canvas/canvas-renderer.js
+  var CanvasRenderer = class {
+    /**
+     * @param {HTMLCanvasElement} canvas
+     */
+    constructor(canvas) {
+      if (!canvas || !(canvas instanceof HTMLCanvasElement)) {
+        throw new Error("[CanvasRenderer] Valid HTMLCanvasElement is required");
+      }
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d");
+      this.dpr = typeof window !== "undefined" && window.devicePixelRatio || 1;
+      this.onResize = null;
+      this.resize();
+      this._handleResize = () => {
+        this.resize();
+        if (typeof this.onResize === "function") {
+          this.onResize();
+        }
+      };
+      if (typeof window !== "undefined") {
+        window.addEventListener("resize", this._handleResize);
+      }
+      if (typeof ResizeObserver !== "undefined") {
+        this._resizeObserver = new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            const { width, height } = entry.contentRect;
+            if (width > 0 && height > 0) {
+              if (Math.abs(width - this.width) > 1 || Math.abs(height - this.height) > 1) {
+                this.resize();
+                if (typeof this.onResize === "function") {
+                  this.onResize();
+                }
+              }
+            }
+          }
+        });
+        this._resizeObserver.observe(this.canvas);
+      }
+    }
+    resize() {
+      const rect = this.canvas.getBoundingClientRect();
+      const width = Math.round(rect.width) || this.canvas.clientWidth || 800;
+      const height = Math.round(rect.height) || this.canvas.clientHeight || 380;
+      this.width = width;
+      this.height = height;
+      const targetWidth = Math.floor(width * this.dpr);
+      const targetHeight = Math.floor(height * this.dpr);
+      if (this.canvas.width !== targetWidth || this.canvas.height !== targetHeight) {
+        this.canvas.width = targetWidth;
+        this.canvas.height = targetHeight;
+      }
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    }
+    clear(bgColor = "#090D16") {
+      this.ctx.fillStyle = bgColor;
+      this.ctx.fillRect(0, 0, this.width, this.height);
+    }
+    drawLine(x1, y1, x2, y2, color = "#FFFFFF", lineWidth = 1, dash = []) {
+      this.ctx.save();
+      this.ctx.beginPath();
+      this.ctx.strokeStyle = color;
+      this.ctx.lineWidth = lineWidth;
+      if (dash.length > 0) this.ctx.setLineDash(dash);
+      this.ctx.moveTo(x1, y1);
+      this.ctx.lineTo(x2, y2);
+      this.ctx.stroke();
+      this.ctx.restore();
+    }
+    drawArrow(x1, y1, x2, y2, color = "#3B82F6", lineWidth = 2, headSize = 7) {
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      this.ctx.save();
+      this.ctx.beginPath();
+      this.ctx.strokeStyle = color;
+      this.ctx.fillStyle = color;
+      this.ctx.lineWidth = lineWidth;
+      this.ctx.moveTo(x1, y1);
+      this.ctx.lineTo(x2, y2);
+      this.ctx.stroke();
+      this.ctx.beginPath();
+      this.ctx.moveTo(x2, y2);
+      this.ctx.lineTo(
+        x2 - headSize * Math.cos(angle - Math.PI / 6),
+        y2 - headSize * Math.sin(angle - Math.PI / 6)
+      );
+      this.ctx.lineTo(
+        x2 - headSize * Math.cos(angle + Math.PI / 6),
+        y2 - headSize * Math.sin(angle + Math.PI / 6)
+      );
+      this.ctx.closePath();
+      this.ctx.fill();
+      this.ctx.restore();
+    }
+    drawRoundedRect(x, y, w, h, r = 8, { fill = null, stroke = null, lineWidth = 1 } = {}) {
+      const radius = Math.min(r, w / 2, h / 2);
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    drawLabel(text, x, y, {
+      font = "12px Prompt, Sarabun, sans-serif",
+      color = "#F8FAFC",
+      align = "center",
+      bgColor = null,
+      borderColor = null,
+      padding = 4
+    } = {}) {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.font = font;
+      ctx.textAlign = align;
+      ctx.textBaseline = "middle";
+      if (bgColor || borderColor) {
+        const metrics = ctx.measureText(text);
+        const textWidth = metrics.width;
+        const textHeight = 14;
+        let rectX = x - textWidth / 2 - padding;
+        if (align === "left") rectX = x - padding;
+        if (align === "right") rectX = x - textWidth - padding;
+        this.drawRoundedRect(
+          rectX,
+          y - textHeight / 2 - padding / 2,
+          textWidth + padding * 2,
+          textHeight + padding,
+          5,
+          { fill: bgColor, stroke: borderColor, lineWidth: 1 }
+        );
+      }
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+    drawStackedLabel(lines, x, y, {
+      font = "11px Prompt, Sarabun, sans-serif",
+      color = "#F8FAFC",
+      align = "center",
+      lineHeight = 15,
+      bgColor = null,
+      padding = 4
+    } = {}) {
+      if (!lines || lines.length === 0) return;
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.font = font;
+      ctx.textAlign = align;
+      ctx.textBaseline = "middle";
+      const totalHeight = lines.length * lineHeight;
+      const startY = y - totalHeight / 2 + lineHeight / 2;
+      if (bgColor) {
+        let maxWidth = 0;
+        for (const line of lines) {
+          const w = ctx.measureText(line).width;
+          if (w > maxWidth) maxWidth = w;
+        }
+        let rectX = x - maxWidth / 2 - padding;
+        if (align === "left") rectX = x - padding;
+        if (align === "right") rectX = x - maxWidth - padding;
+        this.drawRoundedRect(
+          rectX,
+          y - totalHeight / 2 - padding / 2,
+          maxWidth + padding * 2,
+          totalHeight + padding,
+          6,
+          { fill: bgColor }
+        );
+      }
+      ctx.fillStyle = color;
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, x, startY + idx * lineHeight);
+      });
+      ctx.restore();
+    }
+    destroy() {
+      if (typeof window !== "undefined") {
+        window.removeEventListener("resize", this._handleResize);
+      }
+      if (this._resizeObserver) {
+        this._resizeObserver.disconnect();
+      }
+    }
+  };
+
+  // src/adapters/canvas/de-broglie-plotter.js
+  var COLORS = Object.freeze({
+    background: "#090D16",
+    axis: "#cbd5e1",
+    tick: "#94a3b8",
+    faint: "#64748b",
+    wave: "#38bdf8",
+    waveGlow: "rgba(56, 189, 248, 0.55)",
+    particle: "#22d3ee",
+    velocity: "#f472b6",
+    marker: "#fbbf24",
+    trackBackground: "#1e293b",
+    labelBackground: "rgba(15, 23, 42, 0.88)"
+  });
+  var FONT_UI = "Prompt, Sarabun, sans-serif";
+  var FONT_MONO = "Fira Code, monospace";
+  var SUPERSCRIPT_DIGITS = Object.freeze({
+    "-": "\u207B",
+    "0": "\u2070",
+    "1": "\xB9",
+    "2": "\xB2",
+    "3": "\xB3",
+    "4": "\u2074",
+    "5": "\u2075",
+    "6": "\u2076",
+    "7": "\u2077",
+    "8": "\u2078",
+    "9": "\u2079"
+  });
+  function powerOfTenLabel(exponent) {
+    return `10${String(exponent).split("").map((ch) => SUPERSCRIPT_DIGITS[ch] ?? ch).join("")}`;
+  }
+  function logFraction(value, min, max) {
+    const t = (Math.log(value) - Math.log(min)) / (Math.log(max) - Math.log(min));
+    return Math.min(1, Math.max(0, t));
+  }
+  function visualWavelengthPx(wavelength, wavelengthRange, regionWidth) {
+    const minPx = Math.max(8, regionWidth * 0.045);
+    const maxPx = Math.max(minPx * 2, regionWidth * 0.32);
+    const t = logFraction(wavelength, wavelengthRange.min, wavelengthRange.max);
+    return minPx * Math.pow(maxPx / minPx, t);
+  }
+  function decadeExponents(min, max) {
+    const first = Math.floor(Math.log10(min));
+    const last = Math.ceil(Math.log10(max));
+    const exponents = [];
+    for (let e = first; e <= last; e += 1) exponents.push(e);
+    return exponents;
+  }
+  var DeBroglieExplorerPlotter = class {
+    /**
+     * @param {import('./canvas-renderer.js').CanvasRenderer} renderer
+     */
+    constructor(renderer) {
+      this.r = renderer;
+      this.ctx = renderer.ctx;
+    }
+    resize() {
+      this.r.resize();
+    }
+    destroy() {
+      this.r.destroy();
+    }
+    /**
+     * @param {{ values: { wavelength: number }, text: { speed: string, wavelength: string },
+     *           units: { speed: string, wavelength: string }, particle: { symbol: string, nameTh: string },
+     *           sliderFraction: number, wavelengthRange: { min: number, max: number } }} snapshot
+     */
+    render(snapshot) {
+      const w = this.r.width;
+      const h = this.r.height;
+      const compact = w < 520;
+      const padX = compact ? 14 : 24;
+      this.r.clear(COLORS.background);
+      const waveTop = 54;
+      const waveBottom = h - 92;
+      const midY = (waveTop + waveBottom) / 2;
+      const amplitude = Math.max(14, Math.min(56, (waveBottom - waveTop) / 2 - 26));
+      const particleX = padX + 12;
+      const waveX0 = padX + (compact ? 58 : 124);
+      const waveX1 = w - padX;
+      this.#drawInfoRow(snapshot, padX, w, compact);
+      this.#drawParticle(snapshot, particleX, midY, waveX0, compact);
+      this.#drawWave(snapshot, waveX0, waveX1, midY, amplitude, compact);
+      this.#drawCaption(w - waveX0 < 560 ? padX : waveX0 - 6, midY + amplitude + 18, w - waveX0 < 560);
+      this.#drawWavelengthAxis(snapshot, padX, w - padX, h - 54, compact);
+    }
+    #drawInfoRow(snapshot, padX, w, compact) {
+      const { text, units, particle } = snapshot;
+      this.r.drawLabel(`${particle.symbol} ${particle.nameTh}`, padX, 18, {
+        font: `bold ${compact ? 11 : 12}px ${FONT_UI}`,
+        color: COLORS.particle,
+        align: "left"
+      });
+      this.r.drawLabel(`v = ${text.speed} ${units.speed}`, w - padX, 18, {
+        font: `${compact ? 10.5 : 12}px ${FONT_MONO}`,
+        color: COLORS.velocity,
+        align: "right"
+      });
+    }
+    #drawParticle(snapshot, particleX, midY, waveX0, compact) {
+      const ctx = this.ctx;
+      const radius = compact ? 8 : 10;
+      ctx.save();
+      ctx.shadowColor = COLORS.particle;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(particleX, midY, radius, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.particle;
+      ctx.fill();
+      ctx.restore();
+      const arrowStart = particleX + radius + 4;
+      const arrowMax = Math.max(18, waveX0 - arrowStart - 10);
+      const arrowLength = 14 + (arrowMax - 14) * snapshot.sliderFraction;
+      this.r.drawArrow(arrowStart, midY, arrowStart + arrowLength, midY, COLORS.velocity, 2.4, 7);
+      this.r.drawLabel("v", arrowStart + arrowLength / 2, midY - 14, {
+        font: `italic bold 12px ${FONT_UI}`,
+        color: COLORS.velocity
+      });
+    }
+    #drawWave(snapshot, waveX0, waveX1, midY, amplitude, compact) {
+      const ctx = this.ctx;
+      const regionWidth = waveX1 - waveX0;
+      const lambdaPx = visualWavelengthPx(snapshot.values.wavelength, snapshot.wavelengthRange, regionWidth);
+      this.r.drawLine(waveX0 - 6, midY, waveX1, midY, COLORS.faint, 1, [4, 4]);
+      ctx.save();
+      ctx.beginPath();
+      for (let x = waveX0; x <= waveX1; x += 1) {
+        const y = midY - amplitude * Math.sin(2 * Math.PI * (x - waveX0) / lambdaPx);
+        if (x === waveX0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = COLORS.wave;
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = "round";
+      ctx.shadowColor = COLORS.waveGlow;
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.restore();
+      const crestA = waveX0 + lambdaPx / 4;
+      const crestB = crestA + lambdaPx;
+      const crestY = midY - amplitude;
+      const dimensionY = crestY - 22;
+      const head = Math.min(7, lambdaPx / 4);
+      this.r.drawLine(crestA, crestY - 4, crestA, dimensionY - 5, COLORS.marker, 1, [3, 3]);
+      this.r.drawLine(crestB, crestY - 4, crestB, dimensionY - 5, COLORS.marker, 1, [3, 3]);
+      this.r.drawArrow(crestA, dimensionY, crestB, dimensionY, COLORS.marker, 1.8, head);
+      this.r.drawArrow(crestB, dimensionY, crestA, dimensionY, COLORS.marker, 1.8, head);
+      ctx.save();
+      for (const x of [crestA, crestB]) {
+        ctx.beginPath();
+        ctx.arc(x, crestY, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS.marker;
+        ctx.fill();
+      }
+      ctx.restore();
+      const labelX = Math.min(waveX1 - 62, Math.max(waveX0 + 62, (crestA + crestB) / 2));
+      this.r.drawLabel(`\u03BB = ${snapshot.text.wavelength} ${snapshot.units.wavelength}`, labelX, dimensionY - 14, {
+        font: `bold ${compact ? 10.5 : 12}px ${FONT_MONO}`,
+        color: COLORS.marker,
+        bgColor: COLORS.labelBackground,
+        borderColor: "rgba(251, 191, 36, 0.45)",
+        padding: 4
+      });
+    }
+    #drawCaption(x, y, short) {
+      this.r.drawLabel(
+        short ? "\u0E20\u0E32\u0E1E\u0E1B\u0E23\u0E30\u0E01\u0E2D\u0E1A \u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E2A\u0E40\u0E01\u0E25\u0E08\u0E23\u0E34\u0E07" : "\u0E20\u0E32\u0E1E\u0E1B\u0E23\u0E30\u0E01\u0E2D\u0E1A: \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E17\u0E35\u0E48\u0E27\u0E32\u0E14\u0E1A\u0E19\u0E08\u0E2D\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E2A\u0E40\u0E01\u0E25\u0E08\u0E23\u0E34\u0E07 (\u0E04\u0E48\u0E32 \u03BB \u0E17\u0E35\u0E48\u0E41\u0E2A\u0E14\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E04\u0E48\u0E32\u0E08\u0E23\u0E34\u0E07)",
+        x,
+        y,
+        { font: `10.5px ${FONT_UI}`, color: COLORS.tick, align: "left" }
+      );
+    }
+    #drawWavelengthAxis(snapshot, x0, x1, y, compact) {
+      const { min, max } = snapshot.wavelengthRange;
+      const exponents = decadeExponents(min, max);
+      const axisMin = Math.pow(10, exponents[0]);
+      const axisMax = Math.pow(10, exponents[exponents.length - 1]);
+      const xFor = (value) => x0 + logFraction(value, axisMin, axisMax) * (x1 - x0);
+      this.r.drawLabel(
+        compact ? "\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07 \u03BB \u0E1A\u0E19\u0E41\u0E01\u0E19\u0E25\u0E2D\u0E01\u0E32\u0E23\u0E34\u0E17\u0E36\u0E21 (m)" : "\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E02\u0E2D\u0E07 \u03BB \u0E1A\u0E19\u0E41\u0E01\u0E19\u0E25\u0E2D\u0E01\u0E32\u0E23\u0E34\u0E17\u0E36\u0E21 (m) \u2014 \u0E41\u0E01\u0E19\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E2A\u0E40\u0E01\u0E25\u0E08\u0E23\u0E34\u0E07",
+        x0,
+        y - 20,
+        { font: `10.5px ${FONT_UI}`, color: COLORS.tick, align: "left" }
+      );
+      this.r.drawRoundedRect(x0, y - 3, x1 - x0, 6, 3, { fill: COLORS.trackBackground });
+      const rangeStart = xFor(min);
+      const rangeEnd = xFor(max);
+      this.r.drawRoundedRect(rangeStart, y - 3, Math.max(2, rangeEnd - rangeStart), 6, 3, { fill: "rgba(56, 189, 248, 0.35)" });
+      exponents.forEach((exponent, index) => {
+        const x = xFor(Math.pow(10, exponent));
+        this.r.drawLine(x, y - 7, x, y + 7, COLORS.tick, 1);
+        const align = index === 0 ? "left" : index === exponents.length - 1 ? "right" : "center";
+        this.r.drawLabel(powerOfTenLabel(exponent), x, y + 18, {
+          font: `${compact ? 9.5 : 10.5}px ${FONT_MONO}`,
+          color: COLORS.tick,
+          align
+        });
+      });
+      const markerX = xFor(snapshot.values.wavelength);
+      this.r.drawLine(markerX, y - 11, markerX, y + 11, COLORS.marker, 2.2);
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(markerX, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.marker;
+      ctx.fill();
+      ctx.restore();
+    }
+  };
+
+  // src/application/de-broglie-explorer.js
+  var EXPLORER_PARTICLE = Object.freeze({
+    id: "electron",
+    nameTh: "\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19",
+    symbol: "e\u207B",
+    mass: ELECTRON_MASS
+  });
+  var EXPLORER_SPEED_RANGE = Object.freeze({ min: 1e5, max: 7e7 });
+  var EXPLORER_DEFAULT_SPEED = 1e6;
+  var EXPLORER_UNITS = Object.freeze({
+    mass: "kg",
+    speed: "m/s",
+    momentum: "kg\xB7m/s",
+    wavelength: "m"
+  });
+  var SPEED_PATTERN = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+  var STATUS_LABELS_TH = Object.freeze({
+    valid: "\u0E43\u0E0A\u0E49 p = mv \u0E44\u0E14\u0E49\u0E41\u0E21\u0E48\u0E19\u0E22\u0E33",
+    approximate: "\u0E43\u0E0A\u0E49 p = mv \u0E44\u0E14\u0E49\u0E42\u0E14\u0E22\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 (\u0E23\u0E30\u0E1A\u0E38\u0E04\u0E27\u0E32\u0E21\u0E04\u0E25\u0E32\u0E14\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19)",
+    invalid: "\u0E40\u0E23\u0E47\u0E27\u0E40\u0E01\u0E34\u0E19\u0E01\u0E27\u0E48\u0E32\u0E17\u0E35\u0E48 p = mv \u0E08\u0E30\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E16\u0E37\u0E2D\u0E44\u0E14\u0E49"
+  });
+  var NO_BREAK_SPACE = "\xA0";
+  var clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  var quantity2 = (valueText, unit) => `${valueText} ${unit}`.replace(/ /g, NO_BREAK_SPACE);
+  function speedFromSliderFraction(fraction) {
+    requireFiniteNumber(fraction, "fraction");
+    const { min, max } = EXPLORER_SPEED_RANGE;
+    const f = clamp(fraction, 0, 1);
+    if (f === 0) return min;
+    if (f === 1) return max;
+    return clamp(Number((min * Math.pow(max / min, f)).toPrecision(3)), min, max);
+  }
+  function sliderFractionFromSpeed(speed) {
+    const checked = validateSpeedInput(speed);
+    if (!checked.ok) throw new RangeError(checked.message);
+    const { min, max } = EXPLORER_SPEED_RANGE;
+    return clamp(Math.log(checked.speed / min) / Math.log(max / min), 0, 1);
+  }
+  function validateSpeedInput(raw) {
+    const { min, max } = EXPLORER_SPEED_RANGE;
+    const reject = (reason, message) => ({ ok: false, reason, message });
+    let speed;
+    if (typeof raw === "string") {
+      const text = raw.trim();
+      if (text === "") return reject("empty", "\u0E01\u0E23\u0E38\u0E13\u0E32\u0E01\u0E23\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19");
+      if (!SPEED_PATTERN.test(text)) {
+        return reject("not-a-number", "\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02 \u0E40\u0E0A\u0E48\u0E19 2000000 \u0E2B\u0E23\u0E37\u0E2D 2e6 (\u0E2B\u0E19\u0E48\u0E27\u0E22 m/s)");
+      }
+      speed = Number(text);
+    } else {
+      speed = raw;
+    }
+    if (typeof speed !== "number" || Number.isNaN(speed)) {
+      return reject("not-a-number", "\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02 \u0E40\u0E0A\u0E48\u0E19 2000000 \u0E2B\u0E23\u0E37\u0E2D 2e6 (\u0E2B\u0E19\u0E48\u0E27\u0E22 m/s)");
+    }
+    if (speed < min) {
+      return reject("below-range", `\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E04\u0E48\u0E32\u0E1A\u0E27\u0E01\u0E41\u0E25\u0E30\u0E44\u0E21\u0E48\u0E15\u0E48\u0E33\u0E01\u0E27\u0E48\u0E32 ${formatSignificant(min, 3)} m/s`);
+    }
+    if (speed >= SPEED_OF_LIGHT) {
+      return reject(
+        "above-range",
+        `\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E15\u0E49\u0E2D\u0E07\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E41\u0E2A\u0E07 (c = ${formatSignificant(SPEED_OF_LIGHT, 3)} m/s) \u0E41\u0E25\u0E30\u0E44\u0E21\u0E48\u0E40\u0E01\u0E34\u0E19 ${formatSignificant(max, 3)} m/s \u0E43\u0E19\u0E41\u0E1A\u0E1A\u0E08\u0E33\u0E25\u0E2D\u0E07\u0E19\u0E35\u0E49`
+      );
+    }
+    if (speed > max) {
+      return reject(
+        "above-range",
+        `\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E15\u0E49\u0E2D\u0E07\u0E44\u0E21\u0E48\u0E40\u0E01\u0E34\u0E19 ${formatSignificant(max, 3)} m/s (v/c \u2248 ${formatSignificant(max / SPEED_OF_LIGHT, 2)}) \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E43\u0E2B\u0E49\u0E2A\u0E39\u0E15\u0E23 p = mv \u0E41\u0E1A\u0E1A\u0E44\u0E21\u0E48\u0E2A\u0E31\u0E21\u0E1E\u0E31\u0E17\u0E18\u0E20\u0E32\u0E1E\u0E04\u0E25\u0E32\u0E14\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E21\u0E48\u0E40\u0E01\u0E34\u0E19 3% \u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E17\u0E35\u0E48\u0E2A\u0E39\u0E07\u0E01\u0E27\u0E48\u0E32\u0E19\u0E35\u0E49\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49\u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21\u0E40\u0E0A\u0E34\u0E07\u0E2A\u0E31\u0E21\u0E1E\u0E31\u0E17\u0E18\u0E20\u0E32\u0E1E \u0E0B\u0E36\u0E48\u0E07\u0E2D\u0E22\u0E39\u0E48\u0E19\u0E2D\u0E01\u0E02\u0E2D\u0E1A\u0E40\u0E02\u0E15\u0E1A\u0E17\u0E40\u0E23\u0E35\u0E22\u0E19\u0E19\u0E35\u0E49`
+      );
+    }
+    return { ok: true, speed };
+  }
+  function wavelengthAt(speed) {
+    return calculateDeBroglieWavelengthFromMomentum(calculateMomentum(EXPLORER_PARTICLE.mass, speed));
+  }
+  var WAVELENGTH_RANGE = Object.freeze({
+    min: wavelengthAt(EXPLORER_SPEED_RANGE.max),
+    max: wavelengthAt(EXPLORER_SPEED_RANGE.min)
+  });
+  function buildSnapshot(speed) {
+    const mass = EXPLORER_PARTICLE.mass;
+    const momentum = calculateMomentum(mass, speed);
+    const wavelength = calculateDeBroglieWavelengthFromMomentum(momentum);
+    const assessment = assessNonRelativisticApproximation(speed);
+    const note = describeApproximation(assessment);
+    const text = Object.freeze({
+      mass: formatSignificant(mass, 4),
+      speed: formatSignificant(speed, 3),
+      momentum: formatSignificant(momentum, 3),
+      wavelength: formatSignificant(wavelength, 3)
+    });
+    return Object.freeze({
+      particle: Object.freeze({
+        id: EXPLORER_PARTICLE.id,
+        nameTh: EXPLORER_PARTICLE.nameTh,
+        symbol: EXPLORER_PARTICLE.symbol
+      }),
+      speedRange: EXPLORER_SPEED_RANGE,
+      wavelengthRange: WAVELENGTH_RANGE,
+      sliderFraction: sliderFractionFromSpeed(speed),
+      values: Object.freeze({ mass, speed, momentum, wavelength }),
+      text,
+      units: EXPLORER_UNITS,
+      approximation: Object.freeze({
+        status: assessment.status,
+        statusLabelTh: STATUS_LABELS_TH[assessment.status],
+        noteKind: note.kind,
+        noteTh: note.textTh,
+        beta: assessment.beta,
+        relativeError: assessment.relativeError
+      }),
+      summaryTh: `${EXPLORER_PARTICLE.nameTh} (m = ${quantity2(text.mass, EXPLORER_UNITS.mass)}) \u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E14\u0E49\u0E27\u0E22\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27 v = ${quantity2(text.speed, EXPLORER_UNITS.speed)} \u0E21\u0E35\u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21 p = mv = ${quantity2(text.momentum, EXPLORER_UNITS.momentum)} \u0E08\u0E36\u0E07\u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C \u03BB = h/p = ${quantity2(text.wavelength, EXPLORER_UNITS.wavelength)}`
+    });
+  }
+  var DeBroglieExplorer = class {
+    /**
+     * @param {{ plotter?: { render?: Function, resize?: Function, destroy?: Function } | null,
+     *           onUpdate?: ((snapshot: object) => void) | null,
+     *           speed?: number }} [options]
+     * @throws {RangeError|TypeError} When the initial speed is not a valid speed.
+     */
+    constructor({ plotter = null, onUpdate = null, speed = EXPLORER_DEFAULT_SPEED } = {}) {
+      const checked = validateSpeedInput(speed);
+      if (!checked.ok) throw new RangeError(`Invalid initial speed: ${checked.message}`);
+      this.plotter = plotter;
+      this.onUpdate = onUpdate;
+      this.state = { speed: checked.speed };
+      this.snapshot = buildSnapshot(this.state.speed);
+      this.render();
+      this._emitUpdate();
+    }
+    setPlotter(plotter) {
+      this.plotter = plotter;
+      this.render();
+    }
+    setOnUpdate(callback) {
+      this.onUpdate = callback;
+      this._emitUpdate();
+    }
+    /**
+     * Set the speed from typed input. An invalid or out-of-range speed is rejected and the
+     * current state is kept.
+     * @param {unknown} raw - Number or numeric string (m/s).
+     * @returns {ReturnType<typeof validateSpeedInput>}
+     */
+    setSpeed(raw) {
+      const checked = validateSpeedInput(raw);
+      if (checked.ok) this._apply(checked.speed);
+      return checked;
+    }
+    /**
+     * Set the speed from a slider position (always valid).
+     * @param {number} fraction - 0 (slowest) … 1 (fastest).
+     * @returns {{ ok: true, speed: number }}
+     */
+    setSpeedFromSlider(fraction) {
+      const speed = speedFromSliderFraction(fraction);
+      this._apply(speed);
+      return { ok: true, speed };
+    }
+    reset() {
+      this._apply(EXPLORER_DEFAULT_SPEED);
+    }
+    getSnapshot() {
+      return this.snapshot;
+    }
+    render() {
+      if (this.plotter && typeof this.plotter.render === "function") {
+        this.plotter.render(this.snapshot);
+      }
+    }
+    resize() {
+      if (this.plotter && typeof this.plotter.resize === "function") {
+        this.plotter.resize();
+      }
+      this.render();
+    }
+    destroy() {
+      if (this.plotter && typeof this.plotter.destroy === "function") {
+        this.plotter.destroy();
+      }
+    }
+    _apply(speed) {
+      this.state.speed = speed;
+      this.snapshot = buildSnapshot(speed);
+      this.render();
+      this._emitUpdate();
+    }
+    _emitUpdate() {
+      if (typeof this.onUpdate === "function") {
+        this.onUpdate(this.snapshot);
+      }
+    }
+  };
+
+  // src/adapters/ui/de-broglie-explorer-ui.js
+  var NOTE_BOX_BASE = "flex items-start gap-2 rounded-xl border px-3 py-2 text-xs leading-relaxed";
+  var NOTE_STYLES2 = Object.freeze({
+    info: {
+      box: "bg-sky-50 border-sky-200 text-sky-900",
+      icon: "fa-solid fa-circle-info text-sky-600"
+    },
+    warning: {
+      box: "bg-amber-50 border-amber-300 text-amber-900",
+      icon: "fa-solid fa-triangle-exclamation text-amber-600"
+    }
+  });
+  var noBreak = (text) => text.replace(/ /g, "\xA0");
+  var INPUT_NORMAL_CLASSES = ["border-slate-300", "focus:border-cyan-500"];
+  var INPUT_INVALID_CLASSES = ["border-red-500", "focus:border-red-500"];
+  var DeBroglieExplorerUIAdapter = class {
+    /**
+     * Wire SIM01 if its markup is present.
+     * @param {Document} [root=document]
+     * @returns {DeBroglieExplorer | null} The running explorer, or null when `#sim01` is absent.
+     */
+    static init(root = document) {
+      const host = root.getElementById("sim01");
+      if (!host) return null;
+      const canvas = host.querySelector("#sim01-canvas");
+      const slider = host.querySelector("#sim01-speed-slider");
+      const field = host.querySelector("#sim01-speed-input");
+      const errorBox = host.querySelector("#sim01-speed-error");
+      const resetButton = host.querySelector("#sim01-reset");
+      const speedLabel = host.querySelector("#sim01-speed-label");
+      const statusLabel = host.querySelector("#sim01-status-label");
+      const noteBox = host.querySelector("#sim01-note");
+      const noteIcon = host.querySelector("#sim01-note-icon");
+      const noteText = host.querySelector("#sim01-note-text");
+      const summary = host.querySelector("#sim01-summary");
+      const rangeText = {
+        "speed-min": `${formatSignificant(EXPLORER_SPEED_RANGE.min, 3)} ${EXPLORER_UNITS.speed}`,
+        "speed-max": `${formatSignificant(EXPLORER_SPEED_RANGE.max, 3)} ${EXPLORER_UNITS.speed}`
+      };
+      host.querySelectorAll("[data-sim01]").forEach((el2) => {
+        if (rangeText[el2.dataset.sim01]) el2.textContent = rangeText[el2.dataset.sim01];
+      });
+      let source = "init";
+      const clearError = () => {
+        errorBox.textContent = "";
+        errorBox.classList.add("hidden");
+        field.removeAttribute("aria-invalid");
+        field.classList.remove(...INPUT_INVALID_CLASSES);
+        field.classList.add(...INPUT_NORMAL_CLASSES);
+      };
+      const showError = (message, snapshot) => {
+        errorBox.textContent = `${message} \u2014 \u0E22\u0E31\u0E07\u0E04\u0E07\u0E41\u0E2A\u0E14\u0E07\u0E1C\u0E25\u0E17\u0E35\u0E48 v = ${noBreak(`${snapshot.text.speed} ${snapshot.units.speed}`)} (\u0E04\u0E48\u0E32\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E44\u0E14\u0E49)`;
+        errorBox.classList.remove("hidden");
+        field.setAttribute("aria-invalid", "true");
+        field.classList.remove(...INPUT_NORMAL_CLASSES);
+        field.classList.add(...INPUT_INVALID_CLASSES);
+      };
+      const showSnapshot = (snapshot) => {
+        host.querySelectorAll("[data-sim01-value]").forEach((el2) => {
+          el2.textContent = noBreak(snapshot.text[el2.dataset.sim01Value]);
+        });
+        host.querySelectorAll("[data-sim01-unit]").forEach((el2) => {
+          el2.textContent = snapshot.units[el2.dataset.sim01Unit];
+        });
+        const speedText = `${snapshot.text.speed} ${snapshot.units.speed}`;
+        speedLabel.textContent = noBreak(speedText);
+        slider.setAttribute("aria-valuetext", speedText);
+        if (source !== "slider") slider.value = String(Math.round(snapshot.sliderFraction * Number(slider.max)));
+        if (source !== "input") field.value = String(snapshot.values.speed);
+        const style = NOTE_STYLES2[snapshot.approximation.noteKind] ?? NOTE_STYLES2.info;
+        statusLabel.textContent = snapshot.approximation.statusLabelTh;
+        noteBox.className = `${NOTE_BOX_BASE} ${style.box}`;
+        noteIcon.className = `${style.icon} mt-0.5`;
+        noteText.textContent = snapshot.approximation.noteTh;
+        summary.textContent = snapshot.summaryTh;
+        canvas.setAttribute("aria-label", `\u0E20\u0E32\u0E1E\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E2A\u0E32\u0E23: ${snapshot.summaryTh}`);
+      };
+      let renderer = null;
+      let plotter = null;
+      try {
+        renderer = new CanvasRenderer(canvas);
+        plotter = new DeBroglieExplorerPlotter(renderer);
+      } catch (err) {
+        console.warn("[DeBroglieExplorer] Canvas is not available; showing numbers only.", err);
+      }
+      const explorer = new DeBroglieExplorer({ plotter, onUpdate: showSnapshot });
+      if (renderer) renderer.onResize = () => explorer.render();
+      source = "user";
+      slider.addEventListener("input", () => {
+        source = "slider";
+        explorer.setSpeedFromSlider(Number(slider.value) / Number(slider.max));
+        clearError();
+        source = "user";
+      });
+      field.addEventListener("input", () => {
+        const checked = validateSpeedInput(field.value);
+        if (!checked.ok) return;
+        source = "input";
+        explorer.setSpeed(checked.speed);
+        clearError();
+        source = "user";
+      });
+      field.addEventListener("change", () => {
+        const checked = validateSpeedInput(field.value);
+        if (checked.ok) return;
+        showError(checked.message, explorer.getSnapshot());
+      });
+      resetButton.addEventListener("click", () => {
+        source = "reset";
+        explorer.reset();
+        clearError();
+        source = "user";
+      });
+      return explorer;
+    }
+  };
+
   // src/main.js
   setupErrorBoundary();
   document.addEventListener("DOMContentLoaded", () => {
@@ -770,6 +1493,7 @@
       TabNavigatorAdapter.init();
       renderAllMathFormulas();
       ScrollRegionsAdapter.init();
+      DeBroglieExplorerUIAdapter.init(document);
       console.log("[Physics Portal] Unit 19.3 Wave\u2013Particle Duality portal initialized successfully.");
     } catch (err) {
       console.error("[Physics Portal Error] Failed to initialize portal modules:", err);

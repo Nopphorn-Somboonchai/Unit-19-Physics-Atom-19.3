@@ -4,7 +4,8 @@ import { expect } from 'e2e';
 /**
  * Unit 19.3 Wave–Particle Duality — P01 smoke E2E.
  * Covers navigation, PART A–D content, rendered worked examples, the unavailable states for
- * Simulations / Practice / Exam, and the mobile menu. Locators use unique ids (the 19.2 suite
+ * Practice / Exam (Simulations became available in P02 and is covered by de-broglie-explorer.e2e.ts),
+ * and the mobile menu. Locators use unique ids (the 19.2 suite
  * failed with LOCATOR_AMBIGUOUS because the header had two identical home buttons).
  */
 describe('Unit 19.3 Wave–Particle Duality Portal — P01 smoke', () => {
@@ -12,14 +13,16 @@ describe('Unit 19.3 Wave–Particle Duality Portal — P01 smoke', () => {
     await app.open('/');
   });
 
-  test('home shows the 19.3 identity, one available card and three clearly unavailable cards', async ({ browser }) => {
+  test('home shows the 19.3 identity, two available cards and two clearly unavailable cards', async ({ browser }) => {
     await expect(browser.locator('#sec-home')).toBeVisible();
     await expect(browser.locator('#sec-home')).toContainText('ทวิภาวะของคลื่นและอนุภาค');
     await expect(browser.locator('#sec-home')).toContainText('สมมติฐานของเดอบรอยล์');
 
     await expect(browser.locator('[data-nav-card]')).toHaveCount(4);
-    await expect(browser.locator('[data-nav-card][data-availability="available"]')).toHaveCount(1);
-    await expect(browser.locator('[data-nav-card][data-availability="unavailable"]')).toHaveCount(3);
+    await expect(browser.locator('[data-nav-card][data-availability="available"]')).toHaveCount(2);
+    await expect(browser.locator('[data-nav-card][data-availability="unavailable"]')).toHaveCount(2);
+    await expect(browser.locator('[data-nav-card="simulations"]')).toHaveAttribute('data-availability', 'available');
+    await expect(browser.locator('[data-nav-card="practice"]')).toContainText('เร็ว ๆ นี้');
     await expect(browser.locator('[data-nav-card="exam"]')).toContainText('เร็ว ๆ นี้');
 
     // The learning section and the future sections are hidden until chosen.
@@ -69,8 +72,8 @@ describe('Unit 19.3 Wave–Particle Duality Portal — P01 smoke', () => {
     await expect(browser.locator('#learn-tab-part-b [data-availability="unavailable"]')).toContainText('เร็ว ๆ นี้');
   });
 
-  test('Simulations, Practice and Exam open an unavailable page and offer a way back', async ({ browser }) => {
-    for (const id of ['simulations', 'practice', 'exam']) {
+  test('Practice and Exam open an unavailable page and offer a way back', async ({ browser }) => {
+    for (const id of ['practice', 'exam']) {
       await browser.locator('#btn-header-home').click();
       await expect(browser.locator('#sec-home')).toBeVisible();
       await browser.locator(`[data-nav-card="${id}"]`).click();

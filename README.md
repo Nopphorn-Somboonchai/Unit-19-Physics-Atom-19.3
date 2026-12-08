@@ -145,12 +145,31 @@ $h$, $c$, $e$, $m_e$ ตรวจแล้วว่าเท่ากับค�
 | :--- | :--- | :--- |
 | บทเรียน PART A–D | ✅ **พร้อมใช้งาน (P01)** | แท็บ ARIA, สูตร KaTeX ออฟไลน์, ตัวอย่างคำนวณที่คำนวณจากโมดูลฟิสิกส์ |
 | ตัวอย่างคำนวณ 5 ข้อ | ✅ **พร้อมใช้งาน** | โปรตอน, รถแข่ง, ลูกบอล, อิเล็กตรอน 54 V, อิเล็กตรอน 10 kV (กล้องจุลทรรศน์) — ขั้นตอน หน่วย และหมายเหตุความแม่นยำ |
-| Simulations (SIM01, SIM02, อินโฟกราฟิก Davisson–Germer) | ⏳ ยังไม่เปิดให้ใช้งาน (P02) | หน้า "เร็ว ๆ นี้" ไม่มีโค้ดจำลอง |
+| SIM01 De Broglie Explorer | ✅ **พร้อมใช้งาน (P02)** | แถบเลื่อนความเร็วของอิเล็กตรอน คำนวณ $p = mv$ และ $\lambda = h/p$ แบบเรียลไทม์ พร้อมภาพคลื่นและการตรวจสอบค่าที่กรอก — ดู §5.1 |
+| SIM02 และอินโฟกราฟิก Davisson–Germer | ⏳ ยังไม่เปิดให้ใช้งาน (P02) | หน้า Simulations แจ้ง "เร็ว ๆ นี้" ไม่มีโค้ดจำลอง |
 | ฝึกทำโจทย์ | ⏳ ยังไม่เปิดให้ใช้งาน (P03) | ไม่มีโจทย์ ไม่เก็บคะแนน |
 | สอบเก็บคะแนน | ⏳ ยังไม่เปิดให้ใช้งาน (P03) | ไม่มีข้อสอบ ไม่มีตัวจับเวลา ไม่เก็บชื่อ/คะแนน |
 | Real-Test 16 ข้อ, Authentication, Admin Exam Control, Firebase, Cloud Functions, การเชื่อม Physics-Score-System, การพัฒนา Physics-Assessment-System | 🚫 **นอกขอบเขต v1.0** | ไม่ใช่ฟีเจอร์ที่เลื่อนไว้ใน repository นี้ (Physics-Assessment-System เป็นโครงการแยกในอนาคต) |
 
 โค้ดแบบทดสอบ ข้อสอบ และ Simulator ของ 19.2 **ไม่ถูกนำมาใช้ใน 19.3** (ลบแล้วหลังตรวจ import graph; ค่าที่ตกลงไว้สำหรับ P03 เก็บเป็นค่าคงที่ใน `src/shared/config.js` โดยยังไม่ทำงาน)
+
+## 5.1 SIM01 — De Broglie Explorer (P02)
+
+เอกสารแบบจำลองตาม Simulation-Standards: โค้ดอยู่ใน `src/application/de-broglie-explorer.js` (สถานะ การตรวจสอบ snapshot), `src/adapters/canvas/de-broglie-plotter.js` (วาดภาพ) และ `src/adapters/ui/de-broglie-explorer-ui.js` (ผูกกับหน้าเว็บ) ใช้ฟังก์ชันใน `src/physics/de-broglie.js` และค่าคงที่ใน `src/shared/constants.js` เดิม ไม่เพิ่ม dependency
+
+| หัวข้อ | รายละเอียด |
+| :--- | :--- |
+| จุดประสงค์ | ให้ผู้เรียนปรับความเร็วของอิเล็กตรอนแล้วเห็นทันทีว่าโมเมนตัมและความยาวคลื่นเดอบรอยล์เปลี่ยนอย่างไร ($\lambda \propto 1/v$) |
+| สูตร | $p = mv$ และ $\lambda = h/p$ (แบบไม่สัมพัทธภาพ) |
+| ตัวแปรและหน่วย | $m$ (kg, คงที่ = มวลอิเล็กตรอน), $v$ (m/s, ปรับได้), $p$ (kg·m/s), $\lambda$ (m) — แสดงเลขนัยสำคัญ 3 ตัว ยกเว้น $m$ 4 ตัว |
+| ช่วงความเร็วที่รับ | $1.00 \times 10^{5}$ ถึง $7.00 \times 10^{7}\ \text{m/s}$ (`EXPLORER_SPEED_RANGE`) |
+| ทำไมขอบบนคือ $7.00 \times 10^{7}$ | $p = mv$ คลาดเคลื่อน ≈ 1% ที่ $v \approx 0.14c$ และ ≈ 3% ที่ $v \approx 0.24c$ ($\approx 7.19 \times 10^{7}\ \text{m/s}$) ขอบบนเป็นค่ากลม ๆ ที่ยังอยู่ในแถบ 3% ของ `NON_RELATIVISTIC_ERROR_LIMITS` (คลาดเคลื่อน ≈ 2.8%) ระหว่าง ≈ $4.2 \times 10^{7}$ ถึงขอบบน หน้าเว็บแสดงสถานะ "ใช้ได้โดยประมาณ" พร้อมความคลาดเคลื่อน |
+| การตรวจสอบค่าที่กรอก | รับเลขทศนิยมหรือรูปแบบ $2\mathrm{e}6$ ค่าว่าง ข้อความที่ไม่ใช่ตัวเลข ค่าที่ ≤ 0 หรือ < ขอบล่าง และค่าที่เกินขอบบนหรือ ≥ $c$ ถูก **ปฏิเสธ** (ไม่ปัดเข้าช่วงเอง) แสดงข้อความภาษาไทยและคงผลล่าสุดที่ใช้ได้ไว้ |
+| แถบเลื่อน | สเกลลอการิทึม (1001 ตำแหน่ง) ปัดความเร็วเป็นเลขนัยสำคัญ 3 ตัว เพื่อให้ค่าที่แสดงเท่ากับค่าที่ใช้คำนวณและตรวจด้วยเครื่องคิดเลขได้ |
+| ภาพที่วาด | ความยาวคลื่นบนจอเป็นการแปลงแบบลอการิทึมของ $\lambda$ (ยาวขึ้นเมื่อ $\lambda$ ยาวขึ้น แต่ **ไม่ตรงสเกลจริง** — หน้าเว็บและภาพระบุไว้) ค่า $\lambda$ ที่เขียนกำกับและแกนลอการิทึมใต้ภาพเป็นค่าจริง ภาพเป็นภาพประกอบแนวคิด ไม่ใช่รูปร่างจริงของอิเล็กตรอน ไม่มีแอนิเมชัน |
+| ไม่ได้จำลอง | ตำแหน่ง/ความไม่แน่นอนของอนุภาค, ความเร็วเชิงสัมพัทธภาพ (นอกขอบเขตบทเรียนนี้), อนุภาคอื่นนอกจากอิเล็กตรอน |
+| ตัวอย่างตรวจสอบ | $v = 1.00 \times 10^{6}\ \text{m/s}$ → $p = 9.109 \times 10^{-25}\ \text{kg·m/s}$, $\lambda = 7.27 \times 10^{-10}\ \text{m}$; $v = 5.00 \times 10^{6}$ → $\lambda = 1.45 \times 10^{-10}\ \text{m}$; ความเร็วเป็น 2 เท่า → $\lambda$ เหลือครึ่งหนึ่ง; ตรงกับเส้นทางพลังงานของ PART B (เร่งด้วย 54 V) ในชุดทดสอบ `tests/explorer.test.js` |
+| การเข้าถึง | แถบเลื่อนและช่องกรอกมีป้ายชื่อ ใช้คีย์บอร์ดได้ (ลูกศร/Home/End) มีข้อความสรุป `role="status"` และคำอธิบายข้อความของ canvas ไม่พึ่งสีอย่างเดียว (มีไอคอนและข้อความสถานะ) การตรวจด้วย screen reader จริงและอุปกรณ์จริงอยู่ใน P04 |
 
 ---
 
@@ -160,22 +179,22 @@ Domain-Centric Architecture ตามมาตรฐาน: `UI → Adapters →
 
 ```text
 .
-├── index.html                      # หน้าเว็บเดียว: Home, Learn (PART A–D), Simulations/Practice/Exam (unavailable)
+├── index.html                      # หน้าเว็บเดียว: Home, Learn (PART A–D), Simulations (SIM01), Practice/Exam (unavailable)
 ├── src/
 │   ├── main.js                     # Composition root
 │   ├── shared/                     # config.js (STORAGE_NAMESPACE = u19_3_), constants.js
 │   ├── physics/                    # de-broglie.js, photon.js, units.js  — ฟิสิกส์ล้วน
-│   ├── application/                # worked-examples.js — ประกอบข้อมูลตัวอย่างจาก physics
+│   ├── application/                # worked-examples.js, de-broglie-explorer.js (SIM01) — ประกอบข้อมูลจาก physics
 │   ├── utils/                      # format.js — จัดรูปแบบตัวเลข/LaTeX
 │   └── adapters/
-│       ├── ui/                     # tab-navigator.js, worked-examples-ui.js, scroll-regions.js
+│       ├── ui/                     # tab-navigator.js, worked-examples-ui.js, scroll-regions.js, de-broglie-explorer-ui.js
 │       ├── formula/                # katex-adapter.js (KaTeX ออฟไลน์)
 │       ├── storage/                # local-storage.js (สงวนสำหรับ P03; P01 ไม่เรียกใช้)
-│       └── canvas/                 # canvas-renderer.js (สงวนสำหรับ P02; P01 ไม่เรียกใช้)
+│       └── canvas/                 # canvas-renderer.js, de-broglie-plotter.js (SIM01)
 ├── assets/styles/                  # main.css (Tailwind v4 source), animations.css, style.css (build output)
 ├── dist/bundle.js                  # esbuild output (ถูก track เพื่อ GitHub Pages)
 ├── vendor/katex/                   # KaTeX ออฟไลน์
-├── tests/                          # physics / utils / storage / integration tests + helpers/ + e2e/
+├── tests/                          # physics / utils / storage / explorer / integration tests + helpers/ + e2e/
 ├── .agents/skills/                 # Physics Learning Standard v1.13.0 (สำเนาจาก 19.2 ไม่แก้ไข)
 ├── PROJECT_STATE.md                # สถานะ การตัดสินใจ ความเสี่ยง ข้อสงสัยทางวิชาการ
 └── HANDOFF.md                      # สรุปส่งต่อสำหรับผู้ตรวจและขั้นตอนถัดไป

@@ -26,12 +26,14 @@ export const APP_CONFIG = {
   author: 'Nopphorn Somboonchai',
 
   /**
-   * Feature availability. P01 delivers learning content only. The other features stay visible
-   * in the navigation but are presented as unavailable until their phase is implemented.
+   * Feature availability. P01 delivers the learning content and P02 adds the simulations
+   * (SIM01 is live; SIM02 and the Davisson–Germer infographic are still announced as coming
+   * soon). Practice and Exam stay visible in the navigation but are presented as unavailable
+   * until their phase (P03) is implemented.
    */
   features: Object.freeze({
     learning: Object.freeze({ available: true, phase: 'P01' }),
-    simulations: Object.freeze({ available: false, phase: 'P02' }),
+    simulations: Object.freeze({ available: true, phase: 'P02' }),
     practice: Object.freeze({ available: false, phase: 'P03' }),
     exam: Object.freeze({ available: false, phase: 'P03' })
   }),

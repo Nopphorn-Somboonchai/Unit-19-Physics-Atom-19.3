@@ -18,6 +18,7 @@ import { run, assert } from './helpers/harness.js';
 import { APP_CONFIG, STORAGE_NAMESPACE } from '../src/shared/config.js';
 import { SECTION_IDS, LEARN_TAB_IDS } from '../src/adapters/ui/tab-navigator.js';
 import { listWorkedExampleIds } from '../src/application/worked-examples.js';
+import { EXPLORER_DEFAULT_SPEED, sliderFractionFromSpeed } from '../src/application/de-broglie-explorer.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src');
@@ -165,12 +166,12 @@ await run('Architecture — layering and purity', {
       }
     };
     visit(join(SRC, 'main.js'));
-    // Kept on purpose and documented in PROJECT_STATE.md: storage + canvas adapters are
-    // infrastructure reserved for P02/P03; photon.js is a tested domain module backing the
-    // photon E = hf / p = h/λ statements in PART A (not imported by the UI in P01).
+    // Kept on purpose and documented in PROJECT_STATE.md: the storage adapter is infrastructure
+    // reserved for P03; photon.js is a tested domain module backing the photon E = hf / p = h/λ
+    // statements in PART A (not imported by the UI). canvas-renderer.js is no longer reserved:
+    // SIM01 (P02) uses it, so it must now be reachable from main.js like everything else.
     const reserved = new Set([
       join(SRC, 'adapters', 'storage', 'local-storage.js'),
-      join(SRC, 'adapters', 'canvas', 'canvas-renderer.js'),
       join(SRC, 'physics', 'photon.js')
     ]);
     for (const file of sourceFiles) {
@@ -198,8 +199,11 @@ await run('Unit 19.2 residue — nothing executable carried over', {
   'index.html has no 19.2 storage keys, quiz/exam engines or Firebase/auth'() {
     assert.doesNotMatch(html, /u19_2_/);
     assert.doesNotMatch(html, /firebase|cloud\s*functions|signInWith|getAuth/i);
-    assert.doesNotMatch(html, /<canvas\b/i, 'no simulator canvas before P02');
-    assert.doesNotMatch(html, /<form\b|<input\b|<textarea\b|<select\b/i, 'no quiz/exam inputs before P03');
+    // P02 added SIM01: its canvas and controls live ONLY inside #sec-simulations.
+    const outsideSimulations = html.replace(sectionMarkup('sec-simulations'), '');
+    assert.doesNotMatch(outsideSimulations, /<canvas\b/i, 'the only canvas on the page is SIM01');
+    assert.doesNotMatch(outsideSimulations, /<form\b|<input\b|<textarea\b|<select\b/i, 'no quiz/exam inputs before P03');
+    assert.doesNotMatch(html, /<form\b|<textarea\b|<select\b/i, 'SIM01 uses a slider and a text field only');
     assert.doesNotMatch(html, /real-?test/i, 'Real-Test questions are not part of P01');
   },
   'index.html loads only local scripts (no CDN JavaScript)'() {
@@ -244,10 +248,11 @@ await run('Project identity', {
     assert.ok(files.length >= 4);
     for (const file of files) assert.ok(existsSync(join(ROOT, file)), `${file} listed in npm test must exist`);
   },
-  'feature flags: learning available, simulations/practice/exam unavailable'() {
-    assert.equal(APP_CONFIG.features.learning.available, true);
-    for (const key of ['simulations', 'practice', 'exam']) {
-      assert.equal(APP_CONFIG.features[key].available, false, `${key} must be unavailable in P01`);
+  'feature flags: learning (P01) and simulations (P02) available, practice/exam unavailable until P03'() {
+    assert.deepEqual({ ...APP_CONFIG.features.learning }, { available: true, phase: 'P01' });
+    assert.deepEqual({ ...APP_CONFIG.features.simulations }, { available: true, phase: 'P02' });
+    for (const key of ['practice', 'exam']) {
+      assert.equal(APP_CONFIG.features[key].available, false, `${key} must be unavailable until P03`);
     }
     assert.ok(Object.isFrozen(APP_CONFIG.features));
   },
@@ -481,8 +486,8 @@ await run('index.html — learning content (PART A–D)', {
 });
 
 await run('index.html — unavailable future features', {
-  'Simulations, Practice and Exam sections are clearly marked unavailable and contain no executable UI'() {
-    for (const id of ['simulations', 'practice', 'exam']) {
+  'Practice and Exam sections are clearly marked unavailable and contain no executable UI'() {
+    for (const id of ['practice', 'exam']) {
       const section = sectionMarkup(`sec-${id}`);
       assert.match(section, /data-availability="unavailable"/);
       assert.match(section, /เร็ว ๆ นี้/);
@@ -492,10 +497,10 @@ await run('index.html — unavailable future features', {
       assert.match(section, /showSection\('home'\)/);
     }
   },
-  'home cards: one available (learn) and three unavailable, each with a text badge'() {
+  'home cards: learn and simulations available, practice and exam unavailable with a text badge'() {
     const cards = [...html.matchAll(/<button[^>]*data-nav-card="(\w+)"[^>]*data-availability="(\w+)"[^>]*>([\s\S]*?)<\/button>/g)];
     assert.deepEqual(cards.map((c) => c[1]), ['learn', 'simulations', 'practice', 'exam']);
-    assert.deepEqual(cards.map((c) => c[2]), ['available', 'unavailable', 'unavailable', 'unavailable']);
+    assert.deepEqual(cards.map((c) => c[2]), ['available', 'available', 'unavailable', 'unavailable']);
     for (const [, name, state, body] of cards) {
       if (state === 'unavailable') assert.match(body, /เร็ว ๆ นี้/, `${name} card needs a text badge, not colour alone`);
     }
@@ -507,5 +512,77 @@ await run('index.html — unavailable future features', {
   },
   'no P03 data leaks into the page (no names, scores, timers or roll numbers)'() {
     assert.doesNotMatch(html, /เลขที่|roll-?number|รหัสนักเรียน|คะแนนที่ได้/);
+  }
+});
+
+await run('index.html and adapters — SIM01 De Broglie Explorer (P02)', {
+  'the Simulations section is available and still announces SIM02 and the Davisson–Germer infographic as coming soon'() {
+    const section = sectionMarkup('sec-simulations');
+    assert.match(section, /^<section id="sec-simulations" data-availability="available"/);
+    assert.match(section, /<h2\b[^>]*tabindex="-1"/);
+    assert.match(section, /showSection\('home'\)/, 'a way back to the home page');
+    assert.match(section, /openLearnPart\('part-b'\)/, 'a link to the theory (PART B)');
+    assert.equal((section.match(/<canvas\b/g) ?? []).length, 1, 'only SIM01 has a canvas');
+
+    const soon = section.slice(section.indexOf('<div data-availability="unavailable"'));
+    assert.match(soon, /เร็ว ๆ นี้/);
+    assert.match(soon, /SIM02/);
+    assert.match(soon, /Davisson–Germer/);
+  },
+  'SIM01 has every control and readout the adapter binds, with accessible names and descriptions'() {
+    const section = sectionMarkup('sec-simulations');
+    const ids = new Set(idsIn(html));
+    for (const id of [
+      'sim01', 'sim01-canvas', 'sim01-speed-slider', 'sim01-speed-input', 'sim01-speed-error', 'sim01-reset',
+      'sim01-speed-label', 'sim01-slider-hint', 'sim01-speed-range', 'sim01-status-label', 'sim01-note',
+      'sim01-note-icon', 'sim01-note-text', 'sim01-summary'
+    ]) {
+      assert.ok(ids.has(id), `#${id} must exist (de-broglie-explorer-ui.js binds it)`);
+    }
+    for (const quantity of ['mass', 'speed', 'momentum', 'wavelength']) {
+      assert.match(section, new RegExp(`data-sim01-value="${quantity}"`), `${quantity} readout value`);
+      assert.match(section, new RegExp(`data-sim01-unit="${quantity}"`), `${quantity} readout unit`);
+    }
+    assert.match(section, /<label for="sim01-speed-slider"/);
+    assert.match(section, /<label for="sim01-speed-input"/);
+    assert.match(section, /<canvas id="sim01-canvas" role="img" aria-label="[^"]+"/);
+    assert.match(section, /id="sim01-speed-error" role="alert"/);
+    assert.match(section, /id="sim01-summary" role="status"/);
+
+    const field = section.match(/<input type="text" id="sim01-speed-input"[^>]*>/)[0];
+    assert.match(field, /inputmode="decimal"/);
+    for (const ref of field.match(/aria-describedby="([^"]+)"/)[1].split(' ')) {
+      assert.ok(ids.has(ref), `aria-describedby="${ref}" must resolve`);
+    }
+    const slider = section.match(/<input type="range" id="sim01-speed-slider"[^>]*>/)[0];
+    assert.match(slider, /aria-describedby="sim01-slider-hint"/);
+  },
+  'the slider markup agrees with the application layer (position resolution and default)'() {
+    const slider = sectionMarkup('sec-simulations').match(/<input type="range" id="sim01-speed-slider"[^>]*>/)[0];
+    assert.match(slider, /min="0"/);
+    assert.match(slider, /max="1000"/);
+    assert.match(slider, /step="1"/);
+    const defaultPosition = Math.round(sliderFractionFromSpeed(EXPLORER_DEFAULT_SPEED) * 1000);
+    assert.match(slider, new RegExp(`value="${defaultPosition}"`), `default slider position must be ${defaultPosition}`);
+  },
+  'the page keeps the non-relativistic limits and the "not to scale" notice visible'() {
+    const section = sectionMarkup('sec-simulations');
+    assert.match(section, /ไม่สัมพัทธภาพ/);
+    assert.match(section, /0\.14c/);
+    assert.match(section, /0\.24c/);
+    assert.match(section, /ไม่ตรงสเกลจริง/);
+    assert.match(section, /data-sim01="speed-min"/);
+    assert.match(section, /data-sim01="speed-max"/);
+  },
+  'SIM01 adapters build the DOM without innerHTML and use no storage, network, timers or eval'() {
+    for (const file of ['adapters/ui/de-broglie-explorer-ui.js', 'adapters/canvas/de-broglie-plotter.js']) {
+      const code = stripComments(read(join(SRC, file)));
+      for (const pattern of [
+        /\binnerHTML\b/, /\binsertAdjacentHTML\b/, /\blocalStorage\b/, /\bsessionStorage\b/, /\bfetch\s*\(/,
+        /\bXMLHttpRequest\b/, /\bsetInterval\b/, /\bsetTimeout\b/, /\brequestAnimationFrame\b/, /\beval\s*\(/
+      ]) {
+        assert.doesNotMatch(code, pattern, `${file} must not use ${pattern}`);
+      }
+    }
   }
 });

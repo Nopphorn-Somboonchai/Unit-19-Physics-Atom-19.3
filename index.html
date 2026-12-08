@@ -89,8 +89,7 @@
         <button type="button" data-nav-target="learn" onclick="showSection('learn')"
           class="bg-white/10 hover:bg-white/20 rounded-lg py-2 transition cursor-pointer">บทเรียน PART A–D</button>
         <button type="button" data-nav-target="simulations" onclick="showSection('simulations')"
-          class="bg-white/5 hover:bg-white/10 rounded-lg py-2 transition cursor-pointer text-slate-300">Simulations
-          <span class="block text-[11px] text-amber-300">เร็ว ๆ นี้</span></button>
+          class="bg-white/10 hover:bg-white/20 rounded-lg py-2 transition cursor-pointer">Simulations</button>
         <button type="button" data-nav-target="practice" onclick="showSection('practice')"
           class="bg-white/5 hover:bg-white/10 rounded-lg py-2 transition cursor-pointer text-slate-300">ฝึกทำโจทย์
           <span class="block text-[11px] text-amber-300">เร็ว ๆ นี้</span></button>
@@ -198,7 +197,7 @@
       </div>
 
       <!-- ======================================================================
-           4 MAIN ACTION NAVIGATION CARDS (1 available + 3 unavailable)
+           4 MAIN ACTION NAVIGATION CARDS (2 available + 2 unavailable)
            ====================================================================== -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- 1. Learn (available) -->
@@ -221,22 +220,25 @@
           </p>
         </button>
 
-        <!-- 2. Simulations (unavailable) -->
+        <!-- 2. Simulations (available: SIM01) -->
         <button type="button" onclick="showSection('simulations')" data-nav-card="simulations"
-          data-availability="unavailable"
-          class="text-left bg-slate-50 rounded-2xl p-6 border-2 border-dashed border-slate-300 hover:border-slate-400 transition-all duration-300 relative overflow-hidden cursor-pointer">
-          <div class="flex items-start justify-between mb-4">
-            <div class="w-12 h-12 bg-slate-200 text-slate-500 rounded-xl flex items-center justify-center text-xl">
-              <i class="fa-solid fa-flask" aria-hidden="true"></i>
-            </div>
-            <span
-              class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold px-2 py-0.5 rounded-full">
-              <i class="fa-solid fa-lock text-[10px]" aria-hidden="true"></i> เร็ว ๆ นี้
-            </span>
+          data-availability="available"
+          class="group text-left bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-cyan-300 hover:shadow-md transition-all duration-300 relative overflow-hidden cursor-pointer">
+          <div
+            class="absolute top-0 right-0 w-24 h-24 bg-cyan-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110">
           </div>
-          <h3 class="text-lg font-bold text-slate-700 mb-2">2. Simulations</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            แบบจำลองเชิงโต้ตอบ — <strong>ยังไม่เปิดให้ใช้งาน</strong>
+          <div
+            class="w-12 h-12 bg-cyan-100 text-cyan-700 rounded-xl flex items-center justify-center text-xl mb-4 relative z-10">
+            <i class="fa-solid fa-flask" aria-hidden="true"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2 relative z-10">
+            2. Simulations <i
+              class="fa-solid fa-arrow-right text-sm text-cyan-600 opacity-0 group-hover:opacity-100 transform -translate-x-2 group-hover:translate-x-0 transition-all"
+              aria-hidden="true"></i>
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed relative z-10">
+            SIM01 De Broglie Explorer — ปรับความเร็วของอิเล็กตรอนแล้วดูความยาวคลื่นเดอบรอยล์เปลี่ยนแปลงทันที
+            (SIM02 และอินโฟกราฟิก <strong>เร็ว ๆ นี้</strong>)
           </p>
         </button>
 
@@ -1147,41 +1149,194 @@
     </section>
 
     <!-- ========================================================================
-         SECTION 3: SIMULATIONS (sec-simulations) — UNAVAILABLE
+         SECTION 3: SIMULATIONS (sec-simulations) — SIM01 available; SIM02 and infographic coming soon
          ======================================================================== -->
-    <section id="sec-simulations" data-availability="unavailable"
-      class="hidden max-w-2xl mx-auto space-y-6 animate-[fadeIn_0.3s_ease-out]">
-      <div class="bg-white p-6 md:p-8 rounded-3xl border-2 border-dashed border-slate-300 shadow-sm space-y-5">
-        <div class="text-center space-y-2">
-          <div class="w-14 h-14 bg-slate-200 text-slate-500 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-2">
-            <i class="fa-solid fa-flask" aria-hidden="true"></i>
-          </div>
-          <h2 tabindex="-1" class="text-xl md:text-2xl font-extrabold text-slate-900 focus:outline-none">Simulations</h2>
-          <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1 rounded-full">
-            <i class="fa-solid fa-lock text-[11px]" aria-hidden="true"></i> เร็ว ๆ นี้ — ยังไม่เปิดให้ใช้งาน
+    <section id="sec-simulations" data-availability="available"
+      class="hidden space-y-6 animate-[fadeIn_0.3s_ease-out]">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <h2 tabindex="-1" class="text-2xl font-bold text-slate-800 focus:outline-none">
+            🔬 Simulations: แบบจำลองเชิงโต้ตอบ
+          </h2>
+          <p class="text-sm text-slate-600">
+            SIM01 De Broglie Explorer · ปรับความเร็วของอิเล็กตรอนแล้วดูความยาวคลื่นเดอบรอยล์เปลี่ยนแปลงทันที
+          </p>
+        </div>
+        <button type="button" onclick="showSection('home')"
+          class="self-start sm:self-auto px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold border border-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> กลับหน้าแรก
+        </button>
+      </div>
+
+      <!-- ======================================================================
+           SIM01 — De Broglie Explorer (wired by src/adapters/ui/de-broglie-explorer-ui.js)
+           ====================================================================== -->
+      <div id="sim01" data-sim="sim01"
+        class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-lg font-bold text-cyan-700 flex items-center gap-2">
+            <i class="fa-solid fa-wave-square" aria-hidden="true"></i> SIM01 · De Broglie Explorer
+          </h3>
+          <span class="text-xs text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+            \( p = mv \quad|\quad \lambda = \dfrac{h}{p} = \dfrac{h}{mv} \)
           </span>
         </div>
-        <p class="text-sm text-slate-700 leading-relaxed text-center">
-          แบบจำลองเชิงโต้ตอบยังอยู่ระหว่างการพัฒนา ขณะนี้ยังไม่สามารถใช้งานได้ ระหว่างนี้สามารถเรียนเนื้อหาในส่วนบทเรียนได้ตามปกติ
+
+        <p class="text-sm text-slate-700 leading-relaxed">
+          เลื่อนแถบความเร็วของ<strong>อิเล็กตรอน</strong> (มวล \(m\) คงที่) แล้วดูว่าโมเมนตัม \(p = mv\)
+          และความยาวคลื่นเดอบรอยล์ \(\lambda = h/p\) เปลี่ยนไปอย่างไร — เร็วขึ้น โมเมนตัมมากขึ้น ความยาวคลื่นสั้นลง
         </p>
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700 space-y-1">
-          <div class="font-bold text-slate-800">แผนที่วางไว้:</div>
-          <ul class="list-disc pl-5 space-y-1">
-            <li>SIM01: De Broglie Explorer</li>
-            <li>SIM02: Wave–Particle Duality Explorer</li>
-            <li>อินโฟกราฟิกการทดลอง Davisson–Germer</li>
+
+        <div class="bg-slate-950 rounded-xl overflow-hidden border border-slate-800">
+          <canvas id="sim01-canvas" role="img" aria-label="ภาพคลื่นสสารของอิเล็กตรอน"
+            class="w-full h-[300px] md:h-[340px] block">
+            เบราว์เซอร์นี้ไม่รองรับภาพ canvas — ดูค่าที่คำนวณได้จากตัวเลขด้านล่างแทน
+          </canvas>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          <i class="fa-solid fa-circle-info text-slate-400" aria-hidden="true"></i>
+          ความยาวคลื่นที่วาดบนจอเป็นภาพประกอบ ไม่ตรงสเกลจริง (วาดแบบลอการิทึมให้ยาวขึ้นเมื่อ \(\lambda\) ยาวขึ้น)
+          ส่วนตัวเลขของ \(\lambda\) และแกนลอการิทึมใต้ภาพเป็นค่าจริง
+        </p>
+
+        <!-- Controls -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="sim01-speed-slider" class="block text-xs font-bold text-slate-700">
+                ความเร็วของอิเล็กตรอน (\(v\)):
+                <span id="sim01-speed-label" class="text-amber-700 font-mono">1.00 × 10⁶ m/s</span>
+              </label>
+              <input type="range" id="sim01-speed-slider" min="0" max="1000" step="1" value="351"
+                aria-describedby="sim01-slider-hint" class="w-full accent-cyan-600 cursor-pointer" />
+              <div class="flex justify-between text-[11px] font-mono text-slate-500">
+                <span data-sim01="speed-min">1.00 × 10⁵ m/s</span>
+                <span data-sim01="speed-max">7.00 × 10⁷ m/s</span>
+              </div>
+              <p id="sim01-slider-hint" class="text-[11px] text-slate-500 leading-relaxed">
+                แถบเลื่อนเป็นสเกลลอการิทึม: เลื่อนไปทางขวา = เร็วขึ้น (เลื่อนเท่ากัน ความเร็วเพิ่มเป็นกี่เท่าเท่ากัน)
+              </p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="sim01-speed-input" class="block text-xs font-bold text-slate-700">
+                หรือกรอกความเร็ว (m/s)
+              </label>
+              <div class="flex gap-2">
+                <input type="text" id="sim01-speed-input" inputmode="decimal" autocomplete="off" spellcheck="false"
+                  placeholder="เช่น 2e6 หรือ 2000000" aria-describedby="sim01-speed-range sim01-speed-error"
+                  class="flex-1 min-w-0 rounded-lg border bg-white px-3 py-2 text-sm font-mono text-slate-900 border-slate-300 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-200" />
+                <button type="button" id="sim01-reset"
+                  class="shrink-0 px-3 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer flex items-center gap-1.5">
+                  <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> รีเซ็ต
+                </button>
+              </div>
+              <p id="sim01-speed-range" class="text-[11px] text-slate-500 leading-relaxed">
+                ช่วงที่รองรับ: <span data-sim01="speed-min" class="font-mono">1.00 × 10⁵ m/s</span> ถึง
+                <span data-sim01="speed-max" class="font-mono">7.00 × 10⁷ m/s</span>
+                — ค่านอกช่วงจะไม่ถูกนำไปคำนวณ (แจ้งเตือนเมื่อกด Enter หรือออกจากช่อง)
+              </p>
+              <p id="sim01-speed-error" role="alert"
+                class="hidden rounded-lg bg-red-50 border border-red-300 text-red-900 text-xs font-semibold px-3 py-2 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live readouts -->
+        <dl class="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-xl bg-white border border-slate-200 p-3 min-w-0">
+            <dt class="text-[11px] font-bold text-slate-500">มวล (m)</dt>
+            <dd class="mt-0.5 font-mono text-sm md:text-base font-bold text-slate-900 break-words">
+              <span data-sim01-value="mass">9.109 × 10⁻³¹</span>
+              <span data-sim01-unit="mass" class="text-xs font-normal text-slate-600">kg</span>
+            </dd>
+          </div>
+          <div class="rounded-xl bg-white border border-slate-200 p-3 min-w-0">
+            <dt class="text-[11px] font-bold text-slate-500">ความเร็ว (v)</dt>
+            <dd class="mt-0.5 font-mono text-sm md:text-base font-bold text-slate-900 break-words">
+              <span data-sim01-value="speed">1.00 × 10⁶</span>
+              <span data-sim01-unit="speed" class="text-xs font-normal text-slate-600">m/s</span>
+            </dd>
+          </div>
+          <div class="rounded-xl bg-white border border-slate-200 p-3 min-w-0">
+            <dt class="text-[11px] font-bold text-slate-500">โมเมนตัม (p = mv)</dt>
+            <dd class="mt-0.5 font-mono text-sm md:text-base font-bold text-slate-900 break-words">
+              <span data-sim01-value="momentum">9.11 × 10⁻²⁵</span>
+              <span data-sim01-unit="momentum" class="text-xs font-normal text-slate-600">kg·m/s</span>
+            </dd>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-300 p-3 min-w-0">
+            <dt class="text-[11px] font-bold text-amber-800">ความยาวคลื่นเดอบรอยล์ (λ = h/p)</dt>
+            <dd class="mt-0.5 font-mono text-sm md:text-base font-bold text-amber-950 break-words">
+              <span data-sim01-value="wavelength">7.27 × 10⁻¹⁰</span>
+              <span data-sim01-unit="wavelength" class="text-xs font-normal text-amber-900">m</span>
+            </dd>
+          </div>
+        </dl>
+
+        <!-- Non-relativistic status (the limits stay visible) -->
+        <div class="space-y-2">
+          <div class="flex items-center gap-2 flex-wrap text-xs font-bold text-slate-700">
+            <i class="fa-solid fa-scale-balanced text-cyan-600" aria-hidden="true"></i>
+            สถานะสมการ:
+            <span id="sim01-status-label" class="font-semibold text-slate-900"></span>
+          </div>
+          <div id="sim01-note"
+            class="flex items-start gap-2 rounded-xl border px-3 py-2 text-xs leading-relaxed bg-sky-50 border-sky-200 text-sky-900">
+            <i id="sim01-note-icon" class="fa-solid fa-circle-info text-sky-600 mt-0.5" aria-hidden="true"></i>
+            <span id="sim01-note-text"></span>
+          </div>
+        </div>
+
+        <div class="rounded-r-lg border-l-4 border-cyan-500 bg-slate-50 px-3 py-2">
+          <div class="text-[11px] font-bold text-slate-500">สรุปผลตอนนี้</div>
+          <p id="sim01-summary" role="status" class="text-sm text-slate-800 leading-relaxed"></p>
+        </div>
+
+        <details class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+          <summary class="cursor-pointer font-bold text-slate-800">แบบจำลองนี้ใช้อะไร และมีข้อจำกัดอะไร</summary>
+          <ul class="list-disc pl-5 mt-3 space-y-1.5 leading-relaxed">
+            <li><strong>สูตร:</strong> \(p = mv\) และ \(\lambda = h/p\) ใช้ค่า \(h\) และ \(m\) ชุดเดียวกับตัวอย่างใน PART B</li>
+            <li><strong>ตัวแปรที่ปรับได้:</strong> ความเร็ว \(v\) เท่านั้น ส่วนมวลของอิเล็กตรอนคงที่
+              จึงเห็นว่า \(\lambda \propto 1/v\) (ความเร็วเป็น 2 เท่า ความยาวคลื่นเหลือครึ่งหนึ่ง)</li>
+            <li><strong>ทำไมจำกัดความเร็ว:</strong> สูตร \(p = mv\) เป็นสูตรแบบไม่สัมพัทธภาพ
+              คลาดเคลื่อนประมาณ 1% ที่ \(v \approx 0.14c\) และประมาณ 3% ที่ \(v \approx 0.24c\)
+              แบบจำลองนี้จึงไม่รับความเร็วเกินช่วงที่แสดงใต้แถบเลื่อน และบอกความคลาดเคลื่อนเมื่อความเร็วสูงขึ้น
+              (โมเมนตัมเชิงสัมพัทธภาพอยู่นอกขอบเขตบทเรียนนี้)</li>
+            <li><strong>ภาพที่วาด:</strong> ภาพคลื่นเป็นภาพประกอบแนวคิด ไม่ได้แสดงตำแหน่งหรือรูปร่างจริงของอิเล็กตรอน
+              ความยาวคลื่นบนจอไม่ตรงสเกลจริง แต่ค่า \(\lambda\) ที่เขียนกำกับและแกนลอการิทึมเป็นค่าจริง</li>
+            <li><strong>ลองตรวจด้วยเครื่องคิดเลข:</strong> ตั้ง \(v = 1.00 \times 10^{6}\ \text{m/s}\) จะได้
+              \(p = (9.109 \times 10^{-31})(1.00 \times 10^{6}) \approx 9.11 \times 10^{-25}\ \text{kg·m/s}\) และ
+              \(\lambda = \dfrac{6.626 \times 10^{-34}}{9.11 \times 10^{-25}} \approx 7.27 \times 10^{-10}\ \text{m}\)</li>
           </ul>
+        </details>
+      </div>
+
+      <!-- Still to come (not part of SIM01) -->
+      <div data-availability="unavailable"
+        class="rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 p-5 space-y-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span
+            class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold px-2 py-0.5 rounded-full">
+            <i class="fa-solid fa-lock text-[10px]" aria-hidden="true"></i> เร็ว ๆ นี้
+          </span>
+          <span class="text-sm font-bold text-slate-700">ยังไม่เปิดให้ใช้งาน</span>
         </div>
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button type="button" onclick="showSection('learn')"
-            class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition shadow cursor-pointer flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-book-open" aria-hidden="true"></i> ไปที่บทเรียน
-          </button>
-          <button type="button" onclick="showSection('home')"
-            class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> กลับหน้าแรก
-          </button>
-        </div>
+        <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
+          <li>SIM02: Wave–Particle Duality Explorer</li>
+          <li>อินโฟกราฟิกการทดลอง Davisson–Germer</li>
+        </ul>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button type="button" onclick="openLearnPart('part-b')"
+          class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition shadow cursor-pointer flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-book-open" aria-hidden="true"></i> อ่านทฤษฎีที่ PART B
+        </button>
+        <button type="button" onclick="showSection('home')"
+          class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> กลับหน้าแรก
+        </button>
       </div>
     </section>
 

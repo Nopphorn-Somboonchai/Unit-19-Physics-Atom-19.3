@@ -81,3 +81,6 @@ Push, merge, configure or create a remote, deploy · start P02 (SIM01, SIM02, Da
 ## Next authorised action
 
 The Owner authorized staging the reviewed inventory and creating one initial local commit. P01 closes upon successful verification. Await a separate Owner Directive for any subsequent Git operation or P02 work. P02 has yet to start.
+
+## SIM01 update (2026-12-08)
+SIM01 De Broglie Explorer is implemented, Owner-approved and committed locally (`feat: implement SIM01 de Broglie explorer`). **SIM01 CLOSED.** Not pushed (Owner pushes). SIM02 not started. Details: [PROJECT_STATE.md](PROJECT_STATE.md) §15.
