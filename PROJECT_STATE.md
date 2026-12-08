@@ -1,6 +1,8 @@
 # PROJECT_STATE — Unit-Physics-Atom-19.3 (Wave–Particle Duality)
 
-**Project status `P01 OWNER APPROVAL RECEIVED — CLOSURE SUBJECT TO INITIAL COMMIT VERIFICATION`**
+**Current status `P04 READY FOR OWNER APPROVAL`** (2026-12-08). P01–P03 are closed and pushed by the Owner (HEAD `a1a2604` = `origin/main`). The P04 QA & release checks are done; see [§17](#17-p04--qa--release). Sections 1–14 below are the P01 record and describe that phase.
+
+**P01 status (historical) `P01 OWNER APPROVAL RECEIVED — CLOSURE SUBJECT TO INITIAL COMMIT VERIFICATION`**
 Final Owner Approval received on 2026-12-07. The Owner granted Final Academic Acceptance and Final Technical Acceptance. The independent technical review verdict was **GO**, and D01–D09 are resolved. The Owner authorized the initial local commit of the reviewed 172-file inventory and P01 closure upon successful commit verification. The final verification report records the outcome. Remote configuration, push, merge and deployment require separate authorization. P02 has yet to start and requires separate authorization. P03 and P04 have yet to start.
 
 History: P01 was first reported as `P01 IMPLEMENTED — PENDING TECHNICAL REVIEW & OWNER APPROVAL`. The Owner authorised
@@ -232,6 +234,8 @@ Relativistic mechanics is **not** taught; the page only states that it is out of
 
 The Owner authorized explicit staging of the verified inventory and one initial local commit. P01 closes upon successful verification of that commit. Await a separate Owner Directive for any subsequent Git operation or P02 work.
 
+*Current (2026-12-08): Owner approval of P04, then the Owner commits, pushes and deploys; see §17.*
+
 
 ---
 
@@ -343,7 +347,7 @@ Generated artifacts were rebuilt after the last edit. `dist/bundle.js` is **byte
 
 ## 16. P03 — Practice & Assessment (PRA01, EXAM01)
 
-**Status `P03 COMPLETE — OWNER DECISIONS APPROVED, AWAITING OWNER COMMIT`** (2026-12-08). Baseline: P01 and P02 closed (HEAD `43407b9`). Not committed, pushed or deployed; the Owner commits and pushes. P04 has not started.
+**Status `P03 CLOSED`** (2026-12-08). Built on P01 and P02 (HEAD `43407b9`); the Owner committed and pushed it as `a1a2604` (`feat: implement P03 practice and assessment`).
 
 - **PRA01 Practice:** 15 questions over PART A–D (5 concept, 5 calculation, 5 application); Standard and Random mode; automatic checking with explanation and method; stores nothing.
 - **EXAM01 Timed exam:** 5 questions (3 concept + 2 calculation), 10 points, 15 minutes, pass 6 (60%), numeric answers ±3%; the timer counts from the real start time; the latest result is stored in `u19_3_` localStorage only, as an `assessment-session.schema.json` record (`syncStatus: local-only`).
@@ -363,3 +367,38 @@ Generated artifacts were rebuilt after the last edit. `dist/bundle.js` is **byte
 | — | Bundle size (`dist/bundle.js` ≈ 304 KB, unminified as before) | ACCEPTED |
 
 **Verification.** P03 implementation: build PASS, `npm test` 314/0, E2E 79/79. Closure fix: `tests/storage.test.js` (round trip adds no fields) and `tests/assessment.test.js` (+1: save → load through the adapter is schema-valid and unchanged, for a submitted and a timed-out attempt) pass; build rerun afterwards. The full suites were not rerun (closure directive).
+
+---
+
+## 17. P04 — QA & Release
+
+**Status `P04 READY FOR OWNER APPROVAL`** (2026-12-08). Baseline: P01–P03 closed; HEAD `a1a2604` = `origin/main`, clean working tree at the start. P04 found no bug that affects real use, so it changed **documentation only** (`README.md`, `PROJECT_STATE.md`, `HANDOFF.md`). The final build reproduced `dist/bundle.js` and `style.css` byte for byte. No source, test or dependency change. Not committed, pushed or deployed: the Owner does that.
+
+| Area | Result | Basis |
+| :--- | :--- | :--- |
+| Core features: PART A–D, SIM01, SIM02, INFO01, PRA01, EXAM01 | **PASS** | Final E2E run (all 6 suites) and the release smoke run below |
+| Responsive and navigation | **PASS** | E2E layouts at 320 / 390 / 768 / 1280 px and the mobile menu; smoke: no horizontal page overflow in any section at 390 and 1280 px |
+| Accessibility (necessary) | **PASS WITH NOTES** | E2E keyboard, ARIA and scroll-region checks pass. The earlier notes are unchanged: no arrow-key tab navigation, no Escape on the mobile menu, possible sticky-header focus overlap |
+| Cross-browser | **PARTIAL** | Chromium (Playwright headless shell) and Microsoft Edge (installed, Chromium-based) pass at 1280 and 390 px. Firefox and Safari/WebKit are **NOT RUN**: their browsers are not installed here, and fetching them would mean new downloads |
+| Local storage, timer, score saving | **PASS** | Node: storage and assessment suites. E2E: resume after refresh, timeout while away, damaged data. Smoke (Chromium and Edge): the timer counts down (15:00 → 14:58); submitting writes only `u19_3_exam_latest_result` (schema 1.0.0, `local-only`, no extra field); the last result shows after reload |
+| GitHub Pages readiness | **PASS** | See below |
+
+**GitHub Pages checks**
+- **Asset paths.** The page loads six local assets, all by relative `./` paths. Served under a Pages-style sub-path (`/Unit-19-Physics-Atom-19.3/`) from the commit set only, the site produced **0 local 404s** in Chromium and Edge. Every referenced asset and all 60 KaTeX font files are tracked under their exact names, which matters because Pages is case-sensitive. The bundle has no absolute paths, remote URLs or dynamic imports.
+- **Offline KaTeX.** With every external host blocked, PART B still renders 77 KaTeX expressions with local fonts and no KaTeX errors, and practice and exam work. Only Google Fonts and Font Awesome (CDN, as in 19.2) are lost: the page falls back to system fonts and shows no icons.
+- **Jekyll.** "Deploy from a branch" runs Jekyll. There are no `_`-prefixed paths, no Liquid `{{` or `{%` in the Markdown or HTML, and `vendor/katex` is outside Jekyll's default excludes, so no `.nojekyll` is needed (same as 19.2).
+- **Deploy.** Settings → Pages → Deploy from a branch → `main` / `(root)`. The site would be at `https://nopphorn-somboonchai.github.io/Unit-19-Physics-Atom-19.3/`. No server-side build is needed because `dist/bundle.js` and `style.css` are committed.
+
+**Final run** (once each, after the last documentation edit): `npm run build` PASS · `npm test` 315 passed, 0 failed · E2E 79 passed, 0 failed (Chromium).
+
+**NOT RUN:** Firefox, Safari/WebKit, real iOS/Android devices, screen reader, automated accessibility audit (it would need a new dependency), the live GitHub Pages site (not deployed yet), and the standard validator `validate-repository.ps1` (last PASS in P01).
+
+**Warnings (recorded, not fixed)**
+- **No favicon.** Edge (and desktop Chrome) request `/favicon.ico` and log one 404 console error. It has no functional effect. Optional fix: a `<link rel="icon">`.
+- **CDN dependencies.** Fonts and icons come from Google Fonts and Font Awesome, so offline use falls back as described above.
+- **Accepted notes still apply:**
+  - W1: Tailwind scans the docs, so run `npm run build` before each commit.
+  - Exam integrity is client-side only (P03 decision 5).
+  - The accessibility notes above.
+  - The bundle size is accepted.
+- **Version.** `package.json` still says `0.1.0`. P04 did not change it; the Owner may set a release version or tag.

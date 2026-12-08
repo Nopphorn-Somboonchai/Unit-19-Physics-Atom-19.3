@@ -3,13 +3,13 @@
 > **รายวิชา ฟิสิกส์ 6 (ว33206) | บทที่ 19 ฟิสิกส์อะตอม — หัวข้อ 19.3 ทวิภาวะของคลื่นและอนุภาค (Wave–Particle Duality)**
 
 [![Standard](https://img.shields.io/badge/Physics_Learning_Standard-v1.13.0-orange.svg)](.agents/skills/physics-learning-standard/SKILL.md)
-[![Status](https://img.shields.io/badge/Status-P01_owner_approval_received-yellow.svg)](#1-ข้อมูลและอัตลักษณ์ของโครงการ-project-identity)
-[![Tests](https://img.shields.io/badge/Tests-314_Node_%2B_79_E2E-success.svg)](#8-การทดสอบและการตรวจสอบความถูกต้อง-validation-and-testing)
+[![Status](https://img.shields.io/badge/Status-P04_ready_for_owner_approval-yellow.svg)](#1-ข้อมูลและอัตลักษณ์ของโครงการ-project-identity)
+[![Tests](https://img.shields.io/badge/Tests-315_Node_%2B_79_E2E-success.svg)](#8-การทดสอบและการตรวจสอบความถูกต้อง-validation-and-testing)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > [!IMPORTANT]
-> **สถานะโครงการ `P01 OWNER APPROVAL RECEIVED — CLOSURE SUBJECT TO INITIAL COMMIT VERIFICATION`**
-> **P03 (ฝึกทำโจทย์ PRA01 และสอบเก็บคะแนน EXAM01) พัฒนาเสร็จแล้ว — รอ Owner Review** ขณะนี้เปิดใช้งานครบ 4 ส่วน: บทเรียน PART A–D, Simulations (SIM01, SIM02, INFO01), ฝึกทำโจทย์ และสอบเก็บคะแนน (ดู §5.4–5.5) ยังไม่ได้เริ่ม P04 เจ้าของโครงการอนุมัติ Initial Local Commit แล้ว การปิด P01 มีผลเมื่อยืนยันผลการตรวจสอบ commit สำเร็จ ดูรายละเอียดใน [PROJECT_STATE.md](PROJECT_STATE.md) และ [HANDOFF.md](HANDOFF.md)
+> **สถานะโครงการ `P04 READY FOR OWNER APPROVAL`**
+> P01–P03 ปิดแล้ว (commit ล่าสุด `a1a2604`) และตรวจ QA & Release ของ P04 เสร็จแล้ว เปิดใช้งานครบ 4 ส่วน ได้แก่ บทเรียน PART A–D, Simulations (SIM01, SIM02, INFO01), ฝึกทำโจทย์ (PRA01) และสอบเก็บคะแนน (EXAM01) พร้อม deploy บน GitHub Pages แบบ Deploy from a branch (`main` / root) — ดู §7 การ commit, push และ deploy ทำโดยเจ้าของโครงการ รายละเอียดอยู่ใน [PROJECT_STATE.md §17](PROJECT_STATE.md#17-p04--qa--release) และ [HANDOFF.md](HANDOFF.md)
 >
 > **การตรวจสอบและการตัดสินใจ:** ผลการตรวจสอบทางเทคนิคอิสระคือ **GO** และเจ้าของโครงการให้การรับรองขั้นสุดท้ายทั้งด้านวิชาการและด้านเทคนิค และการตัดสินใจทางวิชาการ D01–D09 **ได้ข้อสรุปครบแล้ว** — D01 54 V / 0.167 nm, D02 ตัวอย่างอิเล็กตรอน 54 V และ 10 kV, D04 โมเมนตัมโฟตอน (ข้อมูลเสริม) และ `photon.js` **อนุมัติให้คงไว้**; D07 **ปิดแล้ว** ด้วยฐานอ้างอิงทางวิชาการที่เจ้าของโครงการรับรอง (คำถามตรวจสอบความเข้าใจ 5 ข้อ + แบบฝึกหัดที่ยืนยันได้ 4 ข้อ — ไม่แต่งข้อ 5–6 ขึ้นเอง) ทะเบียนเต็มอยู่ใน [PROJECT_STATE.md §13](PROJECT_STATE.md#13-owner-decision-register-d01d09)
 
@@ -36,15 +36,15 @@
 | :--- | :--- |
 | Repository profile | `learning-unit` |
 | Standard version | `1.13.0` |
-| Compliance status | `Conditionally compliant` (validator ผ่าน และประเมินตนเองแล้ว; ยังเหลือข้อสังเกตทางวิศวกรรมที่ยอมรับแล้ว และงาน QA ของ P04 — ดู [PROJECT_STATE.md §10](PROJECT_STATE.md#10-risks-and-deferred-items); QG05 Release ยังไม่ได้ดำเนินการ) |
+| Compliance status | `Conditionally compliant` (validator ผ่านใน P01 และประเมินตนเองแล้ว; ตรวจ QA & Release ของ P04 แล้ว ยังเหลือข้อสังเกตที่ยอมรับแล้วและรายการที่ NOT RUN — ดู [PROJECT_STATE.md §17](PROJECT_STATE.md#17-p04--qa--release)) |
 | Standard reference | [physics-learning-standard](.agents/skills/physics-learning-standard/SKILL.md) (commit `2077ec827fb40465e8a82fafb639a84a97755707`) |
 | Maintainer | Nopphorn Somboonchai |
-| Project status | `P01 OWNER APPROVAL RECEIVED — CLOSURE SUBJECT TO INITIAL COMMIT VERIFICATION` |
+| Project status | `P04 READY FOR OWNER APPROVAL` (P01–P03 ปิดแล้ว) |
 | Independent review | Technical Advisor ตรวจเสร็จสิ้นด้วยผล **GO** ตามที่เจ้าของโครงการแจ้ง |
 | Owner decisions | **ได้ข้อสรุปครบ D01–D09:** D01 อนุมัติ (54 V / 0.167 nm) · D02 อนุมัติ (ตัวอย่าง 54 V และ 10 kV) · D03 ค่าคงที่เดียวกับ 19.2 (ตรวจแล้ว) · D04 อนุมัติ (โมเมนตัมโฟตอน + `photon.js`) · D05 คงโครงสร้างพื้นฐาน (ตรวจแล้ว) · D06 ภาคเรียนที่ 2 และ ว33206 (ตรวจแล้ว) · D07 **ปิดแล้ว — ฐานอ้างอิงทางวิชาการที่เจ้าของโครงการรับรอง** · D08 แก้ accessibility เรียบร้อย · D09 Final Stabilization เสร็จสิ้น — ดูทะเบียนใน [PROJECT_STATE.md §13](PROJECT_STATE.md#13-owner-decision-register-d01d09) |
-| Target GitHub repository | `https://github.com/Nopphorn-Somboonchai/Unit-19-Physics-Atom-19.3` — **มีอยู่จริงแล้ว** (public, 0 KB; ยืนยันเมื่อ 2026-12-07) แต่ **ยังไม่ได้ตั้งค่าเป็น remote ในเครื่อง, ยังไม่ได้ commit/push/deploy** |
+| Target GitHub repository | `https://github.com/Nopphorn-Somboonchai/Unit-19-Physics-Atom-19.3` — ตั้งเป็น remote `origin` แล้ว เจ้าของโครงการ push ถึง `a1a2604` (P03) แล้ว **ยังไม่ได้ deploy GitHub Pages** (เจ้าของโครงการเป็นผู้ deploy) |
 | Out of scope (v1.0) | Real-Test 16 ข้อ, Authentication, Admin Exam Control, Firebase, Cloud Functions, การเชื่อม Physics-Score-System และการพัฒนา Physics-Assessment-System — **อยู่นอกขอบเขตของ Unit 19.3 v1.0** (ไม่ใช่ฟีเจอร์ที่เลื่อนไว้; Physics-Assessment-System เป็นโครงการแยกในอนาคต) |
-| Roadmap | P01 Foundation & Learning Content → P02 Interactive Learning → P03 Practice & Assessment → P04 QA & Release (P02 และ P03 พัฒนาเสร็จ รอ Owner Review; ยังไม่เริ่ม P04) |
+| Roadmap | P01 Foundation & Learning Content → P02 Interactive Learning → P03 Practice & Assessment → P04 QA & Release (P01–P03 ปิดแล้ว; P04 READY FOR OWNER APPROVAL) |
 | Target learners | นักเรียนระดับชั้นมัธยมศึกษาปีที่ 6 (Grade 12) |
 | Course | ว33206 ฟิสิกส์ 6 (หลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน พ.ศ. 2560 สสวท.) ภาคเรียนที่ 2 |
 | Unit | บทที่ 19 ฟิสิกส์อะตอม (Atomic Physics) |
@@ -145,10 +145,10 @@ $h$, $c$, $e$, $m_e$ ตรวจแล้วว่าเท่ากับค�
 | บทเรียน PART A–D | ✅ **พร้อมใช้งาน (P01)** | แท็บ ARIA, สูตร KaTeX ออฟไลน์, ตัวอย่างคำนวณที่คำนวณจากโมดูลฟิสิกส์ |
 | ตัวอย่างคำนวณ 5 ข้อ | ✅ **พร้อมใช้งาน** | โปรตอน, รถแข่ง, ลูกบอล, อิเล็กตรอน 54 V, อิเล็กตรอน 10 kV (กล้องจุลทรรศน์) — ขั้นตอน หน่วย และหมายเหตุความแม่นยำ |
 | SIM01 De Broglie Explorer | ✅ **พร้อมใช้งาน (P02)** | แถบเลื่อนความเร็วของอิเล็กตรอน คำนวณ $p = mv$ และ $\lambda = h/p$ แบบเรียลไทม์ พร้อมภาพคลื่นและการตรวจสอบค่าที่กรอก — ดู §5.1 |
-| SIM02 Wave–Particle Duality Explorer | ✅ **พร้อมใช้งาน (P02, รอ Owner Review)** | ทดลองสองช่องแคบด้วยอิเล็กตรอนทีละตัว ปุ่ม Start / Pause / Reset แสดงริ้วแทรกสอดจากการสะสมจุด — ดู §5.2 |
-| INFO01 อินโฟกราฟิก Davisson–Germer | ✅ **พร้อมใช้งาน (P02, รอ Owner Review)** | ปืนอิเล็กตรอน ผลึกนิกเกิล และตัวตรวจจับ ปรับความต่างศักย์และมุมของตัวตรวจจับ แสดงลำดับ $V \to E_k \to p \to \lambda$ และยอดการเลี้ยวเบน กรณีศึกษา 54 V / $\lambda \approx 0.167$ nm — ดู §5.3 |
-| PRA01 ฝึกทำโจทย์ | ✅ **พร้อมใช้งาน (P03, รอ Owner Review)** | โจทย์ 15 ข้อ ครอบคลุม PART A–D แบ่ง 3 หมวด โหมดมาตรฐานและโหมดสุ่มตัวเลข ตรวจคำตอบอัตโนมัติ แสดงคำอธิบายและวิธีคิดหลังตอบ ไม่เก็บคะแนน — ดู §5.4 |
-| EXAM01 สอบเก็บคะแนน | ✅ **พร้อมใช้งาน (P03, รอ Owner Review)** | 5 ข้อ เต็ม 10 คะแนน 15 นาที ผ่าน 60% (แนวคิด 60% / คำนวณ 40%) ตรวจและตัดคะแนนอัตโนมัติ เก็บผลล่าสุดใน Local Storage เท่านั้น — ดู §5.5 |
+| SIM02 Wave–Particle Duality Explorer | ✅ **พร้อมใช้งาน (P02)** | ทดลองสองช่องแคบด้วยอิเล็กตรอนทีละตัว ปุ่ม Start / Pause / Reset แสดงริ้วแทรกสอดจากการสะสมจุด — ดู §5.2 |
+| INFO01 อินโฟกราฟิก Davisson–Germer | ✅ **พร้อมใช้งาน (P02)** | ปืนอิเล็กตรอน ผลึกนิกเกิล และตัวตรวจจับ ปรับความต่างศักย์และมุมของตัวตรวจจับ แสดงลำดับ $V \to E_k \to p \to \lambda$ และยอดการเลี้ยวเบน กรณีศึกษา 54 V / $\lambda \approx 0.167$ nm — ดู §5.3 |
+| PRA01 ฝึกทำโจทย์ | ✅ **พร้อมใช้งาน (P03)** | โจทย์ 15 ข้อ ครอบคลุม PART A–D แบ่ง 3 หมวด โหมดมาตรฐานและโหมดสุ่มตัวเลข ตรวจคำตอบอัตโนมัติ แสดงคำอธิบายและวิธีคิดหลังตอบ ไม่เก็บคะแนน — ดู §5.4 |
+| EXAM01 สอบเก็บคะแนน | ✅ **พร้อมใช้งาน (P03)** | 5 ข้อ เต็ม 10 คะแนน 15 นาที ผ่าน 60% (แนวคิด 60% / คำนวณ 40%) ตรวจและตัดคะแนนอัตโนมัติ เก็บผลล่าสุดใน Local Storage เท่านั้น — ดู §5.5 |
 | Real-Test 16 ข้อ, Authentication, Admin Exam Control, Firebase, Cloud Functions, การเชื่อม Physics-Score-System, การพัฒนา Physics-Assessment-System | 🚫 **นอกขอบเขต v1.0** | ไม่ใช่ฟีเจอร์ที่เลื่อนไว้ใน repository นี้ (Physics-Assessment-System เป็นโครงการแยกในอนาคต) |
 
 โค้ดแบบทดสอบ ข้อสอบ และ Simulator ของ 19.2 **ไม่ถูกนำมาใช้ใน 19.3** (ลบแล้วหลังตรวจ import graph) — โมดูล PRA01/EXAM01 เขียนขึ้นใหม่สำหรับ 19.3 ค่าที่ตกลงไว้ (15 ข้อ, 5 ข้อ, 10 คะแนน, 15 นาที, ผ่าน 6, ±3%) อยู่ใน `src/shared/config.js`
@@ -169,7 +169,7 @@ $h$, $c$, $e$, $m_e$ ตรวจแล้วว่าเท่ากับค�
 | ภาพที่วาด | ความยาวคลื่นบนจอเป็นการแปลงแบบลอการิทึมของ $\lambda$ (ยาวขึ้นเมื่อ $\lambda$ ยาวขึ้น แต่ **ไม่ตรงสเกลจริง** — หน้าเว็บและภาพระบุไว้) ค่า $\lambda$ ที่เขียนกำกับและแกนลอการิทึมใต้ภาพเป็นค่าจริง ภาพเป็นภาพประกอบแนวคิด ไม่ใช่รูปร่างจริงของอิเล็กตรอน ไม่มีแอนิเมชัน |
 | ไม่ได้จำลอง | ตำแหน่ง/ความไม่แน่นอนของอนุภาค, ความเร็วเชิงสัมพัทธภาพ (นอกขอบเขตบทเรียนนี้), อนุภาคอื่นนอกจากอิเล็กตรอน |
 | ตัวอย่างตรวจสอบ | $v = 1.00 \times 10^{6}\ \text{m/s}$ → $p = 9.109 \times 10^{-25}\ \text{kg·m/s}$, $\lambda = 7.27 \times 10^{-10}\ \text{m}$; $v = 5.00 \times 10^{6}$ → $\lambda = 1.45 \times 10^{-10}\ \text{m}$; ความเร็วเป็น 2 เท่า → $\lambda$ เหลือครึ่งหนึ่ง; ตรงกับเส้นทางพลังงานของ PART B (เร่งด้วย 54 V) ในชุดทดสอบ `tests/explorer.test.js` |
-| การเข้าถึง | แถบเลื่อนและช่องกรอกมีป้ายชื่อ ใช้คีย์บอร์ดได้ (ลูกศร/Home/End) มีข้อความสรุป `role="status"` และคำอธิบายข้อความของ canvas ไม่พึ่งสีอย่างเดียว (มีไอคอนและข้อความสถานะ) การตรวจด้วย screen reader จริงและอุปกรณ์จริงอยู่ใน P04 |
+| การเข้าถึง | แถบเลื่อนและช่องกรอกมีป้ายชื่อ ใช้คีย์บอร์ดได้ (ลูกศร/Home/End) มีข้อความสรุป `role="status"` และคำอธิบายข้อความของ canvas ไม่พึ่งสีอย่างเดียว (มีไอคอนและข้อความสถานะ) ยังไม่ได้ตรวจด้วย screen reader จริงและอุปกรณ์จริง (NOT RUN ใน P04) |
 
 ## 5.2 SIM02 — Wave–Particle Duality Explorer (P02)
 
@@ -197,7 +197,7 @@ $h$, $c$, $e$, $m_e$ ตรวจแล้วว่าเท่ากับค�
 | สูตร | $E_k = eV$, $p = \sqrt{2mE_k}$, $\lambda = h/p = h/\sqrt{2meV}$ (แบบไม่สัมพัทธภาพ); แถวอะตอมที่ผิวผลึกเป็นเกรตติงสะท้อน $D\sin\varphi = n\lambda$ โดย $\varphi$ วัดจากแนวลำอิเล็กตรอนที่ตกตั้งฉากกับผิว |
 | ตัวควบคุม | ความต่างศักย์ $V$ = 20–100 V (ทีละ 1 V, ค่าเริ่มต้น 54 V) และมุมของตัวตรวจจับ $\varphi$ = 20°–90° (ทีละ 1°, ค่าเริ่มต้น 50°) ค่าที่นอกช่วงหรือไม่ใช่จำนวนเต็มถูก **ปฏิเสธ** (ไม่ปัดเข้าช่วงเอง) และปุ่ม Reset กลับไปที่ 54 V / 50° |
 | กรณีศึกษาที่อนุมัติใน P01 | $V = 54$ V → $E_k = 8.65 \times 10^{-18}$ J, $p = 3.97 \times 10^{-24}$ kg·m/s, $\lambda = 1.67 \times 10^{-10}$ m = **0.167 nm** (ตรงกับตัวอย่างที่ 4 ใน PART B) |
-| ค่าที่ **ไม่ได้มาจาก P01** (รอ Owner ยืนยัน) | (1) $D = 0.215$ nm ระยะห่างแถวอะตอมบนผิวนิกเกิลระนาบ (111) ค่าตำราทั่วไปของการทดลองนี้ → $\varphi_1 \approx 50.9^\circ$ ที่ 54 V; (2) ผลการทดลอง 1927 ที่ 54 V พบยอดที่ ≈ 50° แสดงเพื่อเทียบเฉพาะที่ 54 V ไม่นำเข้าการคำนวณ; (3) รูปร่างของกราฟ (ยอดรูประฆังกว้าง $\sigma = 4^\circ$ บนพื้นหลัง 0.05) เป็นภาพประกอบ — ตำแหน่งยอดเท่านั้นที่คำนวณจากสูตร ค่าเหล่านี้เป็นค่าคงที่ที่ประกาศไว้ในไฟล์ application (`DAVISSON_GERMER_SETUP`, `HISTORICAL_RESULT`, `PEAK_WIDTH_DEG`, `BACKGROUND_LEVEL`) แก้ได้จุดเดียว |
+| ค่าที่ **ไม่ได้มาจาก P01** (ผู้พัฒนาเพิ่ม; ปิดพร้อม P02) | (1) $D = 0.215$ nm ระยะห่างแถวอะตอมบนผิวนิกเกิลระนาบ (111) ค่าตำราทั่วไปของการทดลองนี้ → $\varphi_1 \approx 50.9^\circ$ ที่ 54 V; (2) ผลการทดลอง 1927 ที่ 54 V พบยอดที่ ≈ 50° แสดงเพื่อเทียบเฉพาะที่ 54 V ไม่นำเข้าการคำนวณ; (3) รูปร่างของกราฟ (ยอดรูประฆังกว้าง $\sigma = 4^\circ$ บนพื้นหลัง 0.05) เป็นภาพประกอบ — ตำแหน่งยอดเท่านั้นที่คำนวณจากสูตร ค่าเหล่านี้เป็นค่าคงที่ที่ประกาศไว้ในไฟล์ application (`DAVISSON_GERMER_SETUP`, `HISTORICAL_RESULT`, `PEAK_WIDTH_DEG`, `BACKGROUND_LEVEL`) แก้ได้จุดเดียว |
 | ภาพที่วาด | ภาพการทดลองด้านข้างเป็นภาพประกอบ **ไม่ตรงสเกลจริง ยกเว้น $\lambda$ กับ $D$ ที่วาดด้วยสเกลเดียวกัน** (เห็นได้ว่า $\lambda$ สั้นหรือยาวกว่า $D$); กราฟกระแสสัมพัทธ์เทียบมุมวางข้างกัน (จอกว้าง) หรือซ้อนกัน (มือถือ) |
 | ข้อจำกัด | ภาพอย่างง่ายแบบเกรตติงพื้นผิวทำนาย **ตำแหน่ง** ยอดได้ ไม่ทำนายความสูงยอดซึ่งในการทดลองจริงขึ้นกับ $V$ (เจาะหลายชั้นอะตอม ชัดที่สุดใกล้ 54 V); ต่ำกว่า ≈ 32.5 V ไม่มียอดเพราะ $\lambda > D$ (หน้าเว็บแสดงกรณีนี้); $V \le 100$ V มี $v < 0.02c$ จึงใช้สูตรไม่สัมพัทธภาพได้; ค่ากระแสสัมพัทธ์เป็นค่าจากแบบจำลอง ไม่ใช่ข้อมูลวัดจริง |
 | ตัวอย่างตรวจสอบ | 54 V → $\lambda = 0.167$ nm, $\sin\varphi_1 = 0.167/0.215 = 0.776$, $\varphi_1 = 50.9^\circ$; วัดยอดที่ 50° ได้ $\lambda = 0.215\sin 50^\circ = 0.165$ nm (ต่างจาก 0.167 nm ≈ 1%); 4 เท่าของ $V$ → $\lambda$ เหลือครึ่ง; 100 V → $\varphi_1 = 34.8^\circ$; 32 V ไม่มียอด, 33 V ยอดที่ 83.2° ใน `tests/davisson-germer.test.js` |
@@ -269,14 +269,14 @@ Domain-Centric Architecture ตามมาตรฐาน: `UI → Adapters →
 ```bash
 npm ci               # ติดตั้ง dependency ตาม package-lock.json
 npm run build        # คอมไพล์ CSS (Tailwind) และ bundle JS (esbuild)
-npm test             # Node tests 8 ไฟล์ (314 checks)
+npm test             # Node tests 8 ไฟล์ (315 checks)
 npm run test:e2e     # E2E บน Chromium (79 tests ใน 6 ไฟล์)
 npm run serve        # เปิดเว็บที่ http://localhost:8080
 ```
 
 > [!NOTE]
 > Tailwind v4 ตรวจจับไฟล์ต้นทางอัตโนมัติ (นอกเหนือจาก `@source` ใน `main.css`) ดังนั้นการแก้ไขเอกสารหรือเทสต์อาจทำให้ `assets/styles/style.css` ต่างไปเล็กน้อย — ให้ `npm run build` ใหม่ก่อนการเผยแพร่
-> การตั้งค่า remote, push, merge และการเผยแพร่ต้องได้รับอนุญาตแยกต่างหาก การเผยแพร่ผ่าน GitHub Pages อยู่ใน Release phase (P04) ขนาดไฟล์ที่วัดได้หลังปิดงาน (ขนาดไฟล์ดิบ ไม่ใช่ gzip และไม่ใช่ขนาดการโหลดทั้งหน้า): `dist/bundle.js` 42,376 B + `assets/styles/style.css` 56,992 B = 99,368 B (ฐานที่ตรวจสอบก่อนปิดงาน: 99,151 B; ส่วนต่าง +217 B คือ utility `.filter` ที่ไม่มีองค์ประกอบใดใช้ ซึ่ง Tailwind สร้างจากคำในเอกสาร — ดู PROJECT_STATE.md W1)
+> **การเผยแพร่บน GitHub Pages (เจ้าของโครงการเป็นผู้ทำ):** Settings → Pages → Deploy from a branch → `main` / `(root)` เว็บจะอยู่ที่ `https://nopphorn-somboonchai.github.io/Unit-19-Physics-Atom-19.3/` ไม่ต้องมี build บนเซิร์ฟเวอร์ เพราะ `dist/bundle.js` และ `assets/styles/style.css` ถูก commit ไว้แล้ว (ให้ `npm run build` ก่อน commit ทุกครั้งที่แก้ไฟล์) ทุก asset ใช้ path สัมพัทธ์ (`./`) KaTeX และฟอนต์ของ KaTeX อยู่ใน `vendor/katex` จึงแสดงสูตรได้แม้ออฟไลน์ ส่วนฟอนต์ Google Fonts และไอคอน Font Awesome โหลดจาก CDN (ถ้าออฟไลน์จะใช้ฟอนต์สำรองและไม่มีไอคอน) ไม่ต้องใช้ `.nojekyll` ขนาดไฟล์ดิบ: `dist/bundle.js` ≈ 304 KB (ไม่ minify) + `style.css` ≈ 66 KB — ยอมรับแล้ว ไม่ optimize
 
 ---
 
@@ -294,9 +294,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File <physics-learning-standard>\
 | :--- | :--- | ---: |
 | [`tests/physics.test.js`](tests/physics.test.js) | ค่าคงที่; $\lambda = h/p$; เฉลยแบบฝึกหัด สสวท. 19.3 ข้อ 1–4 (โปรตอน, รถแข่ง, ยุง, ลูกบอล); ความสัมพันธ์สัดส่วน (มวล/โมเมนตัม/พลังงาน); $p = 0$; input ไม่ถูกต้อง; ย่านความแม่นยำของ $p = mv$ (0.1c, 0.2c, 0.5c, ขอบ 1%/3%, $v \ge c$); สะพานโฟตอน; Application Service ของตัวอย่าง | 48 |
 | [`tests/utils.test.js`](tests/utils.test.js) | การจัดรูปแบบตัวเลข/LaTeX, ตัวเลขนัยสำคัญ, การปัดเศษข้ามเลขชี้กำลัง (แก้ข้อบกพร่อง "10.00 × 10^k" ของ 19.2), NaN/ไม่ใช่ตัวเลข | 17 |
-| [`tests/storage.test.js`](tests/storage.test.js) | namespace `u19_3_`, ไม่แตะข้อมูล `u19_2_`/อื่น ๆ, ไม่เรียก `clear()`, JSON เสีย, quota เต็ม, ไม่มี localStorage | 12 |
+| [`tests/storage.test.js`](tests/storage.test.js) | namespace `u19_3_`, ไม่แตะข้อมูล `u19_2_`/อื่น ๆ, ไม่เรียก `clear()`, บันทึกผลสอบตามที่ได้รับโดยไม่เติมฟิลด์, JSON เสีย, quota เต็ม, ไม่มี localStorage | 12 |
 | [`tests/integration.test.js`](tests/integration.test.js) | ชั้นสถาปัตยกรรมและความบริสุทธิ์, import ทุกตัวหาเจอ, ไม่มีโค้ดตกค้างจาก 19.2, id ไม่ซ้ำ, handler/ARIA/tab, เนื้อหา PART A–D ครบ (PART D 7 เทคโนโลยี × 4 หัวข้อ), dependency freeze, skip link ไม่พึ่ง sr-only, ข้อมูลรายวิชา (ภาคเรียนที่ 2 / ว33206), พื้นที่เลื่อนแนวนอนเข้าถึงด้วยคีย์บอร์ด, ชวนคิดคงค่าที่หนังสือกำหนด, ตัวอย่างที่ผู้พัฒนาเพิ่ม (54 V, 10 kV) ระบุที่มา ณ จุดที่แสดง | 59 |
-| [`tests/assessment.test.js`](tests/assessment.test.js) | P03: seed/สุ่มแบบกำหนดได้, อ่านคำตอบตัวเลขและ ±3% (ขอบเขต), ตรวจเลขที่/ชื่อ/ชั้น (ปฏิเสธ ไม่แก้ให้), คลังโจทย์ 15 ข้อ 3 หมวด PART A–D, เฉลยมาตรฐานตรงตำรา, โหมดสุ่ม (ทำซ้ำได้ต่อรอบ, คำนวณใหม่จากสูตร, ไม่ยอมรับเฉลยตำรา, กวาด 40 เลขที่ × 150 รอบ), PracticeSession, ข้อสอบ 3+2 ข้อ, เวลาและการกู้คืน (รีเฟรช/หมดเวลา/ข้อมูลถูกแก้), record ตรง `assessment-session.schema.json` | 68 |
+| [`tests/assessment.test.js`](tests/assessment.test.js) | P03: seed/สุ่มแบบกำหนดได้, อ่านคำตอบตัวเลขและ ±3% (ขอบเขต), ตรวจเลขที่/ชื่อ/ชั้น (ปฏิเสธ ไม่แก้ให้), คลังโจทย์ 15 ข้อ 3 หมวด PART A–D, เฉลยมาตรฐานตรงตำรา, โหมดสุ่ม (ทำซ้ำได้ต่อรอบ, คำนวณใหม่จากสูตร, ไม่ยอมรับเฉลยตำรา, กวาด 40 เลขที่ × 150 รอบ), PracticeSession, ข้อสอบ 3+2 ข้อ, เวลาและการกู้คืน (รีเฟรช/หมดเวลา/ข้อมูลถูกแก้), record ตรง `assessment-session.schema.json` ทั้งก่อนบันทึกและหลังอ่านกลับผ่าน `LocalStorageAdapter` | 69 |
 | [`tests/e2e/smoke.e2e.ts`](tests/e2e/smoke.e2e.ts) | หน้าแรก (4 การ์ดพร้อมใช้), สลับแท็บ A–D + ARIA, ตัวอย่างที่เรนเดอร์, เปิดหน้าฝึก/สอบและกลับหน้าแรก, เมนูมือถือ และไม่มี horizontal overflow | 6 |
 | [`tests/e2e/practice-assessment.e2e.ts`](tests/e2e/practice-assessment.e2e.ts) | P03: โหมดมาตรฐาน/สุ่ม, ตรวจอัตโนมัติ + คำอธิบาย + วิธีคิด, ตอบถูก 15/15, เลขที่ไม่ถูกต้อง, คำตอบสุ่มตรงกับสูตร; ข้อสอบ: กติกา, ตรวจช่อง, นับถอยหลัง, 10/10 และ 6/10, ยืนยันก่อนส่ง, เก็บผลใน Local Storage, รีเฟรชกลับมาทำต่อ (เวลาไม่รีเซ็ต), หมดเวลาระหว่างไม่อยู่/ขณะเปิดหน้า, ข้อมูลเสีย, ไม่มี console error, เลย์เอาต์ 320/390/768/1280 px | 33 |
 | [`tests/e2e/scroll-regions.e2e.ts`](tests/e2e/scroll-regions.e2e.ts) | จอ 320 px: ตารางและสมการที่เลื่อนได้ทุกตัวโฟกัสด้วยคีย์บอร์ดได้และมีชื่อ; Tab → เห็นกรอบโฟกัส → ลูกศรเลื่อนได้ → Tab ออกได้ (ไม่ติดกับดัก); จอใหญ่ไม่มี tab stop เพิ่ม | 3 |
@@ -317,7 +317,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File <physics-learning-standard>\
 | การเคลื่อนไหว | `prefers-reduced-motion` ใน `animations.css` |
 | ความเป็นส่วนตัว | เก็บข้อมูลผู้เรียนเท่าที่จำเป็นเท่านั้น (ชื่อ-นามสกุล ชั้น/ห้อง เลขที่ ในการสอบ) ไว้ใน Local Storage ของเครื่องที่ใช้สอบ ไม่ส่งออก ไม่มี Authentication/Firebase/Backend; ไม่ใช้ `<form>` (ช่องกรอกจัดการโดย adapter); ผู้เรียนลบผลล่าสุดได้เอง; โหลดเฉพาะฟอนต์ (Google Fonts) และไอคอน (Font Awesome) จาก CDN เหมือน 19.2 |
 | พื้นที่เลื่อนแนวนอน | บนจอแคบ (≤ 390px) สมการยาวและตารางเลื่อนแนวนอนภายในการ์ด (ทั้งหน้าไม่ล้น) — `scroll-regions.js` ทำให้พื้นที่ที่ **ล้นจริง** โฟกัสด้วยคีย์บอร์ดได้ (`tabindex="0"` + role + ชื่อ; กรอบโฟกัสสีน้ำเงินภายในกล่อง) แล้วเลื่อนด้วยปุ่มลูกศร; เมื่อไม่ล้น (เช่นจอใหญ่) จะไม่เพิ่ม tab stop |
-| ข้อจำกัดที่ทราบ | แท็บบทเรียนยังไม่รองรับปุ่มลูกศร (ใช้ Tab + Enter/Space) และเมนูมือถือยังไม่ปิดด้วย Escape; ยังไม่ได้ตรวจด้วยเครื่องมือ accessibility อัตโนมัติ, screen reader, อุปกรณ์จริง หรือเบราว์เซอร์อื่นนอกจาก Chromium (ดู PROJECT_STATE.md) |
+| ข้อจำกัดที่ทราบ | แท็บบทเรียนยังไม่รองรับปุ่มลูกศร (ใช้ Tab + Enter/Space) และเมนูมือถือยังไม่ปิดด้วย Escape; ตรวจบน Chromium และ Microsoft Edge แล้ว (P04) แต่ยังไม่ได้ตรวจด้วย Firefox, Safari/WebKit, อุปกรณ์จริง, screen reader หรือเครื่องมือ accessibility อัตโนมัติ (NOT RUN — ดู [PROJECT_STATE.md §17](PROJECT_STATE.md#17-p04--qa--release)) |
 
 ---
 

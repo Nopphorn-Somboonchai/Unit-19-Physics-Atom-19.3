@@ -1,6 +1,30 @@
-# HANDOFF — Unit 19.3 Wave–Particle Duality (P01)
+# HANDOFF — Unit 19.3 Wave–Particle Duality
 
-**Status `P01 OWNER APPROVAL RECEIVED — CLOSURE SUBJECT TO INITIAL COMMIT VERIFICATION`**
+**Status `P04 READY FOR OWNER APPROVAL`** (2026-12-08). P01–P03 are closed and pushed (`a1a2604`). P04 QA & release checks are done, and only documentation changed. Full record: [PROJECT_STATE.md §17](PROJECT_STATE.md#17-p04--qa--release).
+
+## Release status (P04)
+
+- **What exists:** PART A–D lessons, SIM01, SIM02, INFO01, PRA01 Practice (15 questions) and EXAM01 (5 questions, 15 minutes, result kept in this browser's localStorage only). No backend and no login.
+- **Check:** `npm ci && npm run build && npm test && npm run test:e2e` gave build PASS · 315 Node checks · 79 E2E tests (Chromium) in the final P04 run.
+- **Deploy (Owner):**
+  1. Commit and push the P04 documentation changes. If anything else changed, run `npm run build` first, because the generated assets are tracked.
+  2. Settings → Pages → Deploy from a branch → `main` / `(root)`. No `.nojekyll` is needed.
+- **Verified for Pages:** relative asset paths with 0 local 404s under a `/Unit-19-Physics-Atom-19.3/` sub-path; exact-case tracked files, including the 60 KaTeX fonts; KaTeX renders with all external hosts blocked. Chromium and Edge pass at desktop and mobile sizes.
+- **NOT RUN:** Firefox, Safari/WebKit, real devices, screen reader, automated accessibility audit, the live Pages site, the standard validator.
+- **Warnings (not fixed):**
+  - No favicon, so Edge and Chrome log one `/favicon.ico` 404.
+  - Fonts and icons come from a CDN.
+  - Accessibility notes unchanged: no arrow-key tabs, no Escape on the mobile menu, possible sticky-header focus overlap.
+  - Exam integrity is client-side only.
+  - `package.json` version is still `0.1.0`.
+
+---
+
+## P01 handoff (historical)
+
+*Everything below describes P01. Its status, test counts and "do not do" list are kept as the P01 record.*
+
+**P01 status `P01 OWNER APPROVAL RECEIVED — CLOSURE SUBJECT TO INITIAL COMMIT VERIFICATION`**
 Final Owner Approval received. The Owner granted Final Academic Acceptance and Final Technical Acceptance and resolved D01–D09. The independent technical review verdict was **GO**. P01 closes upon successful verification of the authorized initial local commit. The final verification report records the outcome.
 Details, evidence and the full inventory: [PROJECT_STATE.md](PROJECT_STATE.md) (§13 decision register, §14 closure record). Project overview: [README.md](README.md).
 
@@ -86,4 +110,4 @@ The Owner authorized staging the reviewed inventory and creating one initial loc
 SIM01 De Broglie Explorer is implemented, Owner-approved and committed locally (`feat: implement SIM01 de Broglie explorer`). **SIM01 CLOSED.** Not pushed (Owner pushes). SIM02 not started. Details: [PROJECT_STATE.md](PROJECT_STATE.md) §15.
 
 ## P03 update (2026-12-08)
-**P03 COMPLETE — OWNER DECISIONS APPROVED, AWAITING OWNER COMMIT.** PRA01 Practice (15 questions, Standard/Random) and EXAM01 (5 questions, 10 points, 15 min, pass 60%, ±3%, result in localStorage only) are implemented on top of `43407b9` and are not committed. The Owner approved decisions 1–8, kept the learner data unchanged and accepted the bundle size. Decision 9 is fixed: the saved exam result no longer gets an extra `timestamp` field and now matches `assessment-session.schema.json` (schema unchanged). Run `npm run build` before committing (generated assets are tracked). P04 has not started. Details: [PROJECT_STATE.md](PROJECT_STATE.md) §16.
+**P03 CLOSED** (committed and pushed by the Owner as `a1a2604`). PRA01 Practice (15 questions, Standard/Random) and EXAM01 (5 questions, 10 points, 15 min, pass 60%, ±3%, result in localStorage only) are implemented on top of `43407b9`. The Owner approved decisions 1–8, kept the learner data unchanged and accepted the bundle size. Decision 9 is fixed: the saved exam result no longer gets an extra `timestamp` field and now matches `assessment-session.schema.json` (schema unchanged). Run `npm run build` before committing (generated assets are tracked). Details: [PROJECT_STATE.md](PROJECT_STATE.md) §16.
