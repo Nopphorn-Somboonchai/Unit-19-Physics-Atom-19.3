@@ -4,13 +4,12 @@
 
 [![Standard](https://img.shields.io/badge/Physics_Learning_Standard-v1.13.0-orange.svg)](.agents/skills/physics-learning-standard/SKILL.md)
 [![Status](https://img.shields.io/badge/Status-P01_owner_approval_received-yellow.svg)](#1-ข้อมูลและอัตลักษณ์ของโครงการ-project-identity)
-[![Tests](https://img.shields.io/badge/Tests-119_Node_%2B_9_E2E-success.svg)](#8-การทดสอบและการตรวจสอบความถูกต้อง-validation-and-testing)
+[![Tests](https://img.shields.io/badge/Tests-314_Node_%2B_79_E2E-success.svg)](#8-การทดสอบและการตรวจสอบความถูกต้อง-validation-and-testing)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > [!IMPORTANT]
 > **สถานะโครงการ `P01 OWNER APPROVAL RECEIVED — CLOSURE SUBJECT TO INITIAL COMMIT VERIFICATION`**
-> ขณะนี้มีเฉพาะ **เนื้อหาการเรียนรู้ (PART A–D)** ส่วน Simulations, ฝึกทำโจทย์ และสอบเก็บคะแนน
-> **ยังไม่เปิดให้ใช้งาน** (แสดงสถานะ "เร็ว ๆ นี้" ในเว็บ) เจ้าของโครงการอนุมัติ Initial Local Commit แล้ว การปิด P01 มีผลเมื่อยืนยันผลการตรวจสอบ commit สำเร็จ ดูรายละเอียดใน [PROJECT_STATE.md](PROJECT_STATE.md) และ [HANDOFF.md](HANDOFF.md)
+> **P03 (ฝึกทำโจทย์ PRA01 และสอบเก็บคะแนน EXAM01) พัฒนาเสร็จแล้ว — รอ Owner Review** ขณะนี้เปิดใช้งานครบ 4 ส่วน: บทเรียน PART A–D, Simulations (SIM01, SIM02, INFO01), ฝึกทำโจทย์ และสอบเก็บคะแนน (ดู §5.4–5.5) ยังไม่ได้เริ่ม P04 เจ้าของโครงการอนุมัติ Initial Local Commit แล้ว การปิด P01 มีผลเมื่อยืนยันผลการตรวจสอบ commit สำเร็จ ดูรายละเอียดใน [PROJECT_STATE.md](PROJECT_STATE.md) และ [HANDOFF.md](HANDOFF.md)
 >
 > **การตรวจสอบและการตัดสินใจ:** ผลการตรวจสอบทางเทคนิคอิสระคือ **GO** และเจ้าของโครงการให้การรับรองขั้นสุดท้ายทั้งด้านวิชาการและด้านเทคนิค และการตัดสินใจทางวิชาการ D01–D09 **ได้ข้อสรุปครบแล้ว** — D01 54 V / 0.167 nm, D02 ตัวอย่างอิเล็กตรอน 54 V และ 10 kV, D04 โมเมนตัมโฟตอน (ข้อมูลเสริม) และ `photon.js` **อนุมัติให้คงไว้**; D07 **ปิดแล้ว** ด้วยฐานอ้างอิงทางวิชาการที่เจ้าของโครงการรับรอง (คำถามตรวจสอบความเข้าใจ 5 ข้อ + แบบฝึกหัดที่ยืนยันได้ 4 ข้อ — ไม่แต่งข้อ 5–6 ขึ้นเอง) ทะเบียนเต็มอยู่ใน [PROJECT_STATE.md §13](PROJECT_STATE.md#13-owner-decision-register-d01d09)
 
@@ -45,14 +44,14 @@
 | Owner decisions | **ได้ข้อสรุปครบ D01–D09:** D01 อนุมัติ (54 V / 0.167 nm) · D02 อนุมัติ (ตัวอย่าง 54 V และ 10 kV) · D03 ค่าคงที่เดียวกับ 19.2 (ตรวจแล้ว) · D04 อนุมัติ (โมเมนตัมโฟตอน + `photon.js`) · D05 คงโครงสร้างพื้นฐาน (ตรวจแล้ว) · D06 ภาคเรียนที่ 2 และ ว33206 (ตรวจแล้ว) · D07 **ปิดแล้ว — ฐานอ้างอิงทางวิชาการที่เจ้าของโครงการรับรอง** · D08 แก้ accessibility เรียบร้อย · D09 Final Stabilization เสร็จสิ้น — ดูทะเบียนใน [PROJECT_STATE.md §13](PROJECT_STATE.md#13-owner-decision-register-d01d09) |
 | Target GitHub repository | `https://github.com/Nopphorn-Somboonchai/Unit-19-Physics-Atom-19.3` — **มีอยู่จริงแล้ว** (public, 0 KB; ยืนยันเมื่อ 2026-12-07) แต่ **ยังไม่ได้ตั้งค่าเป็น remote ในเครื่อง, ยังไม่ได้ commit/push/deploy** |
 | Out of scope (v1.0) | Real-Test 16 ข้อ, Authentication, Admin Exam Control, Firebase, Cloud Functions, การเชื่อม Physics-Score-System และการพัฒนา Physics-Assessment-System — **อยู่นอกขอบเขตของ Unit 19.3 v1.0** (ไม่ใช่ฟีเจอร์ที่เลื่อนไว้; Physics-Assessment-System เป็นโครงการแยกในอนาคต) |
-| Roadmap | P01 Foundation & Learning Content → P02 Interactive Learning → P03 Practice & Assessment → P04 QA & Release (ยังไม่เริ่ม P02–P04) |
+| Roadmap | P01 Foundation & Learning Content → P02 Interactive Learning → P03 Practice & Assessment → P04 QA & Release (P02 และ P03 พัฒนาเสร็จ รอ Owner Review; ยังไม่เริ่ม P04) |
 | Target learners | นักเรียนระดับชั้นมัธยมศึกษาปีที่ 6 (Grade 12) |
 | Course | ว33206 ฟิสิกส์ 6 (หลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน พ.ศ. 2560 สสวท.) ภาคเรียนที่ 2 |
 | Unit | บทที่ 19 ฟิสิกส์อะตอม (Atomic Physics) |
 | Main topic | 19.3 ทวิภาวะของคลื่นและอนุภาค (Wave–Particle Duality) ใช้เวลาเรียนประมาณ 6 ชั่วโมง |
 | School | โรงเรียนห้องสอนศึกษา ในพระอุปถัมภ์ฯ |
 | Primary UI language | ภาษาไทย ควบคู่คำศัพท์และสัญลักษณ์ทางฟิสิกส์มาตรฐานสากล |
-| Learner data handling | P01 **ไม่เก็บ ไม่อ่าน และไม่เขียน** ข้อมูลผู้เรียนใด ๆ; สงวน namespace `u19_3_` สำหรับ P03 (`u19_3_exam_latest_result`, `u19_3_exam_active_session`, `u19_3_user_prefs`) |
+| Learner data handling | บทเรียน Simulations และฝึกทำโจทย์ **ไม่เก็บและไม่เขียน** ข้อมูลผู้เรียนใด ๆ; สอบเก็บคะแนน (EXAM01) เก็บ **ชื่อ-นามสกุล ชั้น/ห้อง เลขที่ และคำตอบ/คะแนน** ไว้ใน Local Storage ของเบราว์เซอร์เครื่องนั้นเท่านั้น (`u19_3_exam_active_session` ระหว่างสอบ, `u19_3_exam_latest_result` เฉพาะผลล่าสุด) ไม่ส่งออก ไม่มี Backend/Firebase/Authentication — ดู §5.5 และ §9 |
 
 ---
 
@@ -148,11 +147,11 @@ $h$, $c$, $e$, $m_e$ ตรวจแล้วว่าเท่ากับค�
 | SIM01 De Broglie Explorer | ✅ **พร้อมใช้งาน (P02)** | แถบเลื่อนความเร็วของอิเล็กตรอน คำนวณ $p = mv$ และ $\lambda = h/p$ แบบเรียลไทม์ พร้อมภาพคลื่นและการตรวจสอบค่าที่กรอก — ดู §5.1 |
 | SIM02 Wave–Particle Duality Explorer | ✅ **พร้อมใช้งาน (P02, รอ Owner Review)** | ทดลองสองช่องแคบด้วยอิเล็กตรอนทีละตัว ปุ่ม Start / Pause / Reset แสดงริ้วแทรกสอดจากการสะสมจุด — ดู §5.2 |
 | INFO01 อินโฟกราฟิก Davisson–Germer | ✅ **พร้อมใช้งาน (P02, รอ Owner Review)** | ปืนอิเล็กตรอน ผลึกนิกเกิล และตัวตรวจจับ ปรับความต่างศักย์และมุมของตัวตรวจจับ แสดงลำดับ $V \to E_k \to p \to \lambda$ และยอดการเลี้ยวเบน กรณีศึกษา 54 V / $\lambda \approx 0.167$ nm — ดู §5.3 |
-| ฝึกทำโจทย์ | ⏳ ยังไม่เปิดให้ใช้งาน (P03) | ไม่มีโจทย์ ไม่เก็บคะแนน |
-| สอบเก็บคะแนน | ⏳ ยังไม่เปิดให้ใช้งาน (P03) | ไม่มีข้อสอบ ไม่มีตัวจับเวลา ไม่เก็บชื่อ/คะแนน |
+| PRA01 ฝึกทำโจทย์ | ✅ **พร้อมใช้งาน (P03, รอ Owner Review)** | โจทย์ 15 ข้อ ครอบคลุม PART A–D แบ่ง 3 หมวด โหมดมาตรฐานและโหมดสุ่มตัวเลข ตรวจคำตอบอัตโนมัติ แสดงคำอธิบายและวิธีคิดหลังตอบ ไม่เก็บคะแนน — ดู §5.4 |
+| EXAM01 สอบเก็บคะแนน | ✅ **พร้อมใช้งาน (P03, รอ Owner Review)** | 5 ข้อ เต็ม 10 คะแนน 15 นาที ผ่าน 60% (แนวคิด 60% / คำนวณ 40%) ตรวจและตัดคะแนนอัตโนมัติ เก็บผลล่าสุดใน Local Storage เท่านั้น — ดู §5.5 |
 | Real-Test 16 ข้อ, Authentication, Admin Exam Control, Firebase, Cloud Functions, การเชื่อม Physics-Score-System, การพัฒนา Physics-Assessment-System | 🚫 **นอกขอบเขต v1.0** | ไม่ใช่ฟีเจอร์ที่เลื่อนไว้ใน repository นี้ (Physics-Assessment-System เป็นโครงการแยกในอนาคต) |
 
-โค้ดแบบทดสอบ ข้อสอบ และ Simulator ของ 19.2 **ไม่ถูกนำมาใช้ใน 19.3** (ลบแล้วหลังตรวจ import graph; ค่าที่ตกลงไว้สำหรับ P03 เก็บเป็นค่าคงที่ใน `src/shared/config.js` โดยยังไม่ทำงาน)
+โค้ดแบบทดสอบ ข้อสอบ และ Simulator ของ 19.2 **ไม่ถูกนำมาใช้ใน 19.3** (ลบแล้วหลังตรวจ import graph) — โมดูล PRA01/EXAM01 เขียนขึ้นใหม่สำหรับ 19.3 ค่าที่ตกลงไว้ (15 ข้อ, 5 ข้อ, 10 คะแนน, 15 นาที, ผ่าน 6, ±3%) อยู่ใน `src/shared/config.js`
 
 ## 5.1 SIM01 — De Broglie Explorer (P02)
 
@@ -204,6 +203,34 @@ $h$, $c$, $e$, $m_e$ ตรวจแล้วว่าเท่ากับค�
 | ตัวอย่างตรวจสอบ | 54 V → $\lambda = 0.167$ nm, $\sin\varphi_1 = 0.167/0.215 = 0.776$, $\varphi_1 = 50.9^\circ$; วัดยอดที่ 50° ได้ $\lambda = 0.215\sin 50^\circ = 0.165$ nm (ต่างจาก 0.167 nm ≈ 1%); 4 เท่าของ $V$ → $\lambda$ เหลือครึ่ง; 100 V → $\varphi_1 = 34.8^\circ$; 32 V ไม่มียอด, 33 V ยอดที่ 83.2° ใน `tests/davisson-germer.test.js` |
 | การเข้าถึง | แถบเลื่อนมีป้ายชื่อ ค่า `aria-valuetext` และใช้คีย์บอร์ดได้ (ลูกศร/Home/End); ข้อความอธิบาย `role="status"` และคำอธิบายข้อความของ canvas สรุปค่าและสิ่งที่เห็น; ไม่พึ่งสีอย่างเดียว (ทุกองค์ประกอบมีป้ายข้อความ); ปุ่ม Reset สูง ≥ 44 px |
 
+## 5.4 PRA01 — ฝึกทำโจทย์ (P03)
+
+โค้ด: `src/application/assessment-bank.js` (คลังโจทย์และตัวสร้างโจทย์), `assessment-rules.js` (ตรวจคำตอบและให้คะแนน), `practice-session.js` (สถานะการทำ 1 รอบ), `src/utils/numeric-answer.js` (อ่านตัวเลขที่พิมพ์ + ความคลาดเคลื่อนสัมพัทธ์), `src/utils/seeded-random.js` (สุ่มแบบกำหนด seed ได้), `src/adapters/ui/practice-ui.js` + `assessment-view.js` (หน้าจอ) — ค่าและสูตรคำนวณจาก `src/physics/` และค่าคงที่ใน `src/shared/constants.js` เดิม **ไม่มีตารางเฉลยในซอร์ส** (เฉลยมาตรฐานของตำราอยู่เฉพาะในเทสต์เป็น fixture)
+
+| หัวข้อ | รายละเอียด |
+| :--- | :--- |
+| โจทย์ | 15 ข้อ แบ่ง 3 หมวด หมวดละ 5 ข้อ: **หมวด 1 แนวคิด** (C1–C5 ปรนัย PART A, B, B, C, C) · **หมวด 2 การคำนวณ** (N1–N5 โปรตอน, รถแข่ง, ยุง→มวล, ลูกบอล = แบบฝึกหัด สสวท. ข้อ 1–4 และ N5 อิเล็กตรอน 54 V) · **หมวด 3 การประยุกต์** (A1 ความเร็ว×k → λ, A2 อิเล็กตรอน/โปรตอน, A3 มุมเลี้ยวเบนอันดับ 1 ที่ 54 V ด้วย $D = 0.215$ nm, A4 ปรนัย PART D, A5 กล้องจุลทรรศน์อิเล็กตรอน 10 kV) — N5 และ A5 เป็นตัวอย่างที่ผู้พัฒนาเพิ่ม (ระบุที่มา ณ จุดที่แสดง) |
+| โหมดมาตรฐาน | ใช้ตัวเลขของตำราและบทเรียน ตัวเลือกปรนัยเรียงตามที่เขียนไว้ |
+| โหมดสุ่มตัวเลข | ผู้เรียนกรอกเลขที่ $R$ (1–40) และระบบสร้างรหัสชุด $B$ ใหม่ทุกรอบ ค่าพารามิเตอร์ตัวที่ $k$ จากรายการ $g[0..N-1]$ คือ $g[(\lfloor uN \rfloor + R\,s_k) \bmod N]$, $u$ สุ่มจาก $B$ + รหัสข้อ, $s_k = 1, 2, 3, 5$ — **เลขที่เดียวกัน + รหัสชุดเดียวกัน = โจทย์ชุดเดิมเสมอ** (ทบทวนย้อนหลังได้) ตัวเลือกปรนัยถูกสลับตาม seed เดียวกัน; คำตอบและวิธีคิดคำนวณใหม่จากสูตรทุกครั้ง ตารางค่าที่ใช้สุ่มถูกเลือกให้ **เฉลยของตำราไม่ถูกยอมรับในโหมดนี้** (ห่างเกิน 6%; ตัวสร้างปฏิเสธชุดที่ใกล้กว่า ±3% ซ้ำอีกชั้น) |
+| ข้อจำกัดความปลอดภัย | $v \ll c$ สำหรับ $p = mv$ (ผ่านการประเมินย่านความแม่นยำเดิม), ต้องมียอดเลี้ยวเบนอันดับ 1 ($\lambda < D$), ค่ามวลสมเหตุผล; หากชุดค่าไม่ผ่านจะสร้างใหม่ได้ไม่เกิน 3 ครั้ง แล้วแจ้งข้อผิดพลาด (`QuestionGenerationError`) — **ไม่นับเป็นคำตอบผิด** |
+| การตรวจคำตอบ | ปรนัย: ตรงตัวเลือกเท่านั้น · ตัวเลข: ถูกเมื่ออยู่ใน **±3% (สัมพัทธ์)** ของค่าที่คำนวณได้ รับ `0.167`, `7.94e-15`, `7.94×10^-15`, `7.94×10⁻¹⁵`, `1/2`, เลขไทย; **หน่วยกำหนดไว้ต่อข้อและแสดงข้างช่องตอบ พิมพ์เฉพาะตัวเลข** (ถ้าพิมพ์หน่วยจะแจ้งให้แก้ ไม่นับเป็นผิด) |
+| หลังตอบ | แสดงถูก/ไม่ถูก + คำตอบที่ถูกต้อง + **คำอธิบายและวิธีคิด** (กำหนดให้ → เลือกสมการ → แทนค่า → ตรวจหน่วย → คำตอบ + ช่วงที่ยอมรับ) ตอบใหม่ได้ (ตัวเลขเดิม) และสุ่มชุดใหม่ได้ในโหมดสุ่ม |
+| ข้อมูล | **ไม่บันทึกใด ๆ** (ไม่เขียน Local Storage) รีโหลดหน้าเริ่มรอบใหม่ |
+
+## 5.5 EXAM01 — สอบเก็บคะแนน (P03)
+
+โค้ด: `src/application/timed-assessment.js` (กติกา เวลา การกู้คืน การให้คะแนน และ record), `src/adapters/ui/timed-assessment-ui.js` (นาฬิกา หน้าจอ และการเรียก `LocalStorageAdapter`)
+
+| หัวข้อ | รายละเอียด |
+| :--- | :--- |
+| กติกา | 5 ข้อ ข้อละ 2 คะแนน เต็ม 10 เวลา 15 นาที **ผ่านเมื่อได้ ≥ 6 คะแนน (60%)** แนวคิด 3 ข้อ (60%, ปรนัย) + การคำนวณ 2 ข้อ (40%, ตัวเลข ±3%) สุ่มจากคลังโจทย์ด้วย seed ของรอบสอบ **ใช้ตัวเลขแบบสุ่มเสมอ** ตัวเลขในหน้าเริ่มสอบอ่านจากกติกาในโค้ดโดยตรง |
+| หน้าเริ่มสอบ | แผงคำเตือน → ช่องชื่อ-นามสกุล / ชั้น-ห้อง / เลขที่ (1–40) → ปุ่มกลับและเริ่มสอบ; ข้อมูลไม่ถูกต้องจะแจ้งที่ช่องนั้น ๆ **ไม่แก้ค่าให้เอง** และยังไม่เริ่มจับเวลา |
+| เวลา | เริ่มนับเมื่อกด "เริ่มสอบ" สำเร็จเท่านั้น เวลาที่เหลือคำนวณจาก **เวลาเริ่มจริง** (`เหลือ = 900 − (ตอนนี้ − เริ่ม)`) รีเฟรช ปิดหน้า หรือสลับไปส่วนอื่นจึงไม่ได้เวลาเพิ่มและเวลาไม่หยุด; ถอยนาฬิกาเครื่องก็ไม่ได้เวลาเกิน 15 นาที |
+| การกู้คืน | บันทึกทุกครั้งที่เปลี่ยนคำตอบ; เปิดใหม่จะถามว่าทำต่อหรือไม่ (ข้อสอบเดิม คำตอบเดิม เวลาเดิม); หากหมดเวลาระหว่างที่ไม่อยู่ ระบบส่งให้อัตโนมัติเป็น `auto-submitted` / `timeout` / `submit-expired` ด้วยคำตอบที่บันทึกไว้; ข้อมูลเสียหรือเป็นรุ่นเก่าจะบอกเหตุผล ไม่เปิดต่อ และไม่ขัดขวางการเริ่มใหม่ |
+| การให้คะแนน | ตรวจและรวมคะแนนในชั้น application (แยกจากหน้าจอ) ถูก = 2, ผิด/ว่าง = 0 **ไม่มีคะแนนบางส่วน**; กดส่งหลังหมดเวลาถือเป็น timeout ไม่รับคำตอบที่มาช้า; ส่งแล้วแก้ไขไม่ได้; หลังส่งแสดงคะแนน ผ่าน/ไม่ผ่าน และเฉลยพร้อมวิธีคิดรายข้อ |
+| ข้อมูลที่บันทึก | Local Storage เท่านั้น: ระหว่างสอบ `u19_3_exam_active_session` (ชื่อ ชั้น เลขที่ seed เวลาเริ่ม คำตอบ) เมื่อส่งแล้วลบรายการนี้และเก็บ **เฉพาะผลล่าสุด** ใน `u19_3_exam_latest_result` ตาม `assessment-session.schema.json` (schema 1.0.0, `syncStatus: local-only`) ผู้เรียนลบผลได้จากหน้าเริ่มสอบ |
+| ข้อจำกัดที่ทราบ | ไม่มีการล็อกเมื่อรีเฟรชหรือสลับแท็บ (ยังไม่มีนโยบายจากครู); ข้อมูลอยู่ฝั่งผู้เรียน **ผู้ที่แก้ข้อมูลในเบราว์เซอร์ได้อาจเปลี่ยนคะแนนได้** จึงใช้เพื่อฝึกซ้อม ไม่ใช่คะแนนทางการ; ไม่มี Backend/Authentication/Real-Test และไม่เชื่อมต่อ Physics-Score-System |
+
 ---
 
 # 6. สถาปัตยกรรมและโครงสร้างโปรเจกต์ (Architecture and Structure)
@@ -212,22 +239,22 @@ Domain-Centric Architecture ตามมาตรฐาน: `UI → Adapters →
 
 ```text
 .
-├── index.html                      # หน้าเว็บเดียว: Home, Learn (PART A–D), Simulations (SIM01, SIM02, INFO01), Practice/Exam (unavailable)
+├── index.html                      # หน้าเว็บเดียว: Home, Learn (PART A–D), Simulations (SIM01, SIM02, INFO01), Practice (PRA01), Exam (EXAM01)
 ├── src/
 │   ├── main.js                     # Composition root
 │   ├── shared/                     # config.js (STORAGE_NAMESPACE = u19_3_), constants.js
 │   ├── physics/                    # de-broglie.js, double-slit.js, davisson-germer.js, photon.js, units.js  — ฟิสิกส์ล้วน
-│   ├── application/                # worked-examples.js, de-broglie-explorer.js (SIM01), double-slit-explorer.js (SIM02), davisson-germer-explorer.js (INFO01) — ประกอบข้อมูลจาก physics
-│   ├── utils/                      # format.js — จัดรูปแบบตัวเลข/LaTeX
+│   ├── application/                # worked-examples.js, de-broglie-explorer.js (SIM01), double-slit-explorer.js (SIM02), davisson-germer-explorer.js (INFO01), assessment-bank.js / assessment-rules.js / practice-session.js (PRA01), timed-assessment.js (EXAM01) — ประกอบข้อมูลจาก physics
+│   ├── utils/                      # format.js (จัดรูปแบบตัวเลข/LaTeX), numeric-answer.js (อ่านคำตอบตัวเลข + ±%), seeded-random.js
 │   └── adapters/
-│       ├── ui/                     # tab-navigator.js, worked-examples-ui.js, scroll-regions.js, de-broglie-explorer-ui.js, double-slit-explorer-ui.js, davisson-germer-ui.js
+│       ├── ui/                     # tab-navigator.js, worked-examples-ui.js, scroll-regions.js, de-broglie-explorer-ui.js, double-slit-explorer-ui.js, davisson-germer-ui.js, practice-ui.js, timed-assessment-ui.js, assessment-view.js
 │       ├── formula/                # katex-adapter.js (KaTeX ออฟไลน์)
-│       ├── storage/                # local-storage.js (สงวนสำหรับ P03; P01 ไม่เรียกใช้)
+│       ├── storage/                # local-storage.js (ใช้โดย EXAM01 เท่านั้น)
 │       └── canvas/                 # canvas-renderer.js, de-broglie-plotter.js (SIM01), double-slit-plotter.js (SIM02), davisson-germer-plotter.js (INFO01)
 ├── assets/styles/                  # main.css (Tailwind v4 source), animations.css, style.css (build output)
 ├── dist/bundle.js                  # esbuild output (ถูก track เพื่อ GitHub Pages)
 ├── vendor/katex/                   # KaTeX ออฟไลน์
-├── tests/                          # physics / utils / storage / explorer / integration tests + helpers/ + e2e/
+├── tests/                          # physics / utils / storage / explorer / assessment / integration tests + helpers/ + e2e/
 ├── .agents/skills/                 # Physics Learning Standard v1.13.0 (สำเนาจาก 19.2 ไม่แก้ไข)
 ├── PROJECT_STATE.md                # สถานะ การตัดสินใจ ความเสี่ยง ข้อสงสัยทางวิชาการ
 └── HANDOFF.md                      # สรุปส่งต่อสำหรับผู้ตรวจและขั้นตอนถัดไป
@@ -242,8 +269,8 @@ Domain-Centric Architecture ตามมาตรฐาน: `UI → Adapters →
 ```bash
 npm ci               # ติดตั้ง dependency ตาม package-lock.json
 npm run build        # คอมไพล์ CSS (Tailwind) และ bundle JS (esbuild)
-npm test             # Node tests 4 ไฟล์ (119 checks)
-npm run test:e2e     # E2E บน Chromium (9 tests: smoke 6 + scroll-regions 3)
+npm test             # Node tests 8 ไฟล์ (314 checks)
+npm run test:e2e     # E2E บน Chromium (79 tests ใน 6 ไฟล์)
 npm run serve        # เปิดเว็บที่ http://localhost:8080
 ```
 
@@ -268,8 +295,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File <physics-learning-standard>\
 | [`tests/physics.test.js`](tests/physics.test.js) | ค่าคงที่; $\lambda = h/p$; เฉลยแบบฝึกหัด สสวท. 19.3 ข้อ 1–4 (โปรตอน, รถแข่ง, ยุง, ลูกบอล); ความสัมพันธ์สัดส่วน (มวล/โมเมนตัม/พลังงาน); $p = 0$; input ไม่ถูกต้อง; ย่านความแม่นยำของ $p = mv$ (0.1c, 0.2c, 0.5c, ขอบ 1%/3%, $v \ge c$); สะพานโฟตอน; Application Service ของตัวอย่าง | 48 |
 | [`tests/utils.test.js`](tests/utils.test.js) | การจัดรูปแบบตัวเลข/LaTeX, ตัวเลขนัยสำคัญ, การปัดเศษข้ามเลขชี้กำลัง (แก้ข้อบกพร่อง "10.00 × 10^k" ของ 19.2), NaN/ไม่ใช่ตัวเลข | 17 |
 | [`tests/storage.test.js`](tests/storage.test.js) | namespace `u19_3_`, ไม่แตะข้อมูล `u19_2_`/อื่น ๆ, ไม่เรียก `clear()`, JSON เสีย, quota เต็ม, ไม่มี localStorage | 12 |
-| [`tests/integration.test.js`](tests/integration.test.js) | ชั้นสถาปัตยกรรมและความบริสุทธิ์, import ทุกตัวหาเจอ, ไม่มีโค้ดตกค้างจาก 19.2, id ไม่ซ้ำ, handler/ARIA/tab, เนื้อหา PART A–D ครบ (PART D 7 เทคโนโลยี × 4 หัวข้อ), หน้า unavailable, dependency freeze, skip link ไม่พึ่ง sr-only, ข้อมูลรายวิชา (ภาคเรียนที่ 2 / ว33206), พื้นที่เลื่อนแนวนอนเข้าถึงด้วยคีย์บอร์ด, ชวนคิดคงค่าที่หนังสือกำหนด, ตัวอย่างที่ผู้พัฒนาเพิ่ม (54 V, 10 kV) ระบุที่มา ณ จุดที่แสดง | 42 |
-| [`tests/e2e/smoke.e2e.ts`](tests/e2e/smoke.e2e.ts) | หน้าแรก, สลับแท็บ A–D + ARIA, ตัวอย่างที่เรนเดอร์, หน้า unavailable, เมนูมือถือ และไม่มี horizontal overflow | 6 |
+| [`tests/integration.test.js`](tests/integration.test.js) | ชั้นสถาปัตยกรรมและความบริสุทธิ์, import ทุกตัวหาเจอ, ไม่มีโค้ดตกค้างจาก 19.2, id ไม่ซ้ำ, handler/ARIA/tab, เนื้อหา PART A–D ครบ (PART D 7 เทคโนโลยี × 4 หัวข้อ), dependency freeze, skip link ไม่พึ่ง sr-only, ข้อมูลรายวิชา (ภาคเรียนที่ 2 / ว33206), พื้นที่เลื่อนแนวนอนเข้าถึงด้วยคีย์บอร์ด, ชวนคิดคงค่าที่หนังสือกำหนด, ตัวอย่างที่ผู้พัฒนาเพิ่ม (54 V, 10 kV) ระบุที่มา ณ จุดที่แสดง | 59 |
+| [`tests/assessment.test.js`](tests/assessment.test.js) | P03: seed/สุ่มแบบกำหนดได้, อ่านคำตอบตัวเลขและ ±3% (ขอบเขต), ตรวจเลขที่/ชื่อ/ชั้น (ปฏิเสธ ไม่แก้ให้), คลังโจทย์ 15 ข้อ 3 หมวด PART A–D, เฉลยมาตรฐานตรงตำรา, โหมดสุ่ม (ทำซ้ำได้ต่อรอบ, คำนวณใหม่จากสูตร, ไม่ยอมรับเฉลยตำรา, กวาด 40 เลขที่ × 150 รอบ), PracticeSession, ข้อสอบ 3+2 ข้อ, เวลาและการกู้คืน (รีเฟรช/หมดเวลา/ข้อมูลถูกแก้), record ตรง `assessment-session.schema.json` | 68 |
+| [`tests/e2e/smoke.e2e.ts`](tests/e2e/smoke.e2e.ts) | หน้าแรก (4 การ์ดพร้อมใช้), สลับแท็บ A–D + ARIA, ตัวอย่างที่เรนเดอร์, เปิดหน้าฝึก/สอบและกลับหน้าแรก, เมนูมือถือ และไม่มี horizontal overflow | 6 |
+| [`tests/e2e/practice-assessment.e2e.ts`](tests/e2e/practice-assessment.e2e.ts) | P03: โหมดมาตรฐาน/สุ่ม, ตรวจอัตโนมัติ + คำอธิบาย + วิธีคิด, ตอบถูก 15/15, เลขที่ไม่ถูกต้อง, คำตอบสุ่มตรงกับสูตร; ข้อสอบ: กติกา, ตรวจช่อง, นับถอยหลัง, 10/10 และ 6/10, ยืนยันก่อนส่ง, เก็บผลใน Local Storage, รีเฟรชกลับมาทำต่อ (เวลาไม่รีเซ็ต), หมดเวลาระหว่างไม่อยู่/ขณะเปิดหน้า, ข้อมูลเสีย, ไม่มี console error, เลย์เอาต์ 320/390/768/1280 px | 33 |
 | [`tests/e2e/scroll-regions.e2e.ts`](tests/e2e/scroll-regions.e2e.ts) | จอ 320 px: ตารางและสมการที่เลื่อนได้ทุกตัวโฟกัสด้วยคีย์บอร์ดได้และมีชื่อ; Tab → เห็นกรอบโฟกัส → ลูกศรเลื่อนได้ → Tab ออกได้ (ไม่ติดกับดัก); จอใหญ่ไม่มี tab stop เพิ่ม | 3 |
 
 ผลการรันและหลักฐาน (ภาพหน้าจอ, console, สรุป validator) อยู่ใน [PROJECT_STATE.md](PROJECT_STATE.md)
@@ -284,9 +313,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File <physics-learning-standard>\
 | โครงสร้าง | skip link, `<main>`, หัวข้อ `<h2 tabindex="-1">` ที่รับ focus เมื่อเปลี่ยนส่วน, `aria-current` บนเมนู, `aria-expanded` บนปุ่มเมนูมือถือ |
 | แท็บบทเรียน | `role="tablist/tab/tabpanel"` พร้อม `aria-selected`, `aria-controls`, `aria-labelledby` |
 | ตาราง/สูตร | ตารางมี `<caption>` และ `<th scope>`; สูตรด้วย KaTeX (MathML + HTML); ไอคอนตกแต่ง `aria-hidden`; SVG มี `role="img"` + `aria-label` |
-| สถานะ "เร็ว ๆ นี้" | แสดงด้วย **ข้อความ + ไอคอน** ไม่ใช้สีอย่างเดียว |
+| สถานะ ถูก/ผิด/หมดเวลา | แสดงด้วย **ข้อความ + ไอคอน** ไม่ใช้สีอย่างเดียว; ปุ่มข้อมีชื่อ (`aria-label`) และ `aria-current`; ผลการตรวจรับโฟกัสและมี `role="group"`; พื้นที่ประกาศ `aria-live="polite"` (นาที/วินาทีสุดท้ายของข้อสอบ); ตัวจับเวลา `role="timer"`; ปุ่มและช่องกรอกสูง ≥ 44 px |
 | การเคลื่อนไหว | `prefers-reduced-motion` ใน `animations.css` |
-| ความเป็นส่วนตัว | P01 ไม่มีฟอร์ม ไม่เก็บ/ส่งข้อมูลผู้เรียน ไม่มี Authentication/Firebase; โหลดเฉพาะฟอนต์ (Google Fonts) และไอคอน (Font Awesome) จาก CDN เหมือน 19.2 |
+| ความเป็นส่วนตัว | เก็บข้อมูลผู้เรียนเท่าที่จำเป็นเท่านั้น (ชื่อ-นามสกุล ชั้น/ห้อง เลขที่ ในการสอบ) ไว้ใน Local Storage ของเครื่องที่ใช้สอบ ไม่ส่งออก ไม่มี Authentication/Firebase/Backend; ไม่ใช้ `<form>` (ช่องกรอกจัดการโดย adapter); ผู้เรียนลบผลล่าสุดได้เอง; โหลดเฉพาะฟอนต์ (Google Fonts) และไอคอน (Font Awesome) จาก CDN เหมือน 19.2 |
 | พื้นที่เลื่อนแนวนอน | บนจอแคบ (≤ 390px) สมการยาวและตารางเลื่อนแนวนอนภายในการ์ด (ทั้งหน้าไม่ล้น) — `scroll-regions.js` ทำให้พื้นที่ที่ **ล้นจริง** โฟกัสด้วยคีย์บอร์ดได้ (`tabindex="0"` + role + ชื่อ; กรอบโฟกัสสีน้ำเงินภายในกล่อง) แล้วเลื่อนด้วยปุ่มลูกศร; เมื่อไม่ล้น (เช่นจอใหญ่) จะไม่เพิ่ม tab stop |
 | ข้อจำกัดที่ทราบ | แท็บบทเรียนยังไม่รองรับปุ่มลูกศร (ใช้ Tab + Enter/Space) และเมนูมือถือยังไม่ปิดด้วย Escape; ยังไม่ได้ตรวจด้วยเครื่องมือ accessibility อัตโนมัติ, screen reader, อุปกรณ์จริง หรือเบราว์เซอร์อื่นนอกจาก Chromium (ดู PROJECT_STATE.md) |
 

@@ -1,21 +1,23 @@
 /**
  * @file local-storage.js
  * @description LocalStorage Adapter for persisting Unit 19.3 exam results, active sessions,
- * and user preferences using isolated storage keys (u19_3_*, see STORAGE_NAMESPACE in shared/config.js). Reserved for P03: P01 does not read or write storage. Methods only ever touch their own keys and never clear unrelated localStorage data.
+ * and user preferences using isolated storage keys (u19_3_*, see STORAGE_NAMESPACE in shared/config.js).
+ * Used by the EXAM01 adapter (P03): the open attempt and the latest result stay on this device only.
+ * Methods only ever touch their own keys and never clear unrelated localStorage data.
  * Conforms to Physics Learning Standard (v1.13.0).
  */
 
 import { APP_CONFIG } from '../../shared/config.js';
 
 export class LocalStorageAdapter {
+  /**
+   * Stores the result record exactly as given. Nothing is added: the record carries its own times
+   * (startedAt / submittedAt) and assessment-session.schema.json allows no extra properties.
+   */
   static saveExamResult(result) {
     try {
       const key = APP_CONFIG.storageKeys.examResult;
-      const serialized = JSON.stringify({
-        ...result,
-        timestamp: new Date().toISOString()
-      });
-      localStorage.setItem(key, serialized);
+      localStorage.setItem(key, JSON.stringify(result));
       return true;
     } catch (err) {
       console.warn('[LocalStorageAdapter] Failed to save exam result:', err);

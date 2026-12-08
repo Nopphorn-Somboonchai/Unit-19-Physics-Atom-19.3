@@ -26,19 +26,18 @@ export const APP_CONFIG = {
   author: 'Nopphorn Somboonchai',
 
   /**
-   * Feature availability. P01 delivers the learning content and P02 adds the simulations
-   * (SIM01, SIM02 and the INFO01 Davisson–Germer infographic are live). Practice and Exam stay
-   * visible in the navigation but are presented as unavailable until their phase (P03) is
-   * implemented.
+   * Feature availability. P01 delivers the learning content, P02 adds the simulations (SIM01,
+   * SIM02 and the INFO01 Davisson–Germer infographic) and P03 adds PRA01 (15-question practice)
+   * and EXAM01 (5-question timed practice exam).
    */
   features: Object.freeze({
     learning: Object.freeze({ available: true, phase: 'P01' }),
     simulations: Object.freeze({ available: true, phase: 'P02' }),
-    practice: Object.freeze({ available: false, phase: 'P03' }),
-    exam: Object.freeze({ available: false, phase: 'P03' })
+    practice: Object.freeze({ available: true, phase: 'P03' }),
+    exam: Object.freeze({ available: true, phase: 'P03' })
   }),
 
-  // --- Reserved for P03 (Practice / Timed Exam). Approved baseline values; not active in P01. ---
+  // --- P03 baseline values (Practice / Timed Exam), Owner-approved in P01 and used since P03. ---
   minRollNumber: 1,
   maxRollNumber: 40,
   numericAnswerTolerance: 0.03, // ±3% tolerance
@@ -58,3 +57,28 @@ export const APP_CONFIG = {
     userPreferences: `${STORAGE_NAMESPACE}user_prefs`
   }
 };
+
+/**
+ * P03 assessment settings that are not part of the approved baseline above. The student-number
+ * range is derived from that baseline so there is a single source of truth.
+ *
+ *  - Practice (PRA01): 15 questions in 3 categories of 5.
+ *  - Practice exam (EXAM01): 5 questions made of 3 concept + 2 calculation questions, i.e. 60% / 40%
+ *    of the 10 points (the point values themselves live in `APP_CONFIG.exam`).
+ *  - Generated questions: at most `maxGenerationRetries` regenerations before a question is refused
+ *    (Dynamic-Quiz-System-Rules.md, recommended default 3).
+ */
+export const ASSESSMENT_SETTINGS = Object.freeze({
+  practiceQuestionCount: 15,
+  practiceCategories: 3,
+  examConceptQuestions: 3,
+  examCalculationQuestions: 2,
+  studentNumberRange: Object.freeze({
+    min: APP_CONFIG.minRollNumber,
+    max: APP_CONFIG.maxRollNumber
+  }),
+  maxGenerationRetries: 3,
+  maxAnswerLength: 40,
+  fullNameLength: Object.freeze({ min: 2, max: 60 }),
+  classroomLength: Object.freeze({ min: 1, max: 20 })
+});

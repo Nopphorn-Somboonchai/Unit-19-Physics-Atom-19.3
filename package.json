@@ -9,7 +9,7 @@
     "build": "npm run build:css && npm run build:js",
     "serve": "npx serve . -p 8080",
     "dev": "npx @tailwindcss/cli -i ./assets/styles/main.css -o ./assets/styles/style.css --watch",
-    "test": "node tests/physics.test.js && node tests/utils.test.js && node tests/storage.test.js && node tests/explorer.test.js && node tests/double-slit.test.js && node tests/davisson-germer.test.js && node tests/integration.test.js",
+    "test": "node tests/physics.test.js && node tests/utils.test.js && node tests/storage.test.js && node tests/explorer.test.js && node tests/double-slit.test.js && node tests/davisson-germer.test.js && node tests/assessment.test.js && node tests/integration.test.js",
     "test:e2e": "e2e run"
   },
   "keywords": [

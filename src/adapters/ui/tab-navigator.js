@@ -2,11 +2,11 @@
  * @file tab-navigator.js
  * @description Master Tab & Section Navigation Adapter for Unit 19.3 (Wave–Particle Duality).
  * Controls 5 primary sections (Home, Learn, Simulations, Practice, Exam) and the 4 Learn
- * sub-tabs (PART A–D). Simulations, Practice and Exam stay reachable but are presented as
- * unavailable until their phase (P02/P03) is implemented.
+ * sub-tabs (PART A–D). All five sections are available (P02 simulations, P03 practice and exam).
  *
  * Adapted from the Unit 19.2 navigator (reference commit 8c2af22): simulator lifecycle,
- * loader and exam-lock logic were removed because no simulator or exam exists in P01.
+ * loader and exam-lock logic were removed. The exam timer lives in the EXAM01 adapter and keeps
+ * running (from the original start time) while the learner looks at another section.
  */
 
 import { KaTeXAdapter } from '../formula/katex-adapter.js';

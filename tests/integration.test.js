@@ -15,7 +15,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { run, assert } from './helpers/harness.js';
-import { APP_CONFIG, STORAGE_NAMESPACE } from '../src/shared/config.js';
+import { APP_CONFIG, ASSESSMENT_SETTINGS, STORAGE_NAMESPACE } from '../src/shared/config.js';
 import { SECTION_IDS, LEARN_TAB_IDS } from '../src/adapters/ui/tab-navigator.js';
 import { listWorkedExampleIds } from '../src/application/worked-examples.js';
 import { EXPLORER_DEFAULT_SPEED, sliderFractionFromSpeed } from '../src/application/de-broglie-explorer.js';
@@ -167,14 +167,11 @@ await run('Architecture — layering and purity', {
       }
     };
     visit(join(SRC, 'main.js'));
-    // Kept on purpose and documented in PROJECT_STATE.md: the storage adapter is infrastructure
-    // reserved for P03; photon.js is a tested domain module backing the photon E = hf / p = h/λ
-    // statements in PART A (not imported by the UI). canvas-renderer.js is no longer reserved:
-    // SIM01 (P02) uses it, so it must now be reachable from main.js like everything else.
-    const reserved = new Set([
-      join(SRC, 'adapters', 'storage', 'local-storage.js'),
-      join(SRC, 'physics', 'photon.js')
-    ]);
+    // Kept on purpose and documented in PROJECT_STATE.md: photon.js is a tested domain module backing
+    // the photon E = hf / p = h/λ statements in PART A (not imported by the UI). canvas-renderer.js
+    // (SIM01, P02) and the storage adapter (EXAM01, P03) are no longer reserved: both are in use, so
+    // they must be reachable from main.js like everything else.
+    const reserved = new Set([join(SRC, 'physics', 'photon.js')]);
     for (const file of sourceFiles) {
       if (reserved.has(file)) continue;
       assert.ok(seen.has(file), `${relative(ROOT, file)} is not imported by anything`);
@@ -200,12 +197,15 @@ await run('Unit 19.2 residue — nothing executable carried over', {
   'index.html has no 19.2 storage keys, quiz/exam engines or Firebase/auth'() {
     assert.doesNotMatch(html, /u19_2_/);
     assert.doesNotMatch(html, /firebase|cloud\s*functions|signInWith|getAuth/i);
-    // P02 added SIM01: its canvas and controls live ONLY inside #sec-simulations.
+    // Canvases live ONLY inside #sec-simulations (P02); text fields, sliders and radios live ONLY
+    // inside #sec-simulations (P02), #sec-practice and #sec-exam (P03).
     const outsideSimulations = html.replace(sectionMarkup('sec-simulations'), '');
     assert.doesNotMatch(outsideSimulations, /<canvas\b/i, 'the only canvases on the page are SIM01, SIM02 and INFO01');
-    assert.doesNotMatch(outsideSimulations, /<form\b|<input\b|<textarea\b|<select\b/i, 'no quiz/exam inputs before P03');
-    assert.doesNotMatch(html, /<form\b|<textarea\b|<select\b/i, 'SIM01 uses a slider and a text field, SIM02 buttons only');
-    assert.doesNotMatch(html, /real-?test/i, 'Real-Test questions are not part of P01');
+    const outsideInteractive = ['sec-simulations', 'sec-practice', 'sec-exam']
+      .reduce((rest, id) => rest.replace(sectionMarkup(id), ''), html);
+    assert.doesNotMatch(outsideInteractive, /<form\b|<input\b|<textarea\b|<select\b/i, 'inputs only in the simulation, practice and exam sections');
+    assert.doesNotMatch(html, /<form\b|<textarea\b|<select\b/i, 'no form, textarea or select anywhere: fields are plain inputs handled by the adapters');
+    assert.doesNotMatch(html, /real-?test/i, 'Real-Test questions are not part of this project');
   },
   'index.html loads only local scripts (no CDN JavaScript)'() {
     const scripts = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]);
@@ -249,15 +249,14 @@ await run('Project identity', {
     assert.ok(files.length >= 4);
     for (const file of files) assert.ok(existsSync(join(ROOT, file)), `${file} listed in npm test must exist`);
   },
-  'feature flags: learning (P01) and simulations (P02) available, practice/exam unavailable until P03'() {
+  'feature flags: learning (P01), simulations (P02), practice and exam (P03) are all available'() {
     assert.deepEqual({ ...APP_CONFIG.features.learning }, { available: true, phase: 'P01' });
     assert.deepEqual({ ...APP_CONFIG.features.simulations }, { available: true, phase: 'P02' });
-    for (const key of ['practice', 'exam']) {
-      assert.equal(APP_CONFIG.features[key].available, false, `${key} must be unavailable until P03`);
-    }
+    assert.deepEqual({ ...APP_CONFIG.features.practice }, { available: true, phase: 'P03' });
+    assert.deepEqual({ ...APP_CONFIG.features.exam }, { available: true, phase: 'P03' });
     assert.ok(Object.isFrozen(APP_CONFIG.features));
   },
-  'reserved P03 baseline values are present but inactive'() {
+  'P03 baseline values in the config match the directive (15 practice questions, 5 exam questions, 10 points, 15 minutes, pass 60%, ±3%)'() {
     assert.equal(APP_CONFIG.minRollNumber, 1);
     assert.equal(APP_CONFIG.maxRollNumber, 40);
     assert.equal(APP_CONFIG.numericAnswerTolerance, 0.03);
@@ -265,6 +264,10 @@ await run('Project identity', {
       { ...APP_CONFIG.exam },
       { durationMinutes: 15, totalQuestions: 5, maxScore: 10, scorePerQuestion: 2, passingScore: 6, tolerancePercent: 3.0 }
     );
+    assert.equal(ASSESSMENT_SETTINGS.practiceQuestionCount, 15);
+    assert.equal(ASSESSMENT_SETTINGS.practiceCategories, 3);
+    assert.equal(ASSESSMENT_SETTINGS.examConceptQuestions + ASSESSMENT_SETTINGS.examCalculationQuestions, APP_CONFIG.exam.totalQuestions);
+    assert.ok(Object.isFrozen(ASSESSMENT_SETTINGS));
   }
 });
 
@@ -486,25 +489,71 @@ await run('index.html — learning content (PART A–D)', {
   }
 });
 
-await run('index.html — unavailable future features', {
-  'Practice and Exam sections are clearly marked unavailable and contain no executable UI'() {
+await run('index.html — practice and exam sections (P03)', {
+  'Practice and Exam sections are available, announce nothing as coming soon and offer a way back'() {
     for (const id of ['practice', 'exam']) {
       const section = sectionMarkup(`sec-${id}`);
-      assert.match(section, /data-availability="unavailable"/);
-      assert.match(section, /เร็ว ๆ นี้/);
-      assert.match(section, /ยังไม่เปิดให้ใช้งาน/);
-      assert.doesNotMatch(section, /<canvas|<input|<form|<select|<textarea|setInterval|countdown/i);
-      assert.match(section, /showSection\('learn'\)/, `${id} offers a way back to the lesson`);
-      assert.match(section, /showSection\('home'\)/);
+      assert.match(section, new RegExp(`^<section id="sec-${id}" data-availability="available"`));
+      assert.match(section, /<h2\b[^>]*tabindex="-1"/, `${id} has a focusable heading`);
+      assert.doesNotMatch(section, /data-availability="unavailable"|เร็ว ๆ นี้|ยังไม่เปิดให้ใช้งาน/);
+      assert.doesNotMatch(section, /<canvas|<form|<select|<textarea|<script|innerHTML/i);
+      assert.match(section, /showSection\('home'\)/, `${id} offers a way back to the home page`);
     }
+    assert.match(sectionMarkup('sec-practice'), /showSection\('learn'\)/, 'practice links back to the lesson');
   },
-  'home cards: learn and simulations available, practice and exam unavailable with a text badge'() {
+  'home cards and mobile menu: all four destinations are available (no "coming soon")'() {
     const cards = [...html.matchAll(/<button[^>]*data-nav-card="(\w+)"[^>]*data-availability="(\w+)"[^>]*>([\s\S]*?)<\/button>/g)];
     assert.deepEqual(cards.map((c) => c[1]), ['learn', 'simulations', 'practice', 'exam']);
-    assert.deepEqual(cards.map((c) => c[2]), ['available', 'available', 'unavailable', 'unavailable']);
-    for (const [, name, state, body] of cards) {
-      if (state === 'unavailable') assert.match(body, /เร็ว ๆ นี้/, `${name} card needs a text badge, not colour alone`);
+    assert.deepEqual(cards.map((c) => c[2]), ['available', 'available', 'available', 'available']);
+    assert.doesNotMatch(html, /เร็ว ๆ นี้/, 'no coming-soon text is left anywhere on the page');
+    const menu = html.slice(html.indexOf('<nav id="mobile-menu"'), html.indexOf('</nav>', html.indexOf('<nav id="mobile-menu"')));
+    for (const target of ['learn', 'simulations', 'practice', 'exam']) {
+      assert.match(menu, new RegExp(`data-nav-target="${target}"`), `mobile menu offers ${target}`);
     }
+  },
+  'every element the PRA01 and EXAM01 adapters look up exists in the page'() {
+    const ids = new Set(idsIn(html));
+    for (const file of ['practice-ui.js', 'timed-assessment-ui.js']) {
+      const code = stripComments(read(join(SRC, 'adapters', 'ui', file)));
+      const wanted = [...code.matchAll(/\bq\('#([\w-]+)'\)/g)].map((m) => m[1]);
+      assert.ok(wanted.length >= 12, `${file} looks up its elements through q()`);
+      for (const id of wanted) assert.ok(ids.has(id), `${file}: #${id} is missing from index.html`);
+    }
+    const practiceModes = [...sectionMarkup('sec-practice').matchAll(/<input type="radio" name="practice-mode" value="(\w+)"/g)].map((m) => m[1]);
+    assert.deepEqual(practiceModes, ['standard', 'random'], 'Standard Mode and Random Mode are both offered');
+  },
+  'the page ships no answers, names or scores: results are filled in by the adapters only'() {
+    const practice = sectionMarkup('sec-practice');
+    const exam = sectionMarkup('sec-exam');
+    for (const id of ['practice-question', 'practice-navigator']) {
+      assert.match(practice, new RegExp(`<div id="${id}"[^>]*></div>`), `#${id} is empty in the static page`);
+    }
+    for (const id of ['exam-question', 'exam-navigator', 'exam-result-summary']) {
+      assert.match(exam, new RegExp(`<div id="${id}"[^>]*></div>`), `#${id} is empty in the static page`);
+    }
+    assert.match(exam, /<ol id="exam-result-review"[^>]*><\/ol>/);
+    for (const field of ['exam-name', 'exam-class', 'exam-number', 'practice-number']) {
+      const input = html.match(new RegExp(`<input id="${field}"[^>]*>`))[0];
+      assert.doesNotMatch(input, /\svalue=/, `${field} is not pre-filled`);
+      assert.match(input, /\bmaxlength="\d+"/, `${field} has a length limit`);
+      assert.match(input, /autocomplete="off"/, `${field} is not auto-completed by the browser`);
+    }
+    assert.doesNotMatch(practice + exam, /7\.94|1\.22|5\.10|0\.167|50\.9|คะแนนที่ได้/, 'no worked answers or scores in the static markup');
+  },
+  'EXAM01 start screen: warning panel, then identity fields, then back and start buttons; rules come from EXAM_RULES'() {
+    const exam = sectionMarkup('sec-exam');
+    const start = exam.slice(exam.indexOf('id="exam-start-view"'), exam.indexOf('id="exam-running-view"'));
+    const order = [start.indexOf('อ่านก่อนเริ่มสอบ'), start.indexOf('id="exam-name"'), start.indexOf('id="exam-number"'), start.indexOf('id="exam-start"')];
+    assert.ok(order.every((index) => index >= 0), 'warning panel, name, number and start button all exist');
+    assert.deepEqual([...order].sort((a, b) => a - b), order, 'warning panel, identity fields, start button in that order');
+    assert.ok(start.indexOf("showSection('home')") < start.indexOf('id="exam-start"'), 'the back button comes before the start button');
+    for (const [, key] of start.matchAll(/data-exam-rule="(\w+)"/g)) {
+      assert.match(start, new RegExp(`<strong data-exam-rule="${key}"></strong>`), `${key} is filled in by the adapter, not hard-coded`);
+    }
+    for (const key of ['questionCount', 'totalScore', 'durationMinutes', 'passingScore', 'tolerancePercent']) {
+      assert.match(start, new RegExp(`data-exam-rule="${key}"`), `the start screen states ${key}`);
+    }
+    assert.match(start, /Local Storage/, 'the privacy note says results stay in this browser');
   },
   'PART B introduces the Davisson–Germer experiment and links to the INFO01 infographic (no canvas of its own, no "coming soon")'() {
     const b = panelMarkup('learn-tab-part-b');
@@ -513,8 +562,11 @@ await run('index.html — unavailable future features', {
     assert.doesNotMatch(b, /data-availability="unavailable"/, 'nothing in PART B is announced as coming soon any more');
     assert.doesNotMatch(b, /<canvas|<svg[^>]*davisson/i);
   },
-  'no P03 data leaks into the page (no names, scores, timers or roll numbers)'() {
-    assert.doesNotMatch(html, /เลขที่|roll-?number|รหัสนักเรียน|คะแนนที่ได้/);
+  'the exam asks for the minimum identity only: name, class, student number (no student ID, email, phone or birth date)'() {
+    const exam = sectionMarkup('sec-exam');
+    const fields = [...exam.matchAll(/<input id="([\w-]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(fields, ['exam-name', 'exam-class', 'exam-number']);
+    assert.doesNotMatch(html, /รหัสนักเรียน|เลขประจำตัว|อีเมล|เบอร์โทร|วันเกิด|type="email"|type="tel"|type="date"/);
   }
 });
 

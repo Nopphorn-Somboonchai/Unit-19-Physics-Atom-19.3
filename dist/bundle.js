@@ -15,18 +15,17 @@
     schoolName: "\u0E42\u0E23\u0E07\u0E40\u0E23\u0E35\u0E22\u0E19\u0E2B\u0E49\u0E2D\u0E07\u0E2A\u0E2D\u0E19\u0E28\u0E36\u0E01\u0E29\u0E32 \u0E43\u0E19\u0E1E\u0E23\u0E30\u0E2D\u0E38\u0E1B\u0E16\u0E31\u0E21\u0E20\u0E4C\u0E2F",
     author: "Nopphorn Somboonchai",
     /**
-     * Feature availability. P01 delivers the learning content and P02 adds the simulations
-     * (SIM01, SIM02 and the INFO01 Davisson–Germer infographic are live). Practice and Exam stay
-     * visible in the navigation but are presented as unavailable until their phase (P03) is
-     * implemented.
+     * Feature availability. P01 delivers the learning content, P02 adds the simulations (SIM01,
+     * SIM02 and the INFO01 Davisson–Germer infographic) and P03 adds PRA01 (15-question practice)
+     * and EXAM01 (5-question timed practice exam).
      */
     features: Object.freeze({
       learning: Object.freeze({ available: true, phase: "P01" }),
       simulations: Object.freeze({ available: true, phase: "P02" }),
-      practice: Object.freeze({ available: false, phase: "P03" }),
-      exam: Object.freeze({ available: false, phase: "P03" })
+      practice: Object.freeze({ available: true, phase: "P03" }),
+      exam: Object.freeze({ available: true, phase: "P03" })
     }),
-    // --- Reserved for P03 (Practice / Timed Exam). Approved baseline values; not active in P01. ---
+    // --- P03 baseline values (Practice / Timed Exam), Owner-approved in P01 and used since P03. ---
     minRollNumber: 1,
     maxRollNumber: 40,
     numericAnswerTolerance: 0.03,
@@ -47,6 +46,20 @@
       userPreferences: `${STORAGE_NAMESPACE}user_prefs`
     }
   };
+  var ASSESSMENT_SETTINGS = Object.freeze({
+    practiceQuestionCount: 15,
+    practiceCategories: 3,
+    examConceptQuestions: 3,
+    examCalculationQuestions: 2,
+    studentNumberRange: Object.freeze({
+      min: APP_CONFIG.minRollNumber,
+      max: APP_CONFIG.maxRollNumber
+    }),
+    maxGenerationRetries: 3,
+    maxAnswerLength: 40,
+    fullNameLength: Object.freeze({ min: 2, max: 60 }),
+    classroomLength: Object.freeze({ min: 1, max: 20 })
+  });
 
   // src/shared/constants.js
   var PLANCK_CONSTANT = 6626e-37;
@@ -72,17 +85,17 @@
      */
     static render(latex, elementOrId, displayMode = false) {
       if (typeof document === "undefined") return false;
-      const el2 = typeof elementOrId === "string" ? document.getElementById(elementOrId) : elementOrId;
-      if (!el2) {
+      const el3 = typeof elementOrId === "string" ? document.getElementById(elementOrId) : elementOrId;
+      if (!el3) {
         console.warn(`[KaTeXAdapter] Target element "${elementOrId}" not found in DOM`);
         return false;
       }
       if (typeof window.katex === "undefined") {
-        el2.textContent = latex;
+        el3.textContent = latex;
         return false;
       }
       try {
-        window.katex.render(latex, el2, {
+        window.katex.render(latex, el3, {
           displayMode,
           throwOnError: false,
           strict: false,
@@ -91,7 +104,7 @@
         return true;
       } catch (err) {
         console.error("[KaTeXAdapter] KaTeX render error:", err);
-        el2.textContent = latex;
+        el3.textContent = latex;
         return false;
       }
     }
@@ -166,8 +179,8 @@
       this.currentSection = targetSection;
       if (typeof document === "undefined") return;
       SECTION_IDS.forEach((sec) => {
-        const el2 = document.getElementById(`sec-${sec}`);
-        if (el2) el2.classList.toggle("hidden", sec !== targetSection);
+        const el3 = document.getElementById(`sec-${sec}`);
+        if (el3) el3.classList.toggle("hidden", sec !== targetSection);
       });
       document.querySelectorAll("[data-nav-target]").forEach((btn) => {
         if (btn.dataset.navTarget === targetSection) {
@@ -291,6 +304,11 @@
   }
   function calculateDeBroglieWavelength(mass, speed) {
     return calculateDeBroglieWavelengthFromMomentum(calculateMomentum(mass, speed));
+  }
+  function calculateMassFromWavelength(wavelength, speed) {
+    requirePositive(wavelength, "wavelength");
+    requirePositive(speed, "speed");
+    return PLANCK_CONSTANT / (wavelength * speed);
   }
   function calculateSpeedFromKineticEnergy(mass, kineticEnergy) {
     requirePositive(mass, "mass");
@@ -632,9 +650,9 @@
       const noteNodes = example.notes.map((note) => {
         const style = NOTE_STYLES[note.kind] ?? NOTE_STYLES.info;
         const box = el("div", `flex items-start gap-2 rounded-xl border px-3 py-2 text-xs leading-relaxed ${style.box}`);
-        const icon = el("i", `${style.icon} mt-0.5`);
-        icon.setAttribute("aria-hidden", "true");
-        box.append(icon, el("span", "", note.textTh));
+        const icon2 = el("i", `${style.icon} mt-0.5`);
+        icon2.setAttribute("aria-hidden", "true");
+        box.append(icon2, el("span", "", note.textTh));
         return box;
       });
       host.replaceChildren(title, problem, givenBlock, stepList, answer, ...noteNodes);
@@ -1399,7 +1417,7 @@
       const resetButton = host.querySelector("#sim01-reset");
       const speedLabel = host.querySelector("#sim01-speed-label");
       const statusLabel = host.querySelector("#sim01-status-label");
-      const noteBox = host.querySelector("#sim01-note");
+      const noteBox2 = host.querySelector("#sim01-note");
       const noteIcon = host.querySelector("#sim01-note-icon");
       const noteText = host.querySelector("#sim01-note-text");
       const summary = host.querySelector("#sim01-summary");
@@ -1407,8 +1425,8 @@
         "speed-min": `${formatSignificant(EXPLORER_SPEED_RANGE.min, 3)} ${EXPLORER_UNITS.speed}`,
         "speed-max": `${formatSignificant(EXPLORER_SPEED_RANGE.max, 3)} ${EXPLORER_UNITS.speed}`
       };
-      host.querySelectorAll("[data-sim01]").forEach((el2) => {
-        if (rangeText[el2.dataset.sim01]) el2.textContent = rangeText[el2.dataset.sim01];
+      host.querySelectorAll("[data-sim01]").forEach((el3) => {
+        if (rangeText[el3.dataset.sim01]) el3.textContent = rangeText[el3.dataset.sim01];
       });
       let source = "init";
       const clearError = () => {
@@ -1426,11 +1444,11 @@
         field.classList.add(...INPUT_INVALID_CLASSES);
       };
       const showSnapshot = (snapshot) => {
-        host.querySelectorAll("[data-sim01-value]").forEach((el2) => {
-          el2.textContent = noBreak(snapshot.text[el2.dataset.sim01Value]);
+        host.querySelectorAll("[data-sim01-value]").forEach((el3) => {
+          el3.textContent = noBreak(snapshot.text[el3.dataset.sim01Value]);
         });
-        host.querySelectorAll("[data-sim01-unit]").forEach((el2) => {
-          el2.textContent = snapshot.units[el2.dataset.sim01Unit];
+        host.querySelectorAll("[data-sim01-unit]").forEach((el3) => {
+          el3.textContent = snapshot.units[el3.dataset.sim01Unit];
         });
         const speedText = `${snapshot.text.speed} ${snapshot.units.speed}`;
         speedLabel.textContent = noBreak(speedText);
@@ -1439,7 +1457,7 @@
         if (source !== "input") field.value = String(snapshot.values.speed);
         const style = NOTE_STYLES2[snapshot.approximation.noteKind] ?? NOTE_STYLES2.info;
         statusLabel.textContent = snapshot.approximation.statusLabelTh;
-        noteBox.className = `${NOTE_BOX_BASE} ${style.box}`;
+        noteBox2.className = `${NOTE_BOX_BASE} ${style.box}`;
         noteIcon.className = `${style.icon} mt-0.5`;
         noteText.textContent = snapshot.approximation.noteTh;
         summary.textContent = snapshot.summaryTh;
@@ -2126,13 +2144,13 @@
       const statusLabel = host.querySelector("#sim02-status");
       const description = host.querySelector("#sim02-description");
       const showSnapshot = (snapshot) => {
-        host.querySelectorAll("[data-sim02-value]").forEach((el2) => {
-          const next = noBreak2(snapshot.text[el2.dataset.sim02Value]);
-          if (el2.textContent !== next) el2.textContent = next;
+        host.querySelectorAll("[data-sim02-value]").forEach((el3) => {
+          const next = noBreak2(snapshot.text[el3.dataset.sim02Value]);
+          if (el3.textContent !== next) el3.textContent = next;
         });
-        host.querySelectorAll("[data-sim02-unit]").forEach((el2) => {
-          const next = snapshot.units[el2.dataset.sim02Unit];
-          if (el2.textContent !== next) el2.textContent = next;
+        host.querySelectorAll("[data-sim02-unit]").forEach((el3) => {
+          const next = snapshot.units[el3.dataset.sim02Unit];
+          if (el3.textContent !== next) el3.textContent = next;
         });
         startButton.disabled = !snapshot.canStart;
         pauseButton.disabled = !snapshot.canPause;
@@ -2992,20 +3010,20 @@
         slider.max = String(range.max);
         slider.step = String(range.step);
       }
-      host.querySelectorAll("[data-info01-range]").forEach((el2) => {
-        const [which, edge] = el2.dataset.info01Range.split("-");
+      host.querySelectorAll("[data-info01-range]").forEach((el3) => {
+        const [which, edge] = el3.dataset.info01Range.split("-");
         const range = which === "voltage" ? VOLTAGE_RANGE : ANGLE_RANGE;
-        el2.textContent = `${range[edge]} ${which === "voltage" ? "V" : "\xB0"}`;
+        el3.textContent = `${range[edge]} ${which === "voltage" ? "V" : "\xB0"}`;
       });
       let source = "init";
       const showSnapshot = (snapshot) => {
-        host.querySelectorAll("[data-info01-value]").forEach((el2) => {
-          const next = noBreak3(snapshot.text[el2.dataset.info01Value]);
-          if (el2.textContent !== next) el2.textContent = next;
+        host.querySelectorAll("[data-info01-value]").forEach((el3) => {
+          const next = noBreak3(snapshot.text[el3.dataset.info01Value]);
+          if (el3.textContent !== next) el3.textContent = next;
         });
-        host.querySelectorAll("[data-info01-unit]").forEach((el2) => {
-          const next = snapshot.units[el2.dataset.info01Unit];
-          if (el2.textContent !== next) el2.textContent = next;
+        host.querySelectorAll("[data-info01-unit]").forEach((el3) => {
+          const next = snapshot.units[el3.dataset.info01Unit];
+          if (el3.textContent !== next) el3.textContent = next;
         });
         const voltageText = `${snapshot.text.voltage} V`;
         const angleText = `${snapshot.text.detectorAngle}\xB0`;
@@ -3050,6 +3068,2212 @@
     }
   };
 
+  // src/utils/numeric-answer.js
+  var THAI_DIGIT_ZERO = 3664;
+  var SUPERSCRIPT_MAP = Object.freeze({
+    "\u2070": "0",
+    "\xB9": "1",
+    "\xB2": "2",
+    "\xB3": "3",
+    "\u2074": "4",
+    "\u2075": "5",
+    "\u2076": "6",
+    "\u2077": "7",
+    "\u2078": "8",
+    "\u2079": "9",
+    "\u207B": "-",
+    "\u207A": "+"
+  });
+  var DECIMAL = "(?:\\d+\\.?\\d*|\\.\\d+)";
+  var PLAIN = new RegExp(`^[+-]?${DECIMAL}(?:[eE][+-]?\\d+)?$`);
+  var TIMES_TEN = new RegExp(`^([+-]?${DECIMAL})[\xD7xX*\xB7\u22C5]10\\^?\\(?([+-]?\\d+)\\)?$`);
+  var FRACTION = new RegExp(`^([+-]?${DECIMAL})/(${DECIMAL})$`);
+  var MAX_EXPONENT = 400;
+  function normalise(text) {
+    let out = "";
+    for (const ch of text) {
+      const code = ch.codePointAt(0);
+      if (code >= THAI_DIGIT_ZERO && code <= THAI_DIGIT_ZERO + 9) {
+        out += String(code - THAI_DIGIT_ZERO);
+      } else if (Object.hasOwn(SUPERSCRIPT_MAP, ch)) {
+        out += SUPERSCRIPT_MAP[ch];
+      } else if (ch === "\u2212" || ch === "\u2013" || ch === "\u2014") {
+        out += "-";
+      } else if (/\s/u.test(ch)) {
+      } else {
+        out += ch;
+      }
+    }
+    return out;
+  }
+  function parseNumericAnswer(input) {
+    if (typeof input !== "string") return { ok: false, reason: "empty" };
+    const text = normalise(input);
+    if (text === "") return { ok: false, reason: "empty" };
+    let value;
+    let match;
+    if (PLAIN.test(text)) {
+      value = Number(text);
+    } else if ((match = TIMES_TEN.exec(text)) !== null) {
+      const exponent = Number(match[2]);
+      if (Math.abs(exponent) > MAX_EXPONENT) return { ok: false, reason: "range" };
+      value = Number(match[1]) * 10 ** exponent;
+    } else if ((match = FRACTION.exec(text)) !== null) {
+      const denominator = Number(match[2]);
+      if (denominator === 0) return { ok: false, reason: "range" };
+      value = Number(match[1]) / denominator;
+    } else {
+      return { ok: false, reason: "format" };
+    }
+    if (!Number.isFinite(value)) return { ok: false, reason: "range" };
+    return { ok: true, value };
+  }
+  var BOUNDARY_SLACK = 1e-9;
+  function isWithinRelativeTolerance(actual, expected, tolerance) {
+    if (!Number.isFinite(expected) || expected === 0) {
+      throw new RangeError(`expected must be a non-zero finite number (received: ${String(expected)})`);
+    }
+    if (!Number.isFinite(tolerance) || tolerance < 0) {
+      throw new RangeError(`tolerance must be a non-negative number (received: ${String(tolerance)})`);
+    }
+    if (!Number.isFinite(actual)) return false;
+    return Math.abs(actual - expected) <= Math.abs(expected) * tolerance * (1 + BOUNDARY_SLACK);
+  }
+
+  // src/utils/seeded-random.js
+  function hashSeed(...parts) {
+    let hash = 2166136261;
+    const text = parts.map((part) => String(part)).join("");
+    for (let i = 0; i < text.length; i += 1) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    return hash >>> 0;
+  }
+  function createSeededRandom2(seed) {
+    if (typeof seed !== "number" || !Number.isInteger(seed)) {
+      throw new TypeError(`seed must be an integer (received: ${String(seed)})`);
+    }
+    let state = seed >>> 0;
+    return function next() {
+      state = state + 1831565813 >>> 0;
+      let t = state;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function randomIndex(random, size) {
+    if (!Number.isInteger(size) || size < 1) {
+      throw new RangeError(`size must be a positive integer (received: ${String(size)})`);
+    }
+    return Math.min(size - 1, Math.floor(random() * size));
+  }
+  function seededShuffle(items, random) {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = randomIndex(random, i + 1);
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // src/application/assessment-bank.js
+  var QUESTION_CATEGORIES = Object.freeze([
+    Object.freeze({ id: "concept", shortTh: "\u0E41\u0E19\u0E27\u0E04\u0E34\u0E14", titleTh: "\u0E2B\u0E21\u0E27\u0E14 1 \xB7 \u0E41\u0E19\u0E27\u0E04\u0E34\u0E14\u0E17\u0E27\u0E34\u0E20\u0E32\u0E27\u0E30\u0E41\u0E25\u0E30\u0E2A\u0E21\u0E21\u0E15\u0E34\u0E10\u0E32\u0E19\u0E02\u0E2D\u0E07\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C" }),
+    Object.freeze({ id: "calculation", shortTh: "\u0E01\u0E32\u0E23\u0E04\u0E33\u0E19\u0E27\u0E13", titleTh: "\u0E2B\u0E21\u0E27\u0E14 2 \xB7 \u0E01\u0E32\u0E23\u0E04\u0E33\u0E19\u0E27\u0E13\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C" }),
+    Object.freeze({ id: "application", shortTh: "\u0E01\u0E32\u0E23\u0E1B\u0E23\u0E30\u0E22\u0E38\u0E01\u0E15\u0E4C", titleTh: "\u0E2B\u0E21\u0E27\u0E14 3 \xB7 \u0E01\u0E32\u0E23\u0E1B\u0E23\u0E30\u0E22\u0E38\u0E01\u0E15\u0E4C\u0E41\u0E25\u0E30\u0E01\u0E32\u0E23\u0E27\u0E34\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C" })
+  ]);
+  var PART_LABELS = Object.freeze({
+    A: "PART A",
+    B: "PART B",
+    C: "PART C",
+    D: "PART D"
+  });
+  var QuestionGenerationError = class extends Error {
+    /**
+     * @param {string} templateId
+     * @param {number} retries - Regenerations that were tried after the first candidate.
+     */
+    constructor(templateId, retries) {
+      super(`Question ${templateId} could not be generated safely after ${retries} retries`);
+      this.name = "QuestionGenerationError";
+      this.templateId = templateId;
+      this.retries = retries;
+      this.code = "GENERATION_FAILED";
+      this.messageTh = "\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E42\u0E08\u0E17\u0E22\u0E4C\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E1B\u0E25\u0E2D\u0E14\u0E20\u0E31\u0E22 \u0E42\u0E1B\u0E23\u0E14\u0E41\u0E08\u0E49\u0E07\u0E04\u0E23\u0E39\u0E1C\u0E39\u0E49\u0E2A\u0E2D\u0E19\u0E2B\u0E23\u0E37\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07";
+    }
+  };
+  var H_LATEX = `${formatLatexSignificant(PLANCK_CONSTANT, 4)}\\ \\text{J}\\cdot\\text{s}`;
+  var UNIT_CHECK_MOMENTUM2 = "\\dfrac{\\text{J}\\cdot\\text{s}}{\\text{kg}\\cdot\\text{m/s}}= \\dfrac{\\text{kg}\\cdot\\text{m}^2/\\text{s}}{\\text{kg}\\cdot\\text{m/s}} = \\text{m}";
+  var qty = (value, sig, unit) => `${formatLatexSignificant(value, sig)}\\ ${unit}`;
+  var math = (latex) => `\\(${latex}\\)`;
+  var PROTON_LATEX = qty(PROTON_MASS, 3, "\\text{kg}");
+  var ELECTRON_LATEX = qty(ELECTRON_MASS, 4, "\\text{kg}");
+  function acceleratedElectron(voltage) {
+    const kineticEnergy = ELEMENTARY_CHARGE * voltage;
+    const speed = calculateSpeedFromKineticEnergy(ELECTRON_MASS, kineticEnergy);
+    const wavelength = calculateAcceleratedParticleWavelength(ELECTRON_MASS, ELEMENTARY_CHARGE, voltage);
+    return { kineticEnergy, speed, wavelength };
+  }
+  function acceleratedElectronSteps(voltage, voltageLatex) {
+    const root = `\\sqrt{2(${formatLatexSignificant(ELECTRON_MASS, 4)})(${formatLatexSignificant(ELEMENTARY_CHARGE, 4)})(${formatLatexSignificant(voltage, 3)})}`;
+    return [
+      {
+        labelTh: "\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E08\u0E32\u0E01\u0E01\u0E32\u0E23\u0E40\u0E23\u0E48\u0E07 (\u0E40\u0E23\u0E34\u0E48\u0E21\u0E08\u0E32\u0E01\u0E2B\u0E22\u0E38\u0E14\u0E19\u0E34\u0E48\u0E07) \u0E41\u0E25\u0E30\u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21",
+        latex: "E_k = eV = \\dfrac{p^2}{2m_e} \\;\\Rightarrow\\; p = \\sqrt{2m_e eV}"
+      },
+      { labelTh: "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C", latex: "\\lambda = \\dfrac{h}{p} = \\dfrac{h}{\\sqrt{2m_e eV}}" },
+      {
+        labelTh: `\u0E41\u0E17\u0E19\u0E04\u0E48\u0E32 (V = ${voltageLatex})`,
+        latex: `\\lambda = \\dfrac{${formatLatexSignificant(PLANCK_CONSTANT, 4)}}{${root}}`
+      }
+    ];
+  }
+  function choiceTemplate(def) {
+    return Object.freeze({ type: "choice", kind: "concept", ...def });
+  }
+  function numericTemplate(def) {
+    return Object.freeze({ type: "numeric", kind: "calculation", ...def });
+  }
+  var BOOK = "\u0E41\u0E1A\u0E1A\u0E1D\u0E36\u0E01\u0E2B\u0E31\u0E14 \u0E2A\u0E2A\u0E27\u0E17. 19.3";
+  var TEMPLATES = Object.freeze([
+    // ============================== Category 1 — concept ==============================
+    choiceTemplate({
+      id: "C1",
+      category: "concept",
+      part: "A",
+      provenanceTh: "PART A \xB7 \u0E1B\u0E23\u0E32\u0E01\u0E0F\u0E01\u0E32\u0E23\u0E13\u0E4C\u0E42\u0E1F\u0E42\u0E15\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E17\u0E23\u0E34\u0E01",
+      stemTh: "\u0E1B\u0E23\u0E32\u0E01\u0E0F\u0E01\u0E32\u0E23\u0E13\u0E4C\u0E42\u0E1F\u0E42\u0E15\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E17\u0E23\u0E34\u0E01\u0E41\u0E2A\u0E14\u0E07\u0E43\u0E2B\u0E49\u0E40\u0E2B\u0E47\u0E19\u0E27\u0E48\u0E32\u0E41\u0E2A\u0E07\u0E21\u0E35\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E02\u0E2D\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04 \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E40\u0E2B\u0E15\u0E38\u0E1C\u0E25\u0E02\u0E49\u0E2D\u0E43\u0E14",
+      options: [
+        { id: "a", textTh: "\u0E41\u0E2A\u0E07\u0E40\u0E01\u0E34\u0E14\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19\u0E41\u0E25\u0E30\u0E41\u0E17\u0E23\u0E01\u0E2A\u0E2D\u0E14\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E1C\u0E48\u0E32\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E41\u0E04\u0E1A" },
+        { id: "b", textTh: `\u0E41\u0E2A\u0E07\u0E16\u0E48\u0E32\u0E22\u0E42\u0E2D\u0E19\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E43\u0E2B\u0E49\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E49\u0E2D\u0E19 (\u0E42\u0E1F\u0E15\u0E2D\u0E19) \u0E01\u0E49\u0E2D\u0E19\u0E25\u0E30 ${math("E = hf")}` },
+        { id: "c", textTh: "\u0E41\u0E2A\u0E07\u0E15\u0E49\u0E2D\u0E07\u0E2D\u0E32\u0E28\u0E31\u0E22\u0E15\u0E31\u0E27\u0E01\u0E25\u0E32\u0E07\u0E43\u0E19\u0E01\u0E32\u0E23\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48" },
+        { id: "d", textTh: "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E21\u0E02\u0E2D\u0E07\u0E41\u0E2A\u0E07 \u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E02\u0E2D\u0E07\u0E42\u0E1F\u0E15\u0E2D\u0E19\u0E41\u0E15\u0E48\u0E25\u0E30\u0E01\u0E49\u0E2D\u0E19\u0E08\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E02\u0E36\u0E49\u0E19\u0E15\u0E32\u0E21\u0E44\u0E1B\u0E14\u0E49\u0E27\u0E22" }
+      ],
+      correctOptionId: "b",
+      explanationTh: "\u0E41\u0E2A\u0E07\u0E1B\u0E23\u0E30\u0E01\u0E2D\u0E1A\u0E14\u0E49\u0E27\u0E22\u0E42\u0E1F\u0E15\u0E2D\u0E19 \u0E41\u0E15\u0E48\u0E25\u0E30\u0E01\u0E49\u0E2D\u0E19\u0E21\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19 E = hf \u0E41\u0E25\u0E30\u0E16\u0E48\u0E32\u0E22\u0E42\u0E2D\u0E19\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E43\u0E2B\u0E49\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E17\u0E35\u0E25\u0E30 1 \u0E15\u0E31\u0E27 \u0E08\u0E36\u0E07\u0E41\u0E2A\u0E14\u0E07\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E02\u0E2D\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04 \u0E2A\u0E48\u0E27\u0E19\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19\u0E41\u0E25\u0E30\u0E01\u0E32\u0E23\u0E41\u0E17\u0E23\u0E01\u0E2A\u0E2D\u0E14\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E25\u0E31\u0E01\u0E10\u0E32\u0E19\u0E02\u0E2D\u0E07\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E04\u0E25\u0E37\u0E48\u0E19 \u0E41\u0E2A\u0E07\u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E2D\u0E32\u0E28\u0E31\u0E22\u0E15\u0E31\u0E27\u0E01\u0E25\u0E32\u0E07 \u0E41\u0E25\u0E30\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E21\u0E41\u0E2A\u0E07\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E08\u0E33\u0E19\u0E27\u0E19\u0E42\u0E1F\u0E15\u0E2D\u0E19 \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E15\u0E48\u0E2D\u0E42\u0E1F\u0E15\u0E2D\u0E19 (\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E15\u0E48\u0E2D\u0E42\u0E1F\u0E15\u0E2D\u0E19\u0E02\u0E36\u0E49\u0E19\u0E01\u0E31\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E16\u0E35\u0E48 f)"
+    }),
+    choiceTemplate({
+      id: "C2",
+      category: "concept",
+      part: "B",
+      provenanceTh: "PART B \xB7 \u0E2A\u0E21\u0E21\u0E15\u0E34\u0E10\u0E32\u0E19\u0E02\u0E2D\u0E07\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C (\u0E02\u0E49\u0E2D 1 \u0E02\u0E2D\u0E07\u0E10\u0E32\u0E19\u0E04\u0E33\u0E16\u0E32\u0E21\u0E40\u0E0A\u0E34\u0E07\u0E41\u0E19\u0E27\u0E04\u0E34\u0E14)",
+      stemTh: `\u0E02\u0E49\u0E2D\u0E43\u0E14\u0E2D\u0E18\u0E34\u0E1A\u0E32\u0E22\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E31\u0E21\u0E1E\u0E31\u0E19\u0E18\u0E4C\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C ${math("\\lambda")} \u0E01\u0E31\u0E1A\u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21 ${math("p")} \u0E02\u0E2D\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07`,
+      options: [
+        { id: "a", textTh: `${math("\\lambda = hp")} : \u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21\u0E21\u0E32\u0E01\u0E02\u0E36\u0E49\u0E19 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E22\u0E32\u0E27\u0E02\u0E36\u0E49\u0E19` },
+        { id: "b", textTh: "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E44\u0E21\u0E48\u0E02\u0E36\u0E49\u0E19\u0E01\u0E31\u0E1A\u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21 \u0E41\u0E15\u0E48\u0E02\u0E36\u0E49\u0E19\u0E01\u0E31\u0E1A\u0E02\u0E19\u0E32\u0E14\u0E02\u0E2D\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19" },
+        { id: "c", textTh: `${math("\\lambda = h/p")} : \u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21\u0E21\u0E32\u0E01\u0E02\u0E36\u0E49\u0E19 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E31\u0E49\u0E19\u0E25\u0E07` },
+        { id: "d", textTh: `${math("\\lambda = h/p")} : \u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E17\u0E35\u0E48\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E40\u0E23\u0E47\u0E27\u0E01\u0E27\u0E48\u0E32\u0E22\u0E48\u0E2D\u0E21\u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E22\u0E32\u0E27\u0E01\u0E27\u0E48\u0E32\u0E40\u0E2A\u0E21\u0E2D` }
+      ],
+      correctOptionId: "c",
+      explanationTh: '\u0E2A\u0E21\u0E21\u0E15\u0E34\u0E10\u0E32\u0E19\u0E02\u0E2D\u0E07\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E04\u0E37\u0E2D \u03BB = h/p \u0E08\u0E36\u0E07 \u03BB \u0E41\u0E1B\u0E23\u0E1C\u0E01\u0E1C\u0E31\u0E19\u0E01\u0E31\u0E1A p: \u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21\u0E21\u0E32\u0E01 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E31\u0E49\u0E19 \u0E41\u0E25\u0E30\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E2A\u0E2D\u0E07\u0E0A\u0E19\u0E34\u0E14\u0E17\u0E35\u0E48\u0E21\u0E35\u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19 \u0E08\u0E30\u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19 \u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E0A\u0E19\u0E34\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E19\u0E17\u0E35\u0E48\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E40\u0E23\u0E47\u0E27\u0E02\u0E36\u0E49\u0E19\u0E21\u0E35\u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21\u0E21\u0E32\u0E01\u0E02\u0E36\u0E49\u0E19 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E08\u0E36\u0E07 "\u0E2A\u0E31\u0E49\u0E19\u0E25\u0E07" \u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E22\u0E32\u0E27\u0E02\u0E36\u0E49\u0E19'
+    }),
+    choiceTemplate({
+      id: "C3",
+      category: "concept",
+      part: "B",
+      provenanceTh: "PART B \xB7 \u0E27\u0E31\u0E15\u0E16\u0E38\u0E02\u0E19\u0E32\u0E14\u0E43\u0E2B\u0E0D\u0E48 (\u0E02\u0E49\u0E2D 2 \u0E02\u0E2D\u0E07\u0E10\u0E32\u0E19\u0E04\u0E33\u0E16\u0E32\u0E21\u0E40\u0E0A\u0E34\u0E07\u0E41\u0E19\u0E27\u0E04\u0E34\u0E14)",
+      stemTh: "\u0E43\u0E19\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E1B\u0E23\u0E30\u0E08\u0E33\u0E27\u0E31\u0E19\u0E40\u0E23\u0E32\u0E44\u0E21\u0E48\u0E40\u0E04\u0E22\u0E40\u0E2B\u0E47\u0E19\u0E25\u0E39\u0E01\u0E1A\u0E2D\u0E25\u0E17\u0E35\u0E48\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E41\u0E2A\u0E14\u0E07\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19 \u0E40\u0E0A\u0E48\u0E19 \u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19 \u0E02\u0E49\u0E2D\u0E43\u0E14\u0E2D\u0E18\u0E34\u0E1A\u0E32\u0E22\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14",
+      options: [
+        { id: "a", textTh: `\u0E25\u0E39\u0E01\u0E1A\u0E2D\u0E25\u0E21\u0E35\u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21\u0E21\u0E32\u0E01\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E01\u0E31\u0E1A\u0E04\u0E48\u0E32 ${math("h")} \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E08\u0E36\u0E07\u0E40\u0E25\u0E47\u0E01\u0E21\u0E32\u0E01\u0E08\u0E19\u0E2A\u0E31\u0E07\u0E40\u0E01\u0E15\u0E2B\u0E23\u0E37\u0E2D\u0E27\u0E31\u0E14\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49` },
+        { id: "b", textTh: "\u0E25\u0E39\u0E01\u0E1A\u0E2D\u0E25\u0E40\u0E1B\u0E47\u0E19\u0E27\u0E31\u0E15\u0E16\u0E38\u0E02\u0E19\u0E32\u0E14\u0E43\u0E2B\u0E0D\u0E48 \u0E08\u0E36\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C" },
+        { id: "c", textTh: "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E02\u0E2D\u0E07\u0E25\u0E39\u0E01\u0E1A\u0E2D\u0E25\u0E22\u0E32\u0E27\u0E21\u0E32\u0E01 \u0E08\u0E36\u0E07\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19\u0E1C\u0E48\u0E32\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E17\u0E38\u0E01\u0E02\u0E19\u0E32\u0E14\u0E44\u0E1B\u0E2B\u0E21\u0E14\u0E08\u0E19\u0E21\u0E2D\u0E07\u0E44\u0E21\u0E48\u0E40\u0E2B\u0E47\u0E19" },
+        { id: "d", textTh: "\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E01\u0E34\u0E14\u0E44\u0E14\u0E49\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E01\u0E31\u0E1A\u0E41\u0E2A\u0E07\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19 \u0E27\u0E31\u0E15\u0E16\u0E38\u0E17\u0E35\u0E48\u0E21\u0E35\u0E21\u0E27\u0E25\u0E44\u0E21\u0E48\u0E21\u0E35\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E04\u0E25\u0E37\u0E48\u0E19" }
+      ],
+      correctOptionId: "a",
+      explanationTh: "\u0E27\u0E31\u0E15\u0E16\u0E38\u0E17\u0E35\u0E48\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E17\u0E38\u0E01\u0E0A\u0E19\u0E34\u0E14\u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C \u03BB = h/p \u0E41\u0E15\u0E48\u0E25\u0E39\u0E01\u0E1A\u0E2D\u0E25\u0E21\u0E35\u0E21\u0E27\u0E25\u0E21\u0E32\u0E01 p \u0E08\u0E36\u0E07\u0E21\u0E32\u0E01\u0E21\u0E32\u0E22\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E01\u0E31\u0E1A h \u0E17\u0E33\u0E43\u0E2B\u0E49 \u03BB \u0E40\u0E25\u0E47\u0E01\u0E21\u0E32\u0E01 (\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 10\u207B\xB3\u2074 m \u0E43\u0E19\u0E02\u0E49\u0E2D 4 \u0E02\u0E2D\u0E07\u0E41\u0E1A\u0E1A\u0E1D\u0E36\u0E01\u0E2B\u0E31\u0E14) \u0E40\u0E25\u0E47\u0E01\u0E01\u0E27\u0E48\u0E32\u0E02\u0E19\u0E32\u0E14\u0E0A\u0E48\u0E2D\u0E07\u0E2B\u0E23\u0E37\u0E2D\u0E02\u0E19\u0E32\u0E14\u0E19\u0E34\u0E27\u0E40\u0E04\u0E25\u0E35\u0E22\u0E2A\u0E21\u0E32\u0E01 \u0E08\u0E36\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D\u0E43\u0E14\u0E27\u0E31\u0E14\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E04\u0E25\u0E37\u0E48\u0E19\u0E44\u0E14\u0E49 \u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E40\u0E1E\u0E23\u0E32\u0E30\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19 \u0E41\u0E25\u0E30\u0E17\u0E27\u0E34\u0E20\u0E32\u0E27\u0E30\u0E43\u0E0A\u0E49\u0E01\u0E31\u0E1A\u0E17\u0E31\u0E49\u0E07\u0E41\u0E2A\u0E07\u0E41\u0E25\u0E30\u0E2A\u0E2A\u0E32\u0E23\u0E17\u0E38\u0E01\u0E0A\u0E19\u0E34\u0E14"
+    }),
+    choiceTemplate({
+      id: "C4",
+      category: "concept",
+      part: "C",
+      provenanceTh: "PART C \xB7 \u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E41\u0E25\u0E30\u0E19\u0E34\u0E27\u0E15\u0E23\u0E2D\u0E19 (\u0E02\u0E49\u0E2D 3 \u0E02\u0E2D\u0E07\u0E10\u0E32\u0E19\u0E04\u0E33\u0E16\u0E32\u0E21\u0E40\u0E0A\u0E34\u0E07\u0E41\u0E19\u0E27\u0E04\u0E34\u0E14)",
+      stemTh: "\u0E02\u0E49\u0E2D\u0E43\u0E14\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E25\u0E31\u0E01\u0E10\u0E32\u0E19\u0E08\u0E32\u0E01\u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E41\u0E2A\u0E14\u0E07\u0E27\u0E48\u0E32\u0E25\u0E33\u0E19\u0E34\u0E27\u0E15\u0E23\u0E2D\u0E19\u0E2B\u0E23\u0E37\u0E2D\u0E25\u0E33\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E41\u0E2A\u0E14\u0E07\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E44\u0E14\u0E49",
+      options: [
+        { id: "a", textTh: "\u0E01\u0E32\u0E23\u0E27\u0E31\u0E14\u0E1E\u0E1A\u0E27\u0E48\u0E32\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E41\u0E15\u0E48\u0E25\u0E30\u0E15\u0E31\u0E27\u0E21\u0E35\u0E21\u0E27\u0E25\u0E04\u0E07\u0E17\u0E35\u0E48" },
+        { id: "b", textTh: "\u0E01\u0E32\u0E23\u0E15\u0E23\u0E27\u0E08\u0E1E\u0E1A\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E41\u0E15\u0E48\u0E25\u0E30\u0E15\u0E31\u0E27\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E49\u0E2D\u0E19\u0E40\u0E14\u0E35\u0E22\u0E27\u0E17\u0E35\u0E48\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E2B\u0E19\u0E36\u0E48\u0E07" },
+        { id: "c", textTh: "\u0E01\u0E32\u0E23\u0E17\u0E35\u0E48\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E40\u0E23\u0E47\u0E27\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E21\u0E35\u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21\u0E21\u0E32\u0E01\u0E02\u0E36\u0E49\u0E19" },
+        { id: "d", textTh: "\u0E25\u0E33\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E17\u0E35\u0E48\u0E1C\u0E48\u0E32\u0E19\u0E1C\u0E25\u0E36\u0E01\u0E43\u0E2B\u0E49\u0E23\u0E39\u0E1B\u0E41\u0E1A\u0E1A\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19\u0E41\u0E25\u0E30\u0E41\u0E17\u0E23\u0E01\u0E2A\u0E2D\u0E14 \u0E04\u0E37\u0E2D\u0E1A\u0E23\u0E34\u0E40\u0E27\u0E13\u0E17\u0E35\u0E48\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E21\u0E2A\u0E39\u0E07\u0E2A\u0E25\u0E31\u0E1A\u0E01\u0E31\u0E1A\u0E15\u0E48\u0E33" }
+      ],
+      correctOptionId: "d",
+      explanationTh: '\u0E23\u0E39\u0E1B\u0E41\u0E1A\u0E1A\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19\u0E41\u0E25\u0E30\u0E01\u0E32\u0E23\u0E41\u0E17\u0E23\u0E01\u0E2A\u0E2D\u0E14 (\u0E1A\u0E23\u0E34\u0E40\u0E27\u0E13\u0E2A\u0E27\u0E48\u0E32\u0E07\u0E2A\u0E25\u0E31\u0E1A\u0E21\u0E37\u0E14) \u0E40\u0E1B\u0E47\u0E19 "\u0E25\u0E32\u0E22\u0E40\u0E0B\u0E47\u0E19\u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19" \u0E14\u0E31\u0E07\u0E17\u0E35\u0E48\u0E25\u0E33\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E1C\u0E48\u0E32\u0E19\u0E1C\u0E25\u0E36\u0E01\u0E19\u0E34\u0E01\u0E40\u0E01\u0E34\u0E25\u0E43\u0E19\u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07 \u0E02\u0E2D\u0E07\u0E40\u0E14\u0E27\u0E34\u0E2A\u0E2A\u0E31\u0E19\u2013\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E40\u0E21\u0E2D\u0E23\u0E4C \u0E41\u0E25\u0E30\u0E25\u0E33\u0E19\u0E34\u0E27\u0E15\u0E23\u0E2D\u0E19\u0E1C\u0E48\u0E32\u0E19\u0E1C\u0E25\u0E36\u0E01 \u0E2A\u0E48\u0E27\u0E19\u0E01\u0E32\u0E23\u0E21\u0E35\u0E21\u0E27\u0E25\u0E04\u0E07\u0E17\u0E35\u0E48 \u0E01\u0E32\u0E23\u0E16\u0E39\u0E01\u0E15\u0E23\u0E27\u0E08\u0E1E\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E49\u0E2D\u0E19\u0E40\u0E14\u0E35\u0E22\u0E27 \u0E41\u0E25\u0E30\u0E01\u0E32\u0E23\u0E21\u0E35\u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21 \u0E40\u0E1B\u0E47\u0E19\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E41\u0E1A\u0E1A\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04'
+    }),
+    choiceTemplate({
+      id: "C5",
+      category: "concept",
+      part: "C",
+      provenanceTh: "PART C \xB7 \u0E17\u0E27\u0E34\u0E20\u0E32\u0E27\u0E30\u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E41\u0E25\u0E30\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04 (\u0E02\u0E49\u0E2D 4 \u0E02\u0E2D\u0E07\u0E10\u0E32\u0E19\u0E04\u0E33\u0E16\u0E32\u0E21\u0E40\u0E0A\u0E34\u0E07\u0E41\u0E19\u0E27\u0E04\u0E34\u0E14) \xB7 \u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E01\u0E31\u0E1A SIM02",
+      stemTh: "\u0E22\u0E34\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E17\u0E35\u0E25\u0E30\u0E15\u0E31\u0E27\u0E1C\u0E48\u0E32\u0E19\u0E2A\u0E2D\u0E07\u0E0A\u0E48\u0E2D\u0E07\u0E41\u0E04\u0E1A\u0E44\u0E1B\u0E22\u0E31\u0E07\u0E09\u0E32\u0E01\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A \u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E41\u0E15\u0E48\u0E25\u0E30\u0E15\u0E31\u0E27\u0E16\u0E39\u0E01\u0E15\u0E23\u0E27\u0E08\u0E1E\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E08\u0E38\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27\u0E1A\u0E19\u0E09\u0E32\u0E01 \u0E41\u0E15\u0E48\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E2A\u0E30\u0E2A\u0E21\u0E08\u0E38\u0E14\u0E08\u0E33\u0E19\u0E27\u0E19\u0E21\u0E32\u0E01\u0E08\u0E30\u0E40\u0E01\u0E34\u0E14\u0E23\u0E34\u0E49\u0E27\u0E2A\u0E27\u0E48\u0E32\u0E07\u0E2A\u0E25\u0E31\u0E1A\u0E21\u0E37\u0E14 \u0E02\u0E49\u0E2D\u0E2A\u0E23\u0E38\u0E1B\u0E43\u0E14\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14",
+      options: [
+        { id: "a", textTh: "\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E0A\u0E19\u0E01\u0E31\u0E19\u0E40\u0E2D\u0E07\u0E08\u0E36\u0E07\u0E40\u0E01\u0E34\u0E14\u0E23\u0E34\u0E49\u0E27 \u0E16\u0E49\u0E32\u0E22\u0E34\u0E07\u0E17\u0E35\u0E25\u0E30\u0E15\u0E31\u0E27\u0E08\u0E23\u0E34\u0E07 \u0E46 \u0E08\u0E30\u0E44\u0E21\u0E48\u0E40\u0E01\u0E34\u0E14\u0E23\u0E34\u0E49\u0E27" },
+        { id: "b", textTh: "\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E41\u0E2A\u0E14\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E41\u0E1A\u0E1A\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04 (\u0E16\u0E39\u0E01\u0E15\u0E23\u0E27\u0E08\u0E1E\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E08\u0E38\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27) \u0E41\u0E25\u0E30\u0E41\u0E1A\u0E1A\u0E04\u0E25\u0E37\u0E48\u0E19 (\u0E40\u0E01\u0E34\u0E14\u0E23\u0E39\u0E1B\u0E41\u0E1A\u0E1A\u0E01\u0E32\u0E23\u0E41\u0E17\u0E23\u0E01\u0E2A\u0E2D\u0E14\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E2A\u0E30\u0E2A\u0E21\u0E2B\u0E25\u0E32\u0E22\u0E15\u0E31\u0E27) \u0E0B\u0E36\u0E48\u0E07\u0E40\u0E2B\u0E47\u0E19\u0E40\u0E14\u0E48\u0E19\u0E0A\u0E31\u0E14\u0E15\u0E32\u0E21\u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E2A\u0E31\u0E07\u0E40\u0E01\u0E15" },
+        { id: "c", textTh: "\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E41\u0E15\u0E48\u0E25\u0E30\u0E15\u0E31\u0E27\u0E41\u0E15\u0E01\u0E2D\u0E2D\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E25\u0E32\u0E22\u0E2A\u0E48\u0E27\u0E19\u0E41\u0E25\u0E49\u0E27\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E23\u0E27\u0E21\u0E01\u0E31\u0E19\u0E1A\u0E19\u0E09\u0E32\u0E01" },
+        { id: "d", textTh: "\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19 \u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04 \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E40\u0E01\u0E34\u0E14\u0E23\u0E34\u0E49\u0E27\u0E41\u0E17\u0E23\u0E01\u0E2A\u0E2D\u0E14" }
+      ],
+      correctOptionId: "b",
+      explanationTh: '\u0E08\u0E38\u0E14\u0E41\u0E15\u0E48\u0E25\u0E30\u0E08\u0E38\u0E14\u0E1A\u0E19\u0E09\u0E32\u0E01\u0E41\u0E2A\u0E14\u0E07\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E02\u0E2D\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04 (\u0E15\u0E23\u0E27\u0E08\u0E1E\u0E1A\u0E04\u0E23\u0E31\u0E49\u0E07\u0E40\u0E14\u0E35\u0E22\u0E27 \u0E13 \u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E40\u0E14\u0E35\u0E22\u0E27) \u0E2A\u0E48\u0E27\u0E19\u0E01\u0E32\u0E23\u0E01\u0E23\u0E30\u0E08\u0E32\u0E22\u0E02\u0E2D\u0E07\u0E08\u0E38\u0E14\u0E08\u0E33\u0E19\u0E27\u0E19\u0E21\u0E32\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E44\u0E1B\u0E15\u0E32\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E21 \u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E41\u0E17\u0E23\u0E01\u0E2A\u0E2D\u0E14 \u0E08\u0E36\u0E07\u0E41\u0E2A\u0E14\u0E07\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19 \u0E01\u0E32\u0E23\u0E22\u0E34\u0E07\u0E17\u0E35\u0E25\u0E30\u0E15\u0E31\u0E27\u0E22\u0E31\u0E07\u0E40\u0E01\u0E34\u0E14\u0E23\u0E34\u0E49\u0E27\u0E44\u0E14\u0E49 \u0E08\u0E36\u0E07\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E40\u0E1E\u0E23\u0E32\u0E30\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E0A\u0E19\u0E01\u0E31\u0E19\u0E40\u0E2D\u0E07 \u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E40\u0E1B\u0E47\u0E19 "\u0E27\u0E31\u0E15\u0E16\u0E38\u0E04\u0E27\u0E2D\u0E19\u0E15\u0E31\u0E21" \u0E0A\u0E19\u0E34\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27 \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E2A\u0E25\u0E31\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E2B\u0E23\u0E37\u0E2D\u0E41\u0E15\u0E01\u0E2D\u0E2D\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E2A\u0E48\u0E27\u0E19 \u0E46'
+    }),
+    // ============================== Category 2 — calculation ==============================
+    numericTemplate({
+      id: "N1",
+      category: "calculation",
+      part: "B",
+      standard: Object.freeze({ speed: 5e7 }),
+      grid: Object.freeze({ speed: [2e7, 25e6, 3e7, 35e6, 4e7, 45e6, 55e6, 6e7] }),
+      check: ({ speed }) => assessNonRelativisticApproximation(speed).status !== "invalid",
+      provenanceTh: ({ mode }) => mode === "standard" ? `${BOOK} \u0E02\u0E49\u0E2D 1 \xB7 PART B \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E17\u0E35\u0E48 1` : `\u0E14\u0E31\u0E14\u0E41\u0E1B\u0E25\u0E07\u0E08\u0E32\u0E01${BOOK} \u0E02\u0E49\u0E2D 1 \u0E42\u0E14\u0E22\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27`,
+      unitLabel: "m",
+      build: ({ speed }) => {
+        const wavelength = calculateDeBroglieWavelength(PROTON_MASS, speed);
+        const speedLatex = qty(speed, 3, "\\text{m/s}");
+        return {
+          stemTh: `\u0E42\u0E1B\u0E23\u0E15\u0E2D\u0E19\u0E21\u0E27\u0E25 ${math(PROTON_LATEX)} \u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E14\u0E49\u0E27\u0E22\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27 ${math(speedLatex)} \u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E40\u0E17\u0E48\u0E32\u0E43\u0E14 (\u0E15\u0E2D\u0E1A\u0E43\u0E19\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E40\u0E21\u0E15\u0E23)`,
+          expected: wavelength,
+          decimals: 3,
+          solution: {
+            given: [`m = ${PROTON_LATEX}`, `v = ${speedLatex}`, `h = ${H_LATEX}`],
+            steps: [
+              { labelTh: "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E2A\u0E21\u0E01\u0E32\u0E23", latex: "\\lambda = \\dfrac{h}{p} = \\dfrac{h}{mv}" },
+              { labelTh: "\u0E41\u0E17\u0E19\u0E04\u0E48\u0E32", latex: `\\lambda = \\dfrac{${H_LATEX}}{(${PROTON_LATEX})(${speedLatex})}` },
+              { labelTh: "\u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u0E2B\u0E19\u0E48\u0E27\u0E22", latex: UNIT_CHECK_MOMENTUM2 }
+            ],
+            answerLatex: `\\lambda \\approx ${qty(wavelength, 3, "\\text{m}")}`,
+            notes: [describeApproximation(assessNonRelativisticApproximation(speed))]
+          }
+        };
+      }
+    }),
+    numericTemplate({
+      id: "N2",
+      category: "calculation",
+      part: "B",
+      standard: Object.freeze({ mass: 650, speedKmH: 300 }),
+      grid: Object.freeze({
+        mass: [600, 620, 640, 660, 680, 700, 720, 740],
+        speedKmH: [200, 220, 240, 360, 380, 400]
+      }),
+      check: ({ speedKmH }) => assessNonRelativisticApproximation(kilometresPerHourToMetresPerSecond(speedKmH)).status === "valid",
+      provenanceTh: ({ mode }) => mode === "standard" ? `${BOOK} \u0E02\u0E49\u0E2D 2 \xB7 PART B \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E17\u0E35\u0E48 2` : `\u0E14\u0E31\u0E14\u0E41\u0E1B\u0E25\u0E07\u0E08\u0E32\u0E01${BOOK} \u0E02\u0E49\u0E2D 2 \u0E42\u0E14\u0E22\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E21\u0E27\u0E25\u0E41\u0E25\u0E30\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27`,
+      unitLabel: "m",
+      build: ({ mass, speedKmH }) => {
+        const speed = kilometresPerHourToMetresPerSecond(speedKmH);
+        const wavelength = calculateDeBroglieWavelength(mass, speed);
+        const massLatex = qty(mass, 3, "\\text{kg}");
+        const speedLatex = qty(speed, 3, "\\text{m/s}");
+        return {
+          stemTh: `\u0E23\u0E16\u0E41\u0E02\u0E48\u0E07\u0E21\u0E27\u0E25 (\u0E23\u0E27\u0E21\u0E1C\u0E39\u0E49\u0E02\u0E31\u0E1A) ${mass} kg \u0E41\u0E25\u0E48\u0E19\u0E14\u0E49\u0E27\u0E22\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27 ${speedKmH} km/h \u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E40\u0E17\u0E48\u0E32\u0E43\u0E14 (\u0E15\u0E2D\u0E1A\u0E43\u0E19\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E40\u0E21\u0E15\u0E23)`,
+          expected: wavelength,
+          decimals: 3,
+          solution: {
+            given: [`m = ${massLatex}`, `v = ${speedKmH}\\ \\text{km/h}`, `h = ${H_LATEX}`],
+            steps: [
+              { labelTh: "\u0E41\u0E1B\u0E25\u0E07\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27\u0E43\u0E2B\u0E49\u0E40\u0E1B\u0E47\u0E19 SI (\xF7 3.6)", latex: `v = \\dfrac{${speedKmH}\\ \\text{km/h}}{3.6} = ${speedLatex}` },
+              { labelTh: "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E2A\u0E21\u0E01\u0E32\u0E23", latex: "\\lambda = \\dfrac{h}{p} = \\dfrac{h}{mv}" },
+              { labelTh: "\u0E41\u0E17\u0E19\u0E04\u0E48\u0E32", latex: `\\lambda = \\dfrac{${H_LATEX}}{(${massLatex})(${speedLatex})}` },
+              { labelTh: "\u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u0E2B\u0E19\u0E48\u0E27\u0E22", latex: UNIT_CHECK_MOMENTUM2 }
+            ],
+            answerLatex: `\\lambda \\approx ${qty(wavelength, 3, "\\text{m}")}`,
+            notes: [describeApproximation(assessNonRelativisticApproximation(speed))]
+          }
+        };
+      }
+    }),
+    numericTemplate({
+      id: "N3",
+      category: "calculation",
+      part: "B",
+      standard: Object.freeze({ wavelength: 26e-28, speed: 0.05 }),
+      grid: Object.freeze({
+        wavelength: [15e-28, 2e-27, 3e-27, 35e-28, 4e-27],
+        speed: [0.03, 0.04, 0.06, 0.08, 0.1]
+      }),
+      // A mosquito of a few milligrams: keep the generated mass between 1 mg and 15 mg.
+      check: ({ wavelength, speed }) => {
+        const milligrams = calculateMassFromWavelength(wavelength, speed) * 1e6;
+        return milligrams >= 1 && milligrams <= 15;
+      },
+      provenanceTh: ({ mode }) => mode === "standard" ? `\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\u0E15\u0E32\u0E21${BOOK} \u0E02\u0E49\u0E2D 3 (\u0E40\u0E23\u0E35\u0E22\u0E1A\u0E40\u0E23\u0E35\u0E22\u0E07\u0E42\u0E08\u0E17\u0E22\u0E4C\u0E43\u0E2B\u0E21\u0E48) \xB7 \u0E43\u0E0A\u0E49 \u03BB = h/(mv) \u0E2B\u0E32\u0E21\u0E27\u0E25` : `\u0E14\u0E31\u0E14\u0E41\u0E1B\u0E25\u0E07\u0E08\u0E32\u0E01${BOOK} \u0E02\u0E49\u0E2D 3 \u0E42\u0E14\u0E22\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E41\u0E25\u0E30\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27`,
+      unitLabel: "mg",
+      build: ({ wavelength, speed }) => {
+        const mass = calculateMassFromWavelength(wavelength, speed);
+        const wavelengthLatex = qty(wavelength, 3, "\\text{m}");
+        const speedLatex = qty(speed, 3, "\\text{m/s}");
+        return {
+          stemTh: `\u0E22\u0E38\u0E07\u0E15\u0E31\u0E27\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E1A\u0E34\u0E19\u0E14\u0E49\u0E27\u0E22\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27 ${math(speedLatex)} \u0E41\u0E25\u0E30\u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C ${math(wavelengthLatex)} \u0E22\u0E38\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E21\u0E35\u0E21\u0E27\u0E25\u0E01\u0E35\u0E48\u0E21\u0E34\u0E25\u0E25\u0E34\u0E01\u0E23\u0E31\u0E21 (1 mg = 10\u207B\u2076 kg)`,
+          expected: mass * 1e6,
+          decimals: 3,
+          solution: {
+            given: [`\\lambda = ${wavelengthLatex}`, `v = ${speedLatex}`, `h = ${H_LATEX}`],
+            steps: [
+              { labelTh: "\u0E08\u0E31\u0E14\u0E2A\u0E21\u0E01\u0E32\u0E23 \u03BB = h/(mv) \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E2B\u0E32\u0E21\u0E27\u0E25", latex: "m = \\dfrac{h}{\\lambda v}" },
+              { labelTh: "\u0E41\u0E17\u0E19\u0E04\u0E48\u0E32", latex: `m = \\dfrac{${H_LATEX}}{(${wavelengthLatex})(${speedLatex})} = ${qty(mass, 3, "\\text{kg}")}` },
+              { labelTh: "\u0E41\u0E1B\u0E25\u0E07\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E21\u0E34\u0E25\u0E25\u0E34\u0E01\u0E23\u0E31\u0E21 (1 kg = 10\u2076 mg)", latex: `m = ${qty(mass * 1e6, 3, "\\text{mg}")}` }
+            ],
+            answerLatex: `m \\approx ${qty(mass * 1e6, 3, "\\text{mg}")}`,
+            notes: [
+              { kind: "info", textTh: "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E02\u0E2D\u0E07\u0E27\u0E31\u0E15\u0E16\u0E38\u0E17\u0E35\u0E48\u0E21\u0E35\u0E21\u0E27\u0E25\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E21\u0E34\u0E25\u0E25\u0E34\u0E01\u0E23\u0E31\u0E21\u0E40\u0E25\u0E47\u0E01\u0E21\u0E32\u0E01 (\u0E23\u0E30\u0E14\u0E31\u0E1A 10\u207B\xB2\u2077 m) \u0E08\u0E19\u0E27\u0E31\u0E14\u0E42\u0E14\u0E22\u0E15\u0E23\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49" }
+            ]
+          }
+        };
+      }
+    }),
+    numericTemplate({
+      id: "N4",
+      category: "calculation",
+      part: "B",
+      standard: Object.freeze({ mass: 0.4, speed: 10 }),
+      grid: Object.freeze({
+        mass: [0.1, 0.2, 0.3, 0.5, 0.6, 0.8],
+        speed: [6, 9, 12, 15, 18, 25]
+      }),
+      check: ({ mass, speed }) => Number.isFinite(calculateDeBroglieWavelength(mass, speed)),
+      provenanceTh: ({ mode }) => mode === "standard" ? `${BOOK} \u0E02\u0E49\u0E2D 4 \u0E02\u0E49\u0E2D\u0E22\u0E48\u0E2D\u0E22 \u0E01 \xB7 PART B \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E17\u0E35\u0E48 3` : `\u0E14\u0E31\u0E14\u0E41\u0E1B\u0E25\u0E07\u0E08\u0E32\u0E01${BOOK} \u0E02\u0E49\u0E2D 4 \u0E42\u0E14\u0E22\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E21\u0E27\u0E25\u0E41\u0E25\u0E30\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27`,
+      unitLabel: "m",
+      build: ({ mass, speed }) => {
+        const wavelength = calculateDeBroglieWavelength(mass, speed);
+        const massLatex = qty(mass, 2, "\\text{kg}");
+        const speedLatex = qty(speed, 2, "\\text{m/s}");
+        const nucleusRatio = 1e-15 / wavelength;
+        return {
+          stemTh: `\u0E25\u0E39\u0E01\u0E1A\u0E2D\u0E25\u0E21\u0E27\u0E25 ${mass.toFixed(2)} kg \u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E14\u0E49\u0E27\u0E22\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27 ${speed} m/s \u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E40\u0E17\u0E48\u0E32\u0E43\u0E14 (\u0E15\u0E2D\u0E1A\u0E43\u0E19\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E40\u0E21\u0E15\u0E23)`,
+          expected: wavelength,
+          decimals: 3,
+          solution: {
+            given: [`m = ${massLatex}`, `v = ${speedLatex}`, `h = ${H_LATEX}`],
+            steps: [
+              { labelTh: "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E2A\u0E21\u0E01\u0E32\u0E23", latex: "\\lambda = \\dfrac{h}{p} = \\dfrac{h}{mv}" },
+              { labelTh: "\u0E41\u0E17\u0E19\u0E04\u0E48\u0E32", latex: `\\lambda = \\dfrac{${H_LATEX}}{(${massLatex})(${speedLatex})}` },
+              { labelTh: "\u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u0E2B\u0E19\u0E48\u0E27\u0E22", latex: UNIT_CHECK_MOMENTUM2 }
+            ],
+            answerLatex: `\\lambda \\approx ${qty(wavelength, 2, "\\text{m}")}`,
+            notes: [
+              describeApproximation(assessNonRelativisticApproximation(speed)),
+              {
+                kind: "info",
+                textTh: `\u0E04\u0E48\u0E32\u0E19\u0E35\u0E49\u0E40\u0E25\u0E47\u0E01\u0E01\u0E27\u0E48\u0E32\u0E02\u0E19\u0E32\u0E14\u0E19\u0E34\u0E27\u0E40\u0E04\u0E25\u0E35\u0E22\u0E2A (\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 10\u207B\xB9\u2075 m) \u0E23\u0E32\u0E27 ${formatSignificant(nucleusRatio, 1)} \u0E40\u0E17\u0E48\u0E32 \u0E08\u0E36\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D\u0E43\u0E14\u0E17\u0E35\u0E48\u0E17\u0E23\u0E32\u0E1A\u0E43\u0E19\u0E1B\u0E31\u0E08\u0E08\u0E38\u0E1A\u0E31\u0E19\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E02\u0E2D\u0E07\u0E27\u0E31\u0E15\u0E16\u0E38\u0E02\u0E19\u0E32\u0E14\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49 (\u0E02\u0E49\u0E2D\u0E22\u0E48\u0E2D\u0E22 \u0E02 \u0E02\u0E2D\u0E07\u0E41\u0E1A\u0E1A\u0E1D\u0E36\u0E01\u0E2B\u0E31\u0E14)`
+              }
+            ]
+          }
+        };
+      }
+    }),
+    numericTemplate({
+      id: "N5",
+      category: "calculation",
+      part: "C",
+      standard: Object.freeze({ voltage: 54 }),
+      grid: Object.freeze({ voltage: [20, 25, 30, 35, 40, 45, 65, 70, 80, 90, 100] }),
+      check: ({ voltage }) => voltage >= 20 && voltage <= 100,
+      provenanceTh: () => "\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E15\u0E34\u0E21\u0E17\u0E35\u0E48\u0E1C\u0E39\u0E49\u0E1E\u0E31\u0E12\u0E19\u0E32\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E02\u0E36\u0E49\u0E19 (\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E21\u0E32\u0E08\u0E32\u0E01\u0E41\u0E1A\u0E1A\u0E1D\u0E36\u0E01\u0E2B\u0E31\u0E14\u0E43\u0E19\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E37\u0E2D\u0E40\u0E23\u0E35\u0E22\u0E19) \xB7 PART B \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E17\u0E35\u0E48 4",
+      unitLabel: "nm",
+      build: ({ voltage }) => {
+        const { speed, wavelength } = acceleratedElectron(voltage);
+        const voltageLatex = qty(voltage, 3, "\\text{V}");
+        return {
+          stemTh: `\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E08\u0E32\u0E01\u0E2B\u0E22\u0E38\u0E14\u0E19\u0E34\u0E48\u0E07 \u0E41\u0E25\u0E49\u0E27\u0E16\u0E39\u0E01\u0E40\u0E23\u0E48\u0E07\u0E14\u0E49\u0E27\u0E22\u0E04\u0E27\u0E32\u0E21\u0E15\u0E48\u0E32\u0E07\u0E28\u0E31\u0E01\u0E22\u0E4C ${voltage} V \u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E01\u0E35\u0E48\u0E19\u0E32\u0E42\u0E19\u0E40\u0E21\u0E15\u0E23 (1 nm = 10\u207B\u2079 m)`,
+          expected: wavelength * 1e9,
+          decimals: 3,
+          solution: {
+            given: [`V = ${voltageLatex}`, `m_e = ${ELECTRON_LATEX},\\ e = ${qty(ELEMENTARY_CHARGE, 4, "\\text{C}")}`, `h = ${H_LATEX}`],
+            steps: [
+              ...acceleratedElectronSteps(voltage, voltageLatex),
+              { labelTh: "\u0E41\u0E1B\u0E25\u0E07\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E19\u0E32\u0E42\u0E19\u0E40\u0E21\u0E15\u0E23", latex: `\\lambda = ${qty(wavelength, 3, "\\text{m}")} = ${qty(wavelength * 1e9, 3, "\\text{nm}")}` }
+            ],
+            answerLatex: `\\lambda \\approx ${qty(wavelength * 1e9, 3, "\\text{nm}")}`,
+            notes: [
+              { kind: "info", textTh: `\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E04\u0E37\u0E2D v \u2248 ${formatSignificant(speed, 3)} m/s` },
+              describeApproximation(assessNonRelativisticApproximation(speed))
+            ]
+          }
+        };
+      }
+    }),
+    // ============================== Category 3 — application ==============================
+    numericTemplate({
+      id: "A1",
+      category: "application",
+      part: "B",
+      standard: Object.freeze({ factor: 2 }),
+      grid: Object.freeze({ factor: [3, 4, 5, 6, 8, 10] }),
+      check: ({ factor }) => Number.isInteger(factor) && factor >= 2,
+      provenanceTh: () => "PART B \xB7 \u0E04\u0E27\u0E32\u0E21\u0E2A\u0E31\u0E21\u0E1E\u0E31\u0E19\u0E18\u0E4C \u03BB \u221D 1/p (\u0E02\u0E49\u0E2D\u0E27\u0E34\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C\u0E17\u0E35\u0E48\u0E1C\u0E39\u0E49\u0E1E\u0E31\u0E12\u0E19\u0E32\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E02\u0E36\u0E49\u0E19)",
+      unitLabel: "\u0E40\u0E17\u0E48\u0E32",
+      build: ({ factor }) => {
+        const referenceSpeed = 1e6;
+        const before = calculateDeBroglieWavelength(ELECTRON_MASS, referenceSpeed);
+        const after = calculateDeBroglieWavelength(ELECTRON_MASS, referenceSpeed * factor);
+        const ratio = after / before;
+        return {
+          stemTh: `\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E0A\u0E19\u0E34\u0E14\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E14\u0E49\u0E27\u0E22\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27 ${math("v")} \u0E0B\u0E36\u0E48\u0E07\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27\u0E41\u0E2A\u0E07\u0E21\u0E32\u0E01 (\u0E43\u0E0A\u0E49 ${math("p = mv")}) \u0E16\u0E49\u0E32\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27\u0E40\u0E1B\u0E47\u0E19 ${factor} \u0E40\u0E17\u0E48\u0E32\u0E02\u0E2D\u0E07\u0E40\u0E14\u0E34\u0E21\u0E42\u0E14\u0E22\u0E21\u0E27\u0E25\u0E40\u0E17\u0E48\u0E32\u0E40\u0E14\u0E34\u0E21 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E43\u0E2B\u0E21\u0E48\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E35\u0E48\u0E40\u0E17\u0E48\u0E32\u0E02\u0E2D\u0E07\u0E04\u0E48\u0E32\u0E40\u0E14\u0E34\u0E21 (\u0E15\u0E2D\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E17\u0E28\u0E19\u0E34\u0E22\u0E21\u0E2B\u0E23\u0E37\u0E2D\u0E40\u0E28\u0E29\u0E2A\u0E48\u0E27\u0E19)`,
+          expected: ratio,
+          decimals: 3,
+          expectedText: `1/${factor} \u2248 ${formatSignificant(ratio, 3)} \u0E40\u0E17\u0E48\u0E32`,
+          solution: {
+            given: [`v' = ${factor}v`, "m' = m"],
+            steps: [
+              { labelTh: "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E34\u0E21\u0E41\u0E25\u0E30\u0E43\u0E2B\u0E21\u0E48", latex: `\\lambda = \\dfrac{h}{mv}, \\qquad \\lambda' = \\dfrac{h}{m(${factor}v)}` },
+              { labelTh: "\u0E2B\u0E32\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E2A\u0E48\u0E27\u0E19", latex: `\\dfrac{\\lambda'}{\\lambda} = \\dfrac{h/(m\\cdot ${factor}v)}{h/(mv)} = \\dfrac{1}{${factor}}` }
+            ],
+            answerLatex: `\\dfrac{\\lambda'}{\\lambda} = \\dfrac{1}{${factor}} \\approx ${formatLatexSignificant(ratio, 3)}`,
+            notes: [{ kind: "info", textTh: "\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27\u0E40\u0E1B\u0E47\u0E19 k \u0E40\u0E17\u0E48\u0E32 \u2192 \u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21\u0E40\u0E1B\u0E47\u0E19 k \u0E40\u0E17\u0E48\u0E32 \u2192 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E1B\u0E47\u0E19 1/k \u0E40\u0E17\u0E48\u0E32 (\u03BB \u221D 1/p)" }]
+          }
+        };
+      }
+    }),
+    numericTemplate({
+      id: "A2",
+      category: "application",
+      part: "B",
+      keepStandardAnswer: true,
+      // its two variants are different questions; the grid is the variant itself
+      standard: Object.freeze({ variant: "energy" }),
+      grid: Object.freeze({ variant: ["energy", "speed"] }),
+      check: ({ variant }) => variant === "energy" || variant === "speed",
+      provenanceTh: ({ mode }) => mode === "standard" ? "PART B \xB7 \u0E0A\u0E27\u0E19\u0E04\u0E34\u0E14 \u0E02\u0E49\u0E2D (\u0E04) \u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19" : "PART B \xB7 \u0E0A\u0E27\u0E19\u0E04\u0E34\u0E14 \u0E02\u0E49\u0E2D (\u0E01) \u0E2B\u0E23\u0E37\u0E2D (\u0E04)",
+      unitLabel: "\u0E40\u0E17\u0E48\u0E32",
+      build: ({ variant }) => {
+        let ratio;
+        let condition;
+        let steps;
+        let answerNote;
+        if (variant === "energy") {
+          const kineticEnergy = 1e-18;
+          ratio = calculateDeBroglieWavelengthFromKineticEnergy(ELECTRON_MASS, kineticEnergy) / calculateDeBroglieWavelengthFromKineticEnergy(PROTON_MASS, kineticEnergy);
+          condition = "\u0E21\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19";
+          steps = [
+            { labelTh: "\u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21\u0E08\u0E32\u0E01\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C", latex: "E_k = \\dfrac{p^2}{2m} \\;\\Rightarrow\\; p = \\sqrt{2mE_k},\\quad \\lambda = \\dfrac{h}{\\sqrt{2mE_k}}" },
+            { labelTh: "\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E2A\u0E48\u0E27\u0E19 (E_k \u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19 \u0E08\u0E36\u0E07\u0E15\u0E31\u0E14\u0E01\u0E31\u0E19\u0E44\u0E1B)", latex: "\\dfrac{\\lambda_e}{\\lambda_p} = \\sqrt{\\dfrac{m_p}{m_e}}" },
+            { labelTh: "\u0E41\u0E17\u0E19\u0E04\u0E48\u0E32", latex: `\\dfrac{\\lambda_e}{\\lambda_p} = \\sqrt{\\dfrac{${formatLatexSignificant(PROTON_MASS, 3)}}{${formatLatexSignificant(ELECTRON_MASS, 4)}}} \\approx ${formatLatexSignificant(ratio, 3)}` }
+          ];
+          answerNote = "\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19: \u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E21\u0E27\u0E25\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32 \u0E08\u0E36\u0E07\u0E21\u0E35\u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E08\u0E36\u0E07\u0E22\u0E32\u0E27\u0E01\u0E27\u0E48\u0E32\u0E42\u0E1B\u0E23\u0E15\u0E2D\u0E19";
+        } else {
+          const speed = 1e6;
+          ratio = calculateDeBroglieWavelength(ELECTRON_MASS, speed) / calculateDeBroglieWavelength(PROTON_MASS, speed);
+          condition = "\u0E21\u0E35\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19 (\u0E17\u0E31\u0E49\u0E07\u0E04\u0E39\u0E48\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27\u0E41\u0E2A\u0E07\u0E21\u0E32\u0E01)";
+          steps = [
+            { labelTh: "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E41\u0E15\u0E48\u0E25\u0E30\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04", latex: "\\lambda_e = \\dfrac{h}{m_e v},\\qquad \\lambda_p = \\dfrac{h}{m_p v}" },
+            { labelTh: "\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E2A\u0E48\u0E27\u0E19 (v \u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19 \u0E08\u0E36\u0E07\u0E15\u0E31\u0E14\u0E01\u0E31\u0E19\u0E44\u0E1B)", latex: "\\dfrac{\\lambda_e}{\\lambda_p} = \\dfrac{m_p}{m_e}" },
+            { labelTh: "\u0E41\u0E17\u0E19\u0E04\u0E48\u0E32", latex: `\\dfrac{\\lambda_e}{\\lambda_p} = \\dfrac{${formatLatexSignificant(PROTON_MASS, 3)}}{${formatLatexSignificant(ELECTRON_MASS, 4)}} \\approx ${formatLatexSignificant(ratio, 3)}` }
+          ];
+          answerNote = "\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19: \u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E21\u0E27\u0E25\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32 \u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E08\u0E36\u0E07\u0E22\u0E32\u0E27\u0E01\u0E27\u0E48\u0E32\u0E42\u0E1B\u0E23\u0E15\u0E2D\u0E19\u0E21\u0E32\u0E01";
+        }
+        return {
+          stemTh: `\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19 (${math(`m_e = ${ELECTRON_LATEX}`)}) \u0E41\u0E25\u0E30\u0E42\u0E1B\u0E23\u0E15\u0E2D\u0E19 (${math(`m_p = ${PROTON_LATEX}`)}) ${condition} \u0E2D\u0E31\u0E15\u0E23\u0E32\u0E2A\u0E48\u0E27\u0E19\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C ${math("\\lambda_e / \\lambda_p")} \u0E21\u0E35\u0E04\u0E48\u0E32\u0E40\u0E17\u0E48\u0E32\u0E43\u0E14`,
+          expected: ratio,
+          decimals: 3,
+          solution: {
+            given: [`m_e = ${ELECTRON_LATEX}`, `m_p = ${PROTON_LATEX}`],
+            steps,
+            answerLatex: `\\dfrac{\\lambda_e}{\\lambda_p} \\approx ${formatLatexSignificant(ratio, 3)}`,
+            notes: [{ kind: "info", textTh: answerNote }]
+          }
+        };
+      }
+    }),
+    numericTemplate({
+      id: "A3",
+      category: "application",
+      part: "C",
+      standard: Object.freeze({ voltage: 54 }),
+      grid: Object.freeze({ voltage: [40, 44, 48, 60, 64, 68, 72, 76, 80, 84, 88, 92, 96, 100] }),
+      check: ({ voltage }) => {
+        const { speed, wavelength } = acceleratedElectron(voltage);
+        return assessNonRelativisticApproximation(speed).status === "valid" && calculateGratingMaximumAngle(1, wavelength, DAVISSON_GERMER_SETUP.rowSpacing) !== null;
+      },
+      provenanceTh: () => "PART C \xB7 \u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E40\u0E14\u0E27\u0E34\u0E2A\u0E2A\u0E31\u0E19\u2013\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E40\u0E21\u0E2D\u0E23\u0E4C (INFO01) \xB7 \u0E02\u0E49\u0E2D\u0E27\u0E34\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C\u0E17\u0E35\u0E48\u0E1C\u0E39\u0E49\u0E1E\u0E31\u0E12\u0E19\u0E32\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E02\u0E36\u0E49\u0E19 \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E21\u0E32\u0E08\u0E32\u0E01\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E37\u0E2D\u0E40\u0E23\u0E35\u0E22\u0E19",
+      unitLabel: "\u0E2D\u0E07\u0E28\u0E32 (\xB0)",
+      build: ({ voltage }) => {
+        const spacing = DAVISSON_GERMER_SETUP.rowSpacing;
+        const { wavelength } = acceleratedElectron(voltage);
+        const angleRad = calculateGratingMaximumAngle(1, wavelength, spacing);
+        const angle = radiansToDegrees(angleRad);
+        const voltageLatex = qty(voltage, 3, "\\text{V}");
+        const spacingLatex = qty(spacing * 1e9, 3, "\\text{nm}");
+        const notes = [
+          {
+            kind: "info",
+            textTh: "\u0E04\u0E48\u0E32 D = 0.215 nm \u0E40\u0E1B\u0E47\u0E19\u0E04\u0E48\u0E32\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E43\u0E19\u0E2D\u0E34\u0E19\u0E42\u0E1F\u0E01\u0E23\u0E32\u0E1F\u0E34\u0E01 INFO01 (\u0E23\u0E30\u0E22\u0E30\u0E2B\u0E48\u0E32\u0E07\u0E41\u0E16\u0E27\u0E2D\u0E30\u0E15\u0E2D\u0E21\u0E1A\u0E19\u0E1C\u0E34\u0E27\u0E19\u0E34\u0E01\u0E40\u0E01\u0E34\u0E25) \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E21\u0E32\u0E08\u0E32\u0E01\u0E41\u0E1A\u0E1A\u0E1D\u0E36\u0E01\u0E2B\u0E31\u0E14\u0E43\u0E19\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E37\u0E2D\u0E40\u0E23\u0E35\u0E22\u0E19 \u0E22\u0E2D\u0E14\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A\u0E17\u0E35\u0E48 1 \u0E40\u0E01\u0E34\u0E14\u0E44\u0E14\u0E49\u0E40\u0E21\u0E37\u0E48\u0E2D \u03BB \u2264 D \u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19 (V \u0E15\u0E31\u0E49\u0E07\u0E41\u0E15\u0E48\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 32.5 V \u0E02\u0E36\u0E49\u0E19\u0E44\u0E1B)"
+          }
+        ];
+        if (voltage === 54) {
+          notes.push({
+            kind: "info",
+            textTh: "\u0E17\u0E35\u0E48 54 V \u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E08\u0E23\u0E34\u0E07\u0E43\u0E19\u0E1B\u0E35 \u0E04.\u0E28. 1927 \u0E1E\u0E1A\u0E22\u0E2D\u0E14\u0E43\u0E01\u0E25\u0E49 50\xB0 \u0E0B\u0E36\u0E48\u0E07\u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07\u0E01\u0E31\u0E1A\u0E04\u0E48\u0E32\u0E17\u0E35\u0E48\u0E04\u0E33\u0E19\u0E27\u0E13\u0E44\u0E14\u0E49 (\u0E04\u0E48\u0E32\u0E19\u0E35\u0E49\u0E43\u0E0A\u0E49\u0E40\u0E1B\u0E23\u0E35\u0E22\u0E1A\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19 \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E19\u0E33\u0E21\u0E32\u0E04\u0E33\u0E19\u0E27\u0E13)"
+          });
+        }
+        return {
+          stemTh: `\u0E25\u0E33\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E16\u0E39\u0E01\u0E40\u0E23\u0E48\u0E07\u0E08\u0E32\u0E01\u0E2B\u0E22\u0E38\u0E14\u0E19\u0E34\u0E48\u0E07\u0E14\u0E49\u0E27\u0E22\u0E04\u0E27\u0E32\u0E21\u0E15\u0E48\u0E32\u0E07\u0E28\u0E31\u0E01\u0E22\u0E4C ${voltage} V \u0E41\u0E25\u0E49\u0E27\u0E15\u0E01\u0E15\u0E31\u0E49\u0E07\u0E09\u0E32\u0E01\u0E01\u0E31\u0E1A\u0E1C\u0E34\u0E27\u0E1C\u0E25\u0E36\u0E01\u0E19\u0E34\u0E01\u0E40\u0E01\u0E34\u0E25\u0E17\u0E35\u0E48\u0E21\u0E35\u0E41\u0E16\u0E27\u0E2D\u0E30\u0E15\u0E2D\u0E21\u0E2B\u0E48\u0E32\u0E07\u0E01\u0E31\u0E19 ${math("D = 0.215\\ \\text{nm}")} \u0E22\u0E2D\u0E14\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A\u0E17\u0E35\u0E48 1 \u0E40\u0E01\u0E34\u0E14\u0E17\u0E35\u0E48\u0E21\u0E38\u0E21 ${math("\\varphi")} (\u0E27\u0E31\u0E14\u0E08\u0E32\u0E01\u0E41\u0E19\u0E27\u0E25\u0E33\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E15\u0E01\u0E01\u0E23\u0E30\u0E17\u0E1A) \u0E15\u0E32\u0E21\u0E2A\u0E21\u0E01\u0E32\u0E23 ${math("D\\sin\\varphi = \\lambda")} \u0E21\u0E38\u0E21 ${math("\\varphi")} \u0E21\u0E35\u0E04\u0E48\u0E32\u0E01\u0E35\u0E48\u0E2D\u0E07\u0E28\u0E32`,
+          expected: angle,
+          decimals: 3,
+          solution: {
+            given: [`V = ${voltageLatex}`, `D = ${spacingLatex}`, `m_e = ${ELECTRON_LATEX},\\ e = ${qty(ELEMENTARY_CHARGE, 4, "\\text{C}")},\\ h = ${H_LATEX}`],
+            steps: [
+              ...acceleratedElectronSteps(voltage, voltageLatex),
+              { labelTh: "\u0E1C\u0E25\u0E01\u0E32\u0E23\u0E04\u0E33\u0E19\u0E27\u0E13\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19", latex: `\\lambda = ${qty(wavelength * 1e9, 3, "\\text{nm}")}` },
+              { labelTh: "\u0E22\u0E2D\u0E14\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A\u0E17\u0E35\u0E48 1: D sin \u03C6 = \u03BB", latex: `\\sin\\varphi = \\dfrac{\\lambda}{D} = \\dfrac{${formatLatexSignificant(wavelength * 1e9, 3)}}{${formatLatexSignificant(spacing * 1e9, 3)}} = ${formatLatexSignificant(wavelength / spacing, 3)}` },
+              { labelTh: "\u0E2B\u0E32\u0E21\u0E38\u0E21", latex: `\\varphi = \\sin^{-1}(${formatLatexSignificant(wavelength / spacing, 3)}) \\approx ${formatLatexSignificant(angle, 3)}^\\circ` }
+            ],
+            answerLatex: `\\varphi \\approx ${formatLatexSignificant(angle, 3)}^\\circ`,
+            notes
+          }
+        };
+      }
+    }),
+    choiceTemplate({
+      id: "A4",
+      category: "application",
+      part: "D",
+      provenanceTh: "PART D \xB7 \u0E1F\u0E34\u0E2A\u0E34\u0E01\u0E2A\u0E4C\u0E43\u0E19\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E1B\u0E23\u0E30\u0E08\u0E33\u0E27\u0E31\u0E19 (\u0E02\u0E49\u0E2D 5 \u0E02\u0E2D\u0E07\u0E10\u0E32\u0E19\u0E04\u0E33\u0E16\u0E32\u0E21\u0E40\u0E0A\u0E34\u0E07\u0E41\u0E19\u0E27\u0E04\u0E34\u0E14)",
+      stemTh: "\u0E02\u0E49\u0E2D\u0E43\u0E14\u0E01\u0E25\u0E48\u0E32\u0E27\u0E16\u0E36\u0E07\u0E40\u0E17\u0E04\u0E42\u0E19\u0E42\u0E25\u0E22\u0E35\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E2B\u0E25\u0E31\u0E01\u0E1F\u0E34\u0E2A\u0E34\u0E01\u0E2A\u0E4C\u0E2D\u0E30\u0E15\u0E2D\u0E21\u0E41\u0E25\u0E30\u0E04\u0E27\u0E2D\u0E19\u0E15\u0E31\u0E21\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07",
+      options: [
+        { id: "a", textTh: "\u0E40\u0E17\u0E04\u0E42\u0E19\u0E42\u0E25\u0E22\u0E35\u0E04\u0E27\u0E2D\u0E19\u0E15\u0E31\u0E21\u0E17\u0E31\u0E49\u0E07 7 \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E43\u0E19 PART D \u0E17\u0E33\u0E07\u0E32\u0E19\u0E42\u0E14\u0E22\u0E43\u0E0A\u0E49\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E40\u0E2B\u0E21\u0E37\u0E2D\u0E19\u0E01\u0E31\u0E19\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14" },
+        { id: "b", textTh: "LED \u0E40\u0E1B\u0E25\u0E48\u0E07\u0E41\u0E2A\u0E07\u0E40\u0E1E\u0E23\u0E32\u0E30\u0E25\u0E33\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19\u0E1C\u0E48\u0E32\u0E19\u0E1C\u0E25\u0E36\u0E01\u0E02\u0E2D\u0E07\u0E2A\u0E32\u0E23\u0E01\u0E36\u0E48\u0E07\u0E15\u0E31\u0E27\u0E19\u0E33" },
+        { id: "c", textTh: "\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E08\u0E38\u0E25\u0E17\u0E23\u0E23\u0E28\u0E19\u0E4C\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E43\u0E0A\u0E49\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19 \u0E22\u0E34\u0E48\u0E07\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E31\u0E49\u0E19\u0E22\u0E34\u0E48\u0E07\u0E41\u0E22\u0E01\u0E23\u0E32\u0E22\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14\u0E40\u0E25\u0E47\u0E01\u0E44\u0E14\u0E49" },
+        { id: "d", textTh: "\u0E40\u0E0B\u0E25\u0E25\u0E4C\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E30\u0E1C\u0E25\u0E34\u0E15\u0E44\u0E1F\u0E1F\u0E49\u0E32\u0E44\u0E14\u0E49\u0E08\u0E32\u0E01\u0E42\u0E1F\u0E15\u0E2D\u0E19\u0E17\u0E38\u0E01\u0E0A\u0E19\u0E34\u0E14 \u0E44\u0E21\u0E48\u0E27\u0E48\u0E32\u0E42\u0E1F\u0E15\u0E2D\u0E19\u0E19\u0E31\u0E49\u0E19\u0E21\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E40\u0E17\u0E48\u0E32\u0E43\u0E14" }
+      ],
+      correctOptionId: "c",
+      explanationTh: "\u0E21\u0E35\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E08\u0E38\u0E25\u0E17\u0E23\u0E23\u0E28\u0E19\u0E4C\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E42\u0E14\u0E22\u0E15\u0E23\u0E07 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E31\u0E49\u0E19\u0E08\u0E36\u0E07\u0E41\u0E22\u0E01\u0E23\u0E32\u0E22\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14\u0E44\u0E14\u0E49\u0E40\u0E25\u0E47\u0E01\u0E01\u0E27\u0E48\u0E32 \u0E40\u0E17\u0E04\u0E42\u0E19\u0E42\u0E25\u0E22\u0E35\u0E2D\u0E37\u0E48\u0E19\u0E43\u0E0A\u0E49\u0E2B\u0E25\u0E31\u0E01\u0E04\u0E27\u0E2D\u0E19\u0E15\u0E31\u0E21\u0E04\u0E19\u0E25\u0E30\u0E41\u0E1A\u0E1A LED \u0E40\u0E1B\u0E25\u0E48\u0E07\u0E42\u0E1F\u0E15\u0E2D\u0E19\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E23\u0E27\u0E21\u0E15\u0E31\u0E27\u0E01\u0E31\u0E1A\u0E42\u0E2E\u0E25 (hf \u2248 E_g) \u0E44\u0E21\u0E48\u0E40\u0E01\u0E35\u0E48\u0E22\u0E27\u0E01\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19\u0E1C\u0E48\u0E32\u0E19\u0E1C\u0E25\u0E36\u0E01 \u0E41\u0E25\u0E30\u0E40\u0E0B\u0E25\u0E25\u0E4C\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E30\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49\u0E42\u0E1F\u0E15\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E21\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E19\u0E49\u0E2D\u0E22\u0E40\u0E17\u0E48\u0E32\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19 (hf \u2265 E_g)"
+    }),
+    numericTemplate({
+      id: "A5",
+      category: "application",
+      part: "D",
+      standard: Object.freeze({ voltage: 1e4, lightNm: 500 }),
+      grid: Object.freeze({
+        voltage: [2e3, 3e3, 4e3, 5e3, 6e3, 7e3, 8e3, 9e3],
+        lightNm: [400, 420, 440, 450, 460, 480]
+      }),
+      check: ({ voltage }) => assessNonRelativisticApproximation(acceleratedElectron(voltage).speed).status !== "invalid",
+      provenanceTh: ({ mode }) => mode === "standard" ? "PART D \xB7 \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E08\u0E38\u0E25\u0E17\u0E23\u0E23\u0E28\u0E19\u0E4C\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19 10 kV (\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E15\u0E34\u0E21\u0E17\u0E35\u0E48\u0E1C\u0E39\u0E49\u0E1E\u0E31\u0E12\u0E19\u0E32\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E02\u0E36\u0E49\u0E19 \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E21\u0E32\u0E08\u0E32\u0E01\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E37\u0E2D\u0E40\u0E23\u0E35\u0E22\u0E19)" : "\u0E14\u0E31\u0E14\u0E41\u0E1B\u0E25\u0E07\u0E08\u0E32\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E08\u0E38\u0E25\u0E17\u0E23\u0E23\u0E28\u0E19\u0E4C\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E43\u0E19 PART D (\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E15\u0E34\u0E21\u0E02\u0E2D\u0E07\u0E1C\u0E39\u0E49\u0E1E\u0E31\u0E12\u0E19\u0E32) \u0E42\u0E14\u0E22\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02",
+      unitLabel: "\u0E40\u0E17\u0E48\u0E32",
+      build: ({ voltage, lightNm }) => {
+        const { speed, wavelength } = acceleratedElectron(voltage);
+        const lightWavelength = lightNm * 1e-9;
+        const ratio = lightWavelength / wavelength;
+        const voltageLatex = qty(voltage, 3, "\\text{V}");
+        return {
+          stemTh: `\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E43\u0E19\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E08\u0E38\u0E25\u0E17\u0E23\u0E23\u0E28\u0E19\u0E4C\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E16\u0E39\u0E01\u0E40\u0E23\u0E48\u0E07\u0E08\u0E32\u0E01\u0E2B\u0E22\u0E38\u0E14\u0E19\u0E34\u0E48\u0E07\u0E14\u0E49\u0E27\u0E22\u0E04\u0E27\u0E32\u0E21\u0E15\u0E48\u0E32\u0E07\u0E28\u0E31\u0E01\u0E22\u0E4C ${voltage / 1e3} kV (${formatSignificant(voltage, 3)} V) \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E41\u0E2A\u0E07\u0E17\u0E35\u0E48\u0E15\u0E32\u0E21\u0E2D\u0E07\u0E40\u0E2B\u0E47\u0E19\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E40\u0E1B\u0E23\u0E35\u0E22\u0E1A\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E04\u0E37\u0E2D ${lightNm} nm \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E41\u0E2A\u0E07\u0E22\u0E32\u0E27\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E35\u0E48\u0E40\u0E17\u0E48\u0E32\u0E02\u0E2D\u0E07\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19`,
+          expected: ratio,
+          decimals: 3,
+          solution: {
+            given: [`V = ${voltageLatex}`, `\\lambda_{L} = ${lightNm}\\ \\text{nm}`, `m_e = ${ELECTRON_LATEX},\\ e = ${qty(ELEMENTARY_CHARGE, 4, "\\text{C}")},\\ h = ${H_LATEX}`],
+            steps: [
+              ...acceleratedElectronSteps(voltage, voltageLatex),
+              { labelTh: "\u0E1C\u0E25\u0E01\u0E32\u0E23\u0E04\u0E33\u0E19\u0E27\u0E13\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19", latex: `\\lambda_e = ${qty(wavelength, 3, "\\text{m}")}` },
+              { labelTh: "\u0E40\u0E1B\u0E23\u0E35\u0E22\u0E1A\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E01\u0E31\u0E1A\u0E41\u0E2A\u0E07 (\u03BB_L \u0E04\u0E37\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E41\u0E2A\u0E07)", latex: `\\dfrac{\\lambda_{L}}{\\lambda_e} =\\dfrac{${formatLatexSignificant(lightWavelength, 3)}}{${formatLatexSignificant(wavelength, 3)}} \\approx ${formatLatexSignificant(ratio, 3)}` }
+            ],
+            answerLatex: `\\dfrac{\\lambda_{L}}{\\lambda_e} \\approx ${formatLatexSignificant(ratio, 3)}`,
+            notes: [
+              { kind: "info", textTh: `\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E04\u0E37\u0E2D v \u2248 ${formatSignificant(speed, 3)} m/s` },
+              describeApproximation(assessNonRelativisticApproximation(speed)),
+              { kind: "info", textTh: "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E31\u0E49\u0E19\u0E01\u0E27\u0E48\u0E32\u0E21\u0E32\u0E01 \u0E08\u0E36\u0E07\u0E41\u0E22\u0E01\u0E23\u0E32\u0E22\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14\u0E17\u0E35\u0E48\u0E40\u0E25\u0E47\u0E01\u0E01\u0E27\u0E48\u0E32\u0E41\u0E2A\u0E07\u0E17\u0E35\u0E48\u0E15\u0E32\u0E21\u0E2D\u0E07\u0E40\u0E2B\u0E47\u0E19\u0E44\u0E14\u0E49" }
+            ]
+          }
+        };
+      }
+    })
+  ]);
+  var TEMPLATE_BY_ID = new Map(TEMPLATES.map((template) => [template.id, template]));
+  var STUDENT_STRIDES = Object.freeze([1, 2, 3, 5]);
+  var PRACTICE_TEMPLATE_IDS = Object.freeze(TEMPLATES.map((template) => template.id));
+  var STANDARD_ANSWERS = /* @__PURE__ */ new Map();
+  function standardAnswerOf(template) {
+    if (!STANDARD_ANSWERS.has(template.id)) {
+      STANDARD_ANSWERS.set(template.id, template.build({ ...template.standard }).expected);
+    }
+    return STANDARD_ANSWERS.get(template.id);
+  }
+  function acceptsStandardAnswer(template, params) {
+    if (template.keepStandardAnswer) return false;
+    return isWithinRelativeTolerance(standardAnswerOf(template), template.build(params).expected, APP_CONFIG.numericAnswerTolerance);
+  }
+  function generateRandomParams(template, studentNumber, seed) {
+    const keys = Object.keys(template.grid);
+    const retries = ASSESSMENT_SETTINGS.maxGenerationRetries;
+    for (let attempt = 0; attempt <= retries; attempt += 1) {
+      const random = createSeededRandom2(hashSeed(seed, template.id, attempt));
+      const params = {};
+      keys.forEach((key, k) => {
+        const values = template.grid[key];
+        const base = randomIndex(random, values.length);
+        params[key] = values[(base + studentNumber * STUDENT_STRIDES[k]) % values.length];
+      });
+      if (template.check(params) && !acceptsStandardAnswer(template, params)) return params;
+    }
+    throw new QuestionGenerationError(template.id, retries);
+  }
+  function acceptedRangeText(expected, tolerance, unitLabel) {
+    const low = formatSignificant(expected * (1 - tolerance), 3);
+    const high = formatSignificant(expected * (1 + tolerance), 3);
+    return `${low} \u2013 ${high} ${unitLabel}`;
+  }
+  function buildQuestion(templateId, { mode, studentNumber, seed } = {}) {
+    const template = TEMPLATE_BY_ID.get(templateId);
+    if (!template) throw new RangeError(`Unknown question template: "${templateId}"`);
+    if (mode !== "standard" && mode !== "random") {
+      throw new RangeError(`mode must be "standard" or "random" (received: ${String(mode)})`);
+    }
+    if (mode === "random") {
+      const { min, max } = ASSESSMENT_SETTINGS.studentNumberRange;
+      if (!Number.isInteger(studentNumber) || studentNumber < min || studentNumber > max) {
+        throw new RangeError(`studentNumber must be an integer from ${min} to ${max} (received: ${String(studentNumber)})`);
+      }
+      if (!Number.isInteger(seed)) throw new TypeError(`seed must be an integer (received: ${String(seed)})`);
+    }
+    const base = {
+      id: template.id,
+      category: template.category,
+      kind: template.kind,
+      type: template.type,
+      part: template.part,
+      mode
+    };
+    if (template.type === "choice") {
+      const options = mode === "random" ? seededShuffle(template.options, createSeededRandom2(hashSeed(seed, template.id, "options"))) : [...template.options];
+      return Object.freeze({
+        ...base,
+        provenanceTh: template.provenanceTh,
+        stemTh: template.stemTh,
+        options: Object.freeze(options.map((option) => Object.freeze({ ...option }))),
+        correctOptionId: template.correctOptionId,
+        explanationTh: template.explanationTh,
+        params: Object.freeze({})
+      });
+    }
+    const params = mode === "standard" ? { ...template.standard } : generateRandomParams(template, studentNumber, seed);
+    const built = template.build(params);
+    const tolerance = APP_CONFIG.numericAnswerTolerance;
+    const decimals = built.decimals;
+    return Object.freeze({
+      ...base,
+      provenanceTh: template.provenanceTh({ mode }),
+      stemTh: built.stemTh,
+      unitLabel: template.unitLabel,
+      expected: built.expected,
+      tolerance,
+      expectedText: built.expectedText ?? `${formatSignificant(built.expected, decimals)} ${template.unitLabel}`,
+      acceptedRangeText: acceptedRangeText(built.expected, tolerance, template.unitLabel),
+      solution: Object.freeze(built.solution),
+      params: Object.freeze({ ...params })
+    });
+  }
+  function buildPracticePaper(context) {
+    return PRACTICE_TEMPLATE_IDS.map((id) => buildQuestion(id, context));
+  }
+  function buildExamPaper({ studentNumber, seed }) {
+    const concept = TEMPLATES.filter((template) => template.kind === "concept").map((template) => template.id);
+    const calculation = TEMPLATES.filter((template) => template.kind === "calculation").map((template) => template.id);
+    const pick = (pool, label, count) => seededShuffle(pool, createSeededRandom2(hashSeed(seed, "exam", label))).slice(0, count);
+    const ids = [
+      ...pick(concept, "concept", ASSESSMENT_SETTINGS.examConceptQuestions),
+      ...pick(calculation, "calculation", ASSESSMENT_SETTINGS.examCalculationQuestions)
+    ];
+    return ids.map((id) => buildQuestion(id, { mode: "random", studentNumber, seed }));
+  }
+
+  // src/application/assessment-rules.js
+  var THAI_DIGIT_ZERO2 = 3664;
+  function formatAttemptCode(seed) {
+    return seed.toString(16).toUpperCase().padStart(8, "0");
+  }
+  function toAsciiDigits(text) {
+    let out = "";
+    for (const ch of text) {
+      const code = ch.codePointAt(0);
+      out += code >= THAI_DIGIT_ZERO2 && code <= THAI_DIGIT_ZERO2 + 9 ? String(code - THAI_DIGIT_ZERO2) : ch;
+    }
+    return out;
+  }
+  function validateStudentNumber(raw) {
+    const { min, max } = ASSESSMENT_SETTINGS.studentNumberRange;
+    const rangeMessage = `\u0E40\u0E25\u0E02\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E08\u0E33\u0E19\u0E27\u0E19\u0E40\u0E15\u0E47\u0E21\u0E15\u0E31\u0E49\u0E07\u0E41\u0E15\u0E48 ${min} \u0E16\u0E36\u0E07 ${max}`;
+    let value;
+    if (typeof raw === "number") {
+      value = raw;
+    } else if (typeof raw === "string") {
+      const text = toAsciiDigits(raw.trim());
+      if (text === "") return { ok: false, messageTh: `\u0E01\u0E23\u0E38\u0E13\u0E32\u0E23\u0E30\u0E1A\u0E38\u0E40\u0E25\u0E02\u0E17\u0E35\u0E48 (${min}\u2013${max})` };
+      if (!/^\d{1,3}$/.test(text)) return { ok: false, messageTh: rangeMessage };
+      value = Number(text);
+    } else {
+      return { ok: false, messageTh: `\u0E01\u0E23\u0E38\u0E13\u0E32\u0E23\u0E30\u0E1A\u0E38\u0E40\u0E25\u0E02\u0E17\u0E35\u0E48 (${min}\u2013${max})` };
+    }
+    if (!Number.isInteger(value) || value < min || value > max) {
+      return { ok: false, messageTh: rangeMessage };
+    }
+    return { ok: true, value };
+  }
+  function validateFullName(raw) {
+    const { min, max } = ASSESSMENT_SETTINGS.fullNameLength;
+    if (typeof raw !== "string" || raw.trim() === "") {
+      return { ok: false, messageTh: "\u0E01\u0E23\u0E38\u0E13\u0E32\u0E23\u0E30\u0E1A\u0E38\u0E0A\u0E37\u0E48\u0E2D-\u0E19\u0E32\u0E21\u0E2A\u0E01\u0E38\u0E25" };
+    }
+    const value = raw.trim().replace(/\s+/gu, " ");
+    if (value.length < min || value.length > max) {
+      return { ok: false, messageTh: `\u0E0A\u0E37\u0E48\u0E2D-\u0E19\u0E32\u0E21\u0E2A\u0E01\u0E38\u0E25\u0E15\u0E49\u0E2D\u0E07\u0E22\u0E32\u0E27 ${min}\u2013${max} \u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23` };
+    }
+    if (!/^[\p{L}\p{M} .'-]+$/u.test(value)) {
+      return { ok: false, messageTh: "\u0E0A\u0E37\u0E48\u0E2D-\u0E19\u0E32\u0E21\u0E2A\u0E01\u0E38\u0E25\u0E43\u0E0A\u0E49\u0E44\u0E14\u0E49\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23 \u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07 \u0E08\u0E38\u0E14 \u0E02\u0E35\u0E14\u0E01\u0E25\u0E32\u0E07 \u0E41\u0E25\u0E30\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2B\u0E21\u0E32\u0E22\u0E2D\u0E31\u0E0D\u0E1B\u0E23\u0E30\u0E01\u0E32\u0E28\u0E40\u0E14\u0E35\u0E48\u0E22\u0E27" };
+    }
+    return { ok: true, value };
+  }
+  function validateClassroom(raw) {
+    const { min, max } = ASSESSMENT_SETTINGS.classroomLength;
+    if (typeof raw !== "string" || raw.trim() === "") {
+      return { ok: false, messageTh: "\u0E01\u0E23\u0E38\u0E13\u0E32\u0E23\u0E30\u0E1A\u0E38\u0E0A\u0E31\u0E49\u0E19/\u0E2B\u0E49\u0E2D\u0E07 \u0E40\u0E0A\u0E48\u0E19 \u0E21.6/1" };
+    }
+    const value = raw.trim().replace(/\s+/gu, " ");
+    if (value.length < min || value.length > max) {
+      return { ok: false, messageTh: `\u0E0A\u0E31\u0E49\u0E19/\u0E2B\u0E49\u0E2D\u0E07\u0E15\u0E49\u0E2D\u0E07\u0E22\u0E32\u0E27 ${min}\u2013${max} \u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23` };
+    }
+    if (!/^[\p{L}\p{M}\p{N} ./-]+$/u.test(value)) {
+      return { ok: false, messageTh: "\u0E0A\u0E31\u0E49\u0E19/\u0E2B\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49\u0E44\u0E14\u0E49\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23 \u0E15\u0E31\u0E27\u0E40\u0E25\u0E02 \u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07 \u0E08\u0E38\u0E14 \u0E02\u0E35\u0E14\u0E40\u0E09\u0E35\u0E22\u0E07 \u0E41\u0E25\u0E30\u0E02\u0E35\u0E14\u0E01\u0E25\u0E32\u0E07" };
+    }
+    return { ok: true, value };
+  }
+  function validateLearner(input = {}) {
+    const name = validateFullName(input.fullName);
+    const classroom = validateClassroom(input.classroom);
+    const number = validateStudentNumber(input.studentNumber);
+    if (name.ok && classroom.ok && number.ok) {
+      return { ok: true, value: { fullName: name.value, classroom: classroom.value, studentNumber: number.value } };
+    }
+    const errors = {};
+    if (!name.ok) errors.fullName = name.messageTh;
+    if (!classroom.ok) errors.classroom = classroom.messageTh;
+    if (!number.ok) errors.studentNumber = number.messageTh;
+    return { ok: false, errors };
+  }
+  var NUMERIC_FORMAT_HELP = "\u0E1B\u0E49\u0E2D\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02 \u0E40\u0E0A\u0E48\u0E19 0.167 \u0E2B\u0E23\u0E37\u0E2D 7.94e-15 \u0E2B\u0E23\u0E37\u0E2D 7.94\xD710^-15 (\u0E43\u0E0A\u0E49\u0E08\u0E38\u0E14\u0E40\u0E1B\u0E47\u0E19\u0E08\u0E38\u0E14\u0E17\u0E28\u0E19\u0E34\u0E22\u0E21 \u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E2A\u0E48\u0E2B\u0E19\u0E48\u0E27\u0E22)";
+  function gradeAnswer(question, rawAnswer) {
+    if (typeof rawAnswer !== "string" || rawAnswer.trim() === "") {
+      return { status: "blank", isCorrect: false, messageTh: "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E1A" };
+    }
+    if (rawAnswer.length > ASSESSMENT_SETTINGS.maxAnswerLength) {
+      return { status: "invalid", isCorrect: false, messageTh: "\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E22\u0E32\u0E27\u0E40\u0E01\u0E34\u0E19\u0E44\u0E1B" };
+    }
+    if (question.type === "choice") {
+      const known = question.options.some((option) => option.id === rawAnswer);
+      if (!known) return { status: "invalid", isCorrect: false, messageTh: "\u0E15\u0E31\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E17\u0E35\u0E48\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07" };
+      const isCorrect2 = rawAnswer === question.correctOptionId;
+      return { status: isCorrect2 ? "correct" : "incorrect", isCorrect: isCorrect2 };
+    }
+    const parsed = parseNumericAnswer(rawAnswer);
+    if (!parsed.ok) {
+      return {
+        status: "invalid",
+        isCorrect: false,
+        messageTh: parsed.reason === "range" ? "\u0E04\u0E48\u0E32\u0E19\u0E35\u0E49\u0E43\u0E2B\u0E0D\u0E48\u0E2B\u0E23\u0E37\u0E2D\u0E40\u0E25\u0E47\u0E01\u0E40\u0E01\u0E34\u0E19\u0E44\u0E1B \u0E2B\u0E23\u0E37\u0E2D\u0E2B\u0E32\u0E23\u0E14\u0E49\u0E27\u0E22\u0E28\u0E39\u0E19\u0E22\u0E4C" : NUMERIC_FORMAT_HELP
+      };
+    }
+    const isCorrect = isWithinRelativeTolerance(parsed.value, question.expected, question.tolerance);
+    return { status: isCorrect ? "correct" : "incorrect", isCorrect, value: parsed.value };
+  }
+  function scorePaper(questions, answers) {
+    const perQuestion = APP_CONFIG.exam.scorePerQuestion;
+    const items = questions.map((question) => {
+      const graded = gradeAnswer(question, answers[question.id]);
+      return {
+        questionId: question.id,
+        status: graded.status,
+        isCorrect: graded.isCorrect,
+        score: graded.isCorrect ? perQuestion : 0,
+        maxScore: perQuestion
+      };
+    });
+    const score = items.reduce((sum, item) => sum + item.score, 0);
+    const maxScore = items.length * perQuestion;
+    return {
+      items,
+      score,
+      maxScore,
+      correctCount: items.filter((item) => item.isCorrect).length,
+      percent: maxScore === 0 ? 0 : score / maxScore * 100,
+      passed: score >= APP_CONFIG.exam.passingScore
+    };
+  }
+
+  // src/application/practice-session.js
+  var PracticeSession = class {
+    /**
+     * @param {{ mode?: 'standard'|'random', studentNumber?: unknown, seed?: number }} [options]
+     *   Random mode needs a valid student number (1–40) and an integer seed.
+     * @throws {RangeError|TypeError} For an unknown mode, a bad student number or a missing seed.
+     * @throws {import('./assessment-bank.js').QuestionGenerationError} When a question cannot be generated safely.
+     */
+    constructor({ mode = "standard", studentNumber, seed } = {}) {
+      if (mode !== "standard" && mode !== "random") {
+        throw new RangeError(`mode must be "standard" or "random" (received: ${String(mode)})`);
+      }
+      this.mode = mode;
+      this.studentNumber = null;
+      this.seed = null;
+      if (mode === "random") {
+        const checked = validateStudentNumber(studentNumber);
+        if (!checked.ok) throw new RangeError(checked.messageTh);
+        if (!Number.isInteger(seed)) throw new TypeError("seed must be an integer in random mode");
+        this.studentNumber = checked.value;
+        this.seed = seed;
+      }
+      this.questions = Object.freeze(
+        buildPracticePaper(mode === "random" ? { mode, studentNumber: this.studentNumber, seed } : { mode })
+      );
+      this.results = /* @__PURE__ */ new Map();
+    }
+    /**
+     * @param {string} questionId
+     * @returns {Readonly<object>}
+     * @throws {RangeError} For an unknown id.
+     */
+    getQuestion(questionId) {
+      const question = this.questions.find((item) => item.id === questionId);
+      if (!question) throw new RangeError(`Unknown question: "${questionId}"`);
+      return question;
+    }
+    /**
+     * Check an answer. A blank or unreadable answer is returned as such and is NOT recorded, so a typo
+     * never counts as a wrong attempt.
+     * @param {string} questionId
+     * @param {string} rawAnswer
+     * @returns {ReturnType<typeof gradeAnswer>}
+     */
+    check(questionId, rawAnswer) {
+      const question = this.getQuestion(questionId);
+      const graded = gradeAnswer(question, rawAnswer);
+      if (graded.status === "correct" || graded.status === "incorrect") {
+        this.results.set(questionId, { status: graded.status, answer: rawAnswer });
+      }
+      return graded;
+    }
+    /** Forget the result of one question so it can be answered again (the numbers stay the same). */
+    retry(questionId) {
+      this.getQuestion(questionId);
+      this.results.delete(questionId);
+    }
+    /**
+     * @param {string} questionId
+     * @returns {{ status: QuestionStatus, answer: string }}
+     */
+    getState(questionId) {
+      this.getQuestion(questionId);
+      const result = this.results.get(questionId);
+      return result ? { status: result.status, answer: result.answer } : { status: "unanswered", answer: "" };
+    }
+    /**
+     * @returns {{ total: number, answered: number, correct: number,
+     *             categories: { id: string, shortTh: string, titleTh: string, total: number, answered: number, correct: number }[] }}
+     */
+    getProgress() {
+      const categories = QUESTION_CATEGORIES.map((category) => {
+        const members = this.questions.filter((question) => question.category === category.id);
+        const answered = members.filter((question) => this.results.has(question.id)).length;
+        const correct = members.filter((question) => this.results.get(question.id)?.status === "correct").length;
+        return { ...category, total: members.length, answered, correct };
+      });
+      return {
+        total: this.questions.length,
+        answered: categories.reduce((sum, item) => sum + item.answered, 0),
+        correct: categories.reduce((sum, item) => sum + item.correct, 0),
+        categories
+      };
+    }
+  };
+
+  // src/adapters/ui/assessment-view.js
+  var OPTION_LETTERS = Object.freeze(["\u0E01", "\u0E02", "\u0E04", "\u0E07"]);
+  var NOTE_STYLES3 = Object.freeze({
+    info: { box: "bg-sky-50 border-sky-200 text-sky-900", icon: "fa-solid fa-circle-info text-sky-600" },
+    warning: { box: "bg-amber-50 border-amber-300 text-amber-900", icon: "fa-solid fa-triangle-exclamation text-amber-600" }
+  });
+  function el2(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== void 0) node.textContent = text;
+    return node;
+  }
+  function icon(classes) {
+    const node = el2("i", classes);
+    node.setAttribute("aria-hidden", "true");
+    return node;
+  }
+  function createAttemptSeed() {
+    const cryptoApi = globalThis.crypto;
+    if (cryptoApi && typeof cryptoApi.getRandomValues === "function") {
+      return cryptoApi.getRandomValues(new Uint32Array(1))[0];
+    }
+    return Math.floor(Math.random() * 4294967296) >>> 0;
+  }
+  function renderMath(container) {
+    KaTeXAdapter.renderAllMath(container);
+  }
+  function categoryLabel(question) {
+    const category = QUESTION_CATEGORIES.find((item) => item.id === question.category);
+    return category ? category.shortTh : question.category;
+  }
+  function createQuestionForm(question, { idPrefix, number, value = "", disabled = false, onChange, onEnter }) {
+    const root = el2("div", "space-y-3");
+    const heading = el2("h4", "text-base md:text-lg font-bold text-slate-900 focus:outline-none", `\u0E02\u0E49\u0E2D ${number}`);
+    heading.id = `${idPrefix}-heading`;
+    heading.tabIndex = -1;
+    const chips = el2("div", "flex flex-wrap items-center gap-1.5");
+    chips.append(
+      el2("span", "text-[11px] font-bold bg-indigo-100 text-indigo-900 border border-indigo-300 rounded-full px-2 py-0.5", categoryLabel(question)),
+      el2("span", "text-[11px] font-bold bg-cyan-100 text-cyan-900 border border-cyan-300 rounded-full px-2 py-0.5", PART_LABELS[question.part]),
+      el2(
+        "span",
+        "text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-300 rounded-full px-2 py-0.5",
+        question.type === "choice" ? "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A" : "\u0E04\u0E33\u0E19\u0E27\u0E13"
+      )
+    );
+    const headRow = el2("div", "flex flex-wrap items-center justify-between gap-2");
+    headRow.append(heading, chips);
+    const provenance = el2("p", "text-[11px] text-slate-600 leading-relaxed", `\u0E17\u0E35\u0E48\u0E21\u0E32: ${question.provenanceTh}`);
+    const stem = el2("p", "text-sm md:text-base text-slate-900 leading-relaxed", question.stemTh);
+    stem.id = `${idPrefix}-stem`;
+    root.append(headRow, provenance, stem);
+    const error = el2("p", "hidden text-xs font-bold text-red-700 flex items-start gap-1");
+    error.id = `${idPrefix}-error`;
+    error.setAttribute("role", "alert");
+    let getValue;
+    let setValue;
+    let setDisabled;
+    let focus;
+    if (question.type === "choice") {
+      const fieldset = el2("fieldset", "space-y-2");
+      fieldset.setAttribute("aria-describedby", stem.id);
+      fieldset.append(el2("legend", "sr-only", `\u0E02\u0E49\u0E2D ${number} \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E02\u0E49\u0E2D\u0E40\u0E14\u0E35\u0E22\u0E27`));
+      const radios = [];
+      question.options.forEach((option, index) => {
+        const label = el2(
+          "label",
+          "flex items-start gap-3 rounded-xl border border-slate-300 bg-white px-3 py-2.5 min-h-[44px] cursor-pointer hover:bg-slate-50 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 has-[:disabled]:cursor-default"
+        );
+        const radio = el2("input", "mt-1 h-5 w-5 shrink-0 accent-blue-600");
+        radio.type = "radio";
+        radio.name = `${idPrefix}-choice`;
+        radio.value = option.id;
+        radio.id = `${idPrefix}-option-${option.id}`;
+        radio.addEventListener("change", () => {
+          error.classList.add("hidden");
+          if (onChange) onChange(option.id);
+        });
+        radios.push(radio);
+        label.append(
+          radio,
+          el2("span", "font-bold text-slate-700 shrink-0", `${OPTION_LETTERS[index]}.`),
+          el2("span", "text-sm md:text-base text-slate-900 leading-relaxed min-w-0", option.textTh)
+        );
+        fieldset.append(label);
+      });
+      root.append(fieldset);
+      getValue = () => radios.find((radio) => radio.checked)?.value ?? "";
+      setValue = (next) => radios.forEach((radio) => {
+        radio.checked = radio.value === next;
+      });
+      setDisabled = (state) => radios.forEach((radio) => {
+        radio.disabled = state;
+      });
+      focus = () => (radios.find((radio) => radio.checked) ?? radios[0]).focus();
+    } else {
+      const field = el2("div", "space-y-1.5");
+      const label = el2("label", "text-sm font-bold text-slate-800", "\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13");
+      label.htmlFor = `${idPrefix}-answer`;
+      const row = el2("div", "flex items-center gap-2 flex-wrap");
+      const input = el2(
+        "input",
+        "w-full max-w-xs rounded-lg border-2 border-slate-300 bg-white px-3 py-2 min-h-[44px] font-mono text-base text-slate-900 focus:border-blue-600 disabled:bg-slate-100"
+      );
+      input.type = "text";
+      input.id = `${idPrefix}-answer`;
+      input.inputMode = "decimal";
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.setAttribute("autocapitalize", "off");
+      input.maxLength = ASSESSMENT_SETTINGS.maxAnswerLength;
+      input.setAttribute("aria-describedby", `${idPrefix}-hint ${error.id}`);
+      input.addEventListener("input", () => {
+        error.classList.add("hidden");
+        if (onChange) onChange(input.value);
+      });
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && onEnter) {
+          event.preventDefault();
+          onEnter();
+        }
+      });
+      const unit = el2("span", "font-mono font-bold text-slate-800", question.unitLabel);
+      unit.id = `${idPrefix}-unit`;
+      row.append(input, unit);
+      const hint = el2(
+        "p",
+        "text-xs text-slate-600 leading-relaxed",
+        `\u0E15\u0E2D\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\u0E43\u0E19\u0E2B\u0E19\u0E48\u0E27\u0E22 ${question.unitLabel} \u0E43\u0E0A\u0E49\u0E08\u0E38\u0E14\u0E40\u0E1B\u0E47\u0E19\u0E08\u0E38\u0E14\u0E17\u0E28\u0E19\u0E34\u0E22\u0E21 \u0E40\u0E0A\u0E48\u0E19 0.167 \u0E2B\u0E23\u0E37\u0E2D 7.94e-15 \u0E2B\u0E23\u0E37\u0E2D 7.94\xD710^-15 (\u0E22\u0E2D\u0E21\u0E23\u0E31\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E04\u0E25\u0E32\u0E14\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E21\u0E48\u0E40\u0E01\u0E34\u0E19 \xB1${Math.round(question.tolerance * 100)}% \u0E08\u0E32\u0E01\u0E04\u0E48\u0E32\u0E17\u0E35\u0E48\u0E04\u0E33\u0E19\u0E27\u0E13\u0E44\u0E14\u0E49)`
+      );
+      hint.id = `${idPrefix}-hint`;
+      field.append(label, row, hint);
+      root.append(field);
+      getValue = () => input.value;
+      setValue = (next) => {
+        input.value = next;
+      };
+      setDisabled = (state) => {
+        input.disabled = state;
+      };
+      focus = () => input.focus();
+    }
+    root.append(error);
+    setValue(value);
+    setDisabled(disabled);
+    const showError = (message) => {
+      error.replaceChildren(icon("fa-solid fa-circle-exclamation mt-0.5"), el2("span", "", message));
+      error.classList.remove("hidden");
+    };
+    const clearError = () => error.classList.add("hidden");
+    return { root, heading, getValue, setValue, setDisabled, showError, clearError, focus };
+  }
+  function noteBox(note) {
+    const style = NOTE_STYLES3[note.kind] ?? NOTE_STYLES3.info;
+    const box = el2("div", `flex items-start gap-2 rounded-xl border px-3 py-2 text-xs leading-relaxed ${style.box}`);
+    box.append(icon(`${style.icon} mt-0.5`), el2("span", "", note.textTh));
+    return box;
+  }
+  function createSolution(question) {
+    const box = el2("div", "space-y-3");
+    if (question.type === "choice") {
+      const position = question.options.findIndex((option) => option.id === question.correctOptionId);
+      const correct = question.options[position];
+      const answer2 = el2("div", "rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-2");
+      answer2.append(
+        el2("div", "text-xs font-bold text-emerald-800", "\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07"),
+        el2("div", "text-sm text-emerald-950", `${OPTION_LETTERS[position]}. ${correct.textTh}`)
+      );
+      const why = el2("div", "rounded-xl bg-slate-50 border border-slate-200 px-4 py-2");
+      why.append(el2("div", "text-xs font-bold text-slate-600", "\u0E40\u0E2B\u0E15\u0E38\u0E1C\u0E25"), el2("p", "text-sm text-slate-900 leading-relaxed", question.explanationTh));
+      box.append(answer2, why);
+      return box;
+    }
+    const { solution } = question;
+    const given = el2("ul", "flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-800");
+    solution.given.forEach((latex) => given.append(el2("li", "", `\\(${latex}\\)`)));
+    const givenBlock = el2("div", "space-y-1");
+    givenBlock.append(el2("div", "text-xs font-bold text-slate-500 uppercase tracking-wide", "\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E43\u0E2B\u0E49"), given);
+    const steps = el2("ol", "space-y-2");
+    solution.steps.forEach((step, index) => {
+      const item = el2("li", "rounded-xl bg-slate-50 border border-slate-200 px-3 py-2");
+      item.append(
+        el2("div", "text-xs font-bold text-slate-600", `${index + 1}. ${step.labelTh}`),
+        el2("div", "text-sm text-slate-900 overflow-x-auto", `\\[${step.latex}\\]`)
+      );
+      steps.append(item);
+    });
+    const answer = el2("div", "rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-2");
+    answer.append(
+      el2("div", "text-xs font-bold text-emerald-800", "\u0E04\u0E33\u0E15\u0E2D\u0E1A"),
+      el2("div", "text-sm text-emerald-950 overflow-x-auto", `\\[${solution.answerLatex}\\]`),
+      el2("div", "text-xs text-emerald-900", `\u0E04\u0E48\u0E32\u0E17\u0E35\u0E48\u0E22\u0E2D\u0E21\u0E23\u0E31\u0E1A (\xB1${Math.round(question.tolerance * 100)}%): ${question.acceptedRangeText}`)
+    );
+    box.append(givenBlock, steps, answer, ...solution.notes.map(noteBox));
+    return box;
+  }
+  function correctAnswerText(question) {
+    if (question.type === "choice") {
+      const position = question.options.findIndex((option) => option.id === question.correctOptionId);
+      return `${OPTION_LETTERS[position]}.`;
+    }
+    return question.expectedText;
+  }
+
+  // src/adapters/ui/practice-ui.js
+  var CHIP_BASE = "relative min-w-[44px] min-h-[44px] px-2 rounded-lg border-2 text-sm font-bold flex items-center justify-center gap-1 cursor-pointer transition";
+  var CHIP_STATE = Object.freeze({
+    unanswered: "bg-white border-slate-300 text-slate-800 hover:bg-slate-50",
+    correct: "bg-emerald-100 border-emerald-600 text-emerald-950",
+    incorrect: "bg-rose-100 border-rose-600 text-rose-950"
+  });
+  var CHIP_CURRENT = "ring-2 ring-offset-2 ring-blue-600";
+  var STATUS_TEXT = Object.freeze({ unanswered: "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E1A", correct: "\u0E15\u0E2D\u0E1A\u0E16\u0E39\u0E01", incorrect: "\u0E15\u0E2D\u0E1A\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01" });
+  var BUTTON_PRIMARY = "min-h-[44px] px-5 py-2 rounded-lg text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 border border-blue-700 cursor-pointer flex items-center justify-center gap-1.5";
+  var BUTTON_SECONDARY = "min-h-[44px] px-5 py-2 rounded-lg text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed";
+  var PracticeUIAdapter = class {
+    /**
+     * Wire PRA01 if its markup is present.
+     * @param {Document} [root=document]
+     * @returns {{ getSession: () => PracticeSession | null } | null} null when `#practice-setup` is absent.
+     */
+    static init(root = document) {
+      const host = root.getElementById("sec-practice");
+      const setup = host?.querySelector("#practice-setup");
+      if (!host || !setup) return null;
+      const q = (selector) => {
+        const node = host.querySelector(selector);
+        if (!node) throw new Error(`PracticeUIAdapter: missing ${selector}`);
+        return node;
+      };
+      const workspace = q("#practice-workspace");
+      const modeRadios = [...host.querySelectorAll('input[name="practice-mode"]')];
+      const numberField = q("#practice-number-field");
+      const numberInput = q("#practice-number");
+      const numberError = q("#practice-number-error");
+      const startButton = q("#practice-start");
+      const scoreText = q("#practice-score");
+      const modeLabel = q("#practice-mode-label");
+      const newSetButton = q("#practice-new-set");
+      const changeButton = q("#practice-change");
+      const navigator = q("#practice-navigator");
+      const panel = q("#practice-question");
+      const liveStatus = q("#practice-status");
+      let session = null;
+      let index = 0;
+      let form = null;
+      const selectedMode = () => modeRadios.find((radio) => radio.checked)?.value ?? "standard";
+      const syncModeFields = () => {
+        numberField.classList.toggle("hidden", selectedMode() !== "random");
+        numberError.classList.add("hidden");
+      };
+      modeRadios.forEach((radio) => radio.addEventListener("change", syncModeFields));
+      numberInput.addEventListener("input", () => numberError.classList.add("hidden"));
+      numberInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          start();
+        }
+      });
+      syncModeFields();
+      function announce(message) {
+        liveStatus.textContent = message;
+      }
+      function updateSummary() {
+        const progress = session.getProgress();
+        scoreText.textContent = `\u0E15\u0E2D\u0E1A\u0E16\u0E39\u0E01 ${progress.correct} \u0E08\u0E32\u0E01 ${progress.total} \u0E02\u0E49\u0E2D (\u0E15\u0E2D\u0E1A\u0E41\u0E25\u0E49\u0E27 ${progress.answered} \u0E02\u0E49\u0E2D)`;
+        const base = session.mode === "random" ? `\u0E42\u0E2B\u0E21\u0E14\u0E2A\u0E38\u0E48\u0E21\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02 \xB7 \u0E40\u0E25\u0E02\u0E17\u0E35\u0E48 ${session.studentNumber} \xB7 \u0E23\u0E2B\u0E31\u0E2A\u0E0A\u0E38\u0E14 ${formatAttemptCode(session.seed)}` : "\u0E42\u0E2B\u0E21\u0E14\u0E21\u0E32\u0E15\u0E23\u0E10\u0E32\u0E19 \xB7 \u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\u0E15\u0E32\u0E21\u0E15\u0E33\u0E23\u0E32\u0E41\u0E25\u0E30\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E43\u0E19\u0E1A\u0E17\u0E40\u0E23\u0E35\u0E22\u0E19";
+        modeLabel.textContent = base;
+        newSetButton.classList.toggle("hidden", session.mode !== "random");
+      }
+      function renderNavigator() {
+        const progress = session.getProgress();
+        const groups = QUESTION_CATEGORIES.map((category) => {
+          const info = progress.categories.find((item) => item.id === category.id);
+          const group = el2("div", "space-y-1.5");
+          group.setAttribute("role", "group");
+          group.setAttribute("aria-label", category.titleTh);
+          group.append(
+            el2("div", "text-xs font-bold text-slate-700", `${category.titleTh} (\u0E15\u0E2D\u0E1A\u0E16\u0E39\u0E01 ${info.correct}/${info.total})`)
+          );
+          const chips = el2("div", "flex flex-wrap gap-2");
+          session.questions.forEach((question, position) => {
+            if (question.category !== category.id) return;
+            const state = session.getState(question.id).status;
+            const chip = el2("button", `${CHIP_BASE} ${CHIP_STATE[state]} ${position === index ? CHIP_CURRENT : ""}`);
+            chip.type = "button";
+            chip.dataset.questionId = question.id;
+            chip.dataset.state = state;
+            chip.setAttribute("aria-label", `\u0E02\u0E49\u0E2D ${position + 1} ${STATUS_TEXT[state]}`);
+            if (position === index) chip.setAttribute("aria-current", "step");
+            chip.append(el2("span", "", String(position + 1)));
+            if (state !== "unanswered") {
+              chip.append(icon(state === "correct" ? "fa-solid fa-check text-xs" : "fa-solid fa-xmark text-xs"));
+            }
+            chip.addEventListener("click", () => goTo(position));
+            chips.append(chip);
+          });
+          group.append(chips);
+          return group;
+        });
+        navigator.replaceChildren(...groups);
+      }
+      function feedbackNode(question, graded, answer) {
+        const correct = graded.status === "correct";
+        const box = el2(
+          "div",
+          `space-y-3 rounded-2xl border-2 p-4 ${correct ? "border-emerald-500 bg-emerald-50" : "border-rose-400 bg-rose-50"}`
+        );
+        box.dataset.feedback = graded.status;
+        if (question.type === "numeric") box.dataset.expected = String(question.expected);
+        box.tabIndex = -1;
+        box.setAttribute("role", "group");
+        box.setAttribute("aria-label", `\u0E1C\u0E25\u0E01\u0E32\u0E23\u0E15\u0E23\u0E27\u0E08\u0E02\u0E49\u0E2D ${index + 1}: ${correct ? "\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07" : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07"}`);
+        const title = el2("div", `flex items-center gap-2 text-base font-extrabold ${correct ? "text-emerald-900" : "text-rose-900"}`);
+        title.append(
+          icon(correct ? "fa-solid fa-circle-check" : "fa-solid fa-circle-xmark"),
+          el2("span", "", correct ? "\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07" : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07")
+        );
+        box.append(title);
+        if (question.type === "numeric") {
+          box.append(
+            el2("p", "text-sm text-slate-900", `\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13: ${answer} ${question.unitLabel}`),
+            el2("p", "text-sm text-slate-900", `\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07: ${correctAnswerText(question)}`)
+          );
+        }
+        const details = el2("details", "rounded-xl bg-white border border-slate-200 p-3");
+        details.open = true;
+        const body = el2("div", "mt-3");
+        body.append(createSolution(question));
+        details.append(el2("summary", "cursor-pointer text-sm font-bold text-blue-700", "\u0E04\u0E33\u0E2D\u0E18\u0E34\u0E1A\u0E32\u0E22\u0E41\u0E25\u0E30\u0E27\u0E34\u0E18\u0E35\u0E04\u0E34\u0E14"), body);
+        box.append(details);
+        return box;
+      }
+      function renderQuestion({ focus = false } = {}) {
+        const question = session.questions[index];
+        const state = session.getState(question.id);
+        const answered = state.status !== "unanswered";
+        const feedbackHost = el2("div", "space-y-3");
+        form = createQuestionForm(question, {
+          idPrefix: "practice-q",
+          number: index + 1,
+          value: state.answer,
+          disabled: answered,
+          onEnter: () => check()
+        });
+        const checkButton = el2("button", BUTTON_PRIMARY);
+        checkButton.type = "button";
+        checkButton.id = "practice-check";
+        checkButton.append(icon("fa-solid fa-circle-check"), el2("span", "", "\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A"));
+        checkButton.addEventListener("click", () => check());
+        checkButton.classList.toggle("hidden", answered);
+        const retryButton = el2("button", BUTTON_SECONDARY);
+        retryButton.type = "button";
+        retryButton.id = "practice-retry";
+        retryButton.append(icon("fa-solid fa-rotate-left"), el2("span", "", "\u0E25\u0E2D\u0E07\u0E15\u0E2D\u0E1A\u0E43\u0E2B\u0E21\u0E48"));
+        retryButton.addEventListener("click", () => {
+          session.retry(question.id);
+          refresh({ focusForm: true });
+        });
+        retryButton.classList.toggle("hidden", !answered);
+        const prev = el2("button", BUTTON_SECONDARY);
+        prev.type = "button";
+        prev.id = "practice-prev";
+        prev.append(icon("fa-solid fa-chevron-left"), el2("span", "", "\u0E02\u0E49\u0E2D\u0E01\u0E48\u0E2D\u0E19\u0E2B\u0E19\u0E49\u0E32"));
+        prev.disabled = index === 0;
+        prev.addEventListener("click", () => goTo(index - 1));
+        const next = el2("button", BUTTON_SECONDARY);
+        next.type = "button";
+        next.id = "practice-next";
+        next.append(el2("span", "", "\u0E02\u0E49\u0E2D\u0E16\u0E31\u0E14\u0E44\u0E1B"), icon("fa-solid fa-chevron-right"));
+        next.disabled = index === session.questions.length - 1;
+        next.addEventListener("click", () => goTo(index + 1));
+        const actions = el2("div", "flex flex-wrap items-center gap-2");
+        actions.append(checkButton, retryButton, prev, next);
+        if (answered) {
+          feedbackHost.append(feedbackNode(question, { status: state.status }, state.answer));
+        }
+        panel.replaceChildren(form.root, actions, feedbackHost);
+        renderMath(panel);
+        if (focus) form.heading.focus();
+      }
+      function refresh({ focusForm = false, focusHeading = false } = {}) {
+        updateSummary();
+        renderNavigator();
+        renderQuestion({ focus: focusHeading });
+        if (focusForm) form.focus();
+      }
+      function goTo(position) {
+        if (position < 0 || position >= session.questions.length) return;
+        index = position;
+        refresh({ focusHeading: true });
+      }
+      function check() {
+        const question = session.questions[index];
+        if (session.getState(question.id).status !== "unanswered") return;
+        const graded = session.check(question.id, form.getValue());
+        if (graded.status === "blank") {
+          form.showError(question.type === "choice" ? "\u0E01\u0E23\u0E38\u0E13\u0E32\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E01\u0E48\u0E2D\u0E19\u0E15\u0E23\u0E27\u0E08" : "\u0E01\u0E23\u0E38\u0E13\u0E32\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E01\u0E48\u0E2D\u0E19\u0E15\u0E23\u0E27\u0E08");
+          return;
+        }
+        if (graded.status === "invalid") {
+          form.showError(graded.messageTh);
+          return;
+        }
+        refresh();
+        const progress = session.getProgress();
+        announce(`\u0E02\u0E49\u0E2D ${index + 1} ${STATUS_TEXT[graded.status]} \xB7 \u0E15\u0E2D\u0E1A\u0E16\u0E39\u0E01\u0E2A\u0E30\u0E2A\u0E21 ${progress.correct} \u0E08\u0E32\u0E01 ${progress.total} \u0E02\u0E49\u0E2D`);
+        panel.querySelector("[data-feedback]")?.focus();
+      }
+      function begin(options) {
+        try {
+          session = new PracticeSession(options);
+        } catch (err) {
+          console.error("[PracticeUIAdapter]", err);
+          numberError.textContent = err.messageTh ?? "\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E0A\u0E38\u0E14\u0E42\u0E08\u0E17\u0E22\u0E4C\u0E44\u0E14\u0E49 \u0E42\u0E1B\u0E23\u0E14\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07";
+          numberError.classList.remove("hidden");
+          return;
+        }
+        index = 0;
+        setup.classList.add("hidden");
+        workspace.classList.remove("hidden");
+        refresh({ focusHeading: true });
+        announce(`\u0E40\u0E23\u0E34\u0E48\u0E21\u0E0A\u0E38\u0E14\u0E42\u0E08\u0E17\u0E22\u0E4C ${session.questions.length} \u0E02\u0E49\u0E2D`);
+      }
+      function start() {
+        const mode = selectedMode();
+        if (mode === "random") {
+          const checked = validateStudentNumber(numberInput.value);
+          if (!checked.ok) {
+            numberError.textContent = checked.messageTh;
+            numberError.classList.remove("hidden");
+            numberInput.focus();
+            return;
+          }
+          begin({ mode, studentNumber: checked.value, seed: createAttemptSeed() });
+        } else {
+          begin({ mode });
+        }
+      }
+      startButton.addEventListener("click", start);
+      newSetButton.addEventListener("click", () => {
+        begin({ mode: "random", studentNumber: session.studentNumber, seed: createAttemptSeed() });
+      });
+      changeButton.addEventListener("click", () => {
+        workspace.classList.add("hidden");
+        setup.classList.remove("hidden");
+        announce("\u0E01\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E42\u0E2B\u0E21\u0E14");
+        (selectedMode() === "random" ? numberInput : startButton).focus();
+      });
+      return { getSession: () => session };
+    }
+  };
+
+  // src/adapters/storage/local-storage.js
+  var LocalStorageAdapter = class {
+    /**
+     * Stores the result record exactly as given. Nothing is added: the record carries its own times
+     * (startedAt / submittedAt) and assessment-session.schema.json allows no extra properties.
+     */
+    static saveExamResult(result) {
+      try {
+        const key = APP_CONFIG.storageKeys.examResult;
+        localStorage.setItem(key, JSON.stringify(result));
+        return true;
+      } catch (err) {
+        console.warn("[LocalStorageAdapter] Failed to save exam result:", err);
+        return false;
+      }
+    }
+    static loadExamResult() {
+      try {
+        const key = APP_CONFIG.storageKeys.examResult;
+        const item = localStorage.getItem(key);
+        return item ? JSON.parse(item) : null;
+      } catch (err) {
+        console.warn("[LocalStorageAdapter] Failed to load exam result:", err);
+        return null;
+      }
+    }
+    static clearExamResult() {
+      try {
+        localStorage.removeItem(APP_CONFIG.storageKeys.examResult);
+        return true;
+      } catch (err) {
+        console.warn("[LocalStorageAdapter] Failed to clear exam result:", err);
+        return false;
+      }
+    }
+    static saveExamSession(sessionData) {
+      try {
+        const key = APP_CONFIG.storageKeys.examSession;
+        localStorage.setItem(key, JSON.stringify(sessionData));
+        return true;
+      } catch (err) {
+        console.warn("[LocalStorageAdapter] Failed to save exam session:", err);
+        return false;
+      }
+    }
+    static loadExamSession() {
+      try {
+        const key = APP_CONFIG.storageKeys.examSession;
+        const item = localStorage.getItem(key);
+        return item ? JSON.parse(item) : null;
+      } catch (err) {
+        console.warn("[LocalStorageAdapter] Failed to load exam session:", err);
+        return null;
+      }
+    }
+    static clearExamSession() {
+      try {
+        localStorage.removeItem(APP_CONFIG.storageKeys.examSession);
+        return true;
+      } catch (err) {
+        console.warn("[LocalStorageAdapter] Failed to clear exam session:", err);
+        return false;
+      }
+    }
+    static saveUserPreferences(prefs) {
+      try {
+        localStorage.setItem(APP_CONFIG.storageKeys.userPreferences, JSON.stringify(prefs));
+        return true;
+      } catch (err) {
+        console.warn("[LocalStorageAdapter] Failed to save user preferences:", err);
+        return false;
+      }
+    }
+    static loadUserPreferences() {
+      try {
+        const item = localStorage.getItem(APP_CONFIG.storageKeys.userPreferences);
+        return item ? JSON.parse(item) : null;
+      } catch (err) {
+        console.warn("[LocalStorageAdapter] Failed to load user preferences:", err);
+        return null;
+      }
+    }
+  };
+
+  // src/application/timed-assessment.js
+  var EXAM = APP_CONFIG.exam;
+  var SECONDS = 1e3;
+  var SESSION_VERSION = 1;
+  var MAX_DATE_MS = 864e13;
+  var EXAM_RULES = Object.freeze({
+    id: "EXAM01",
+    titleTh: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E08\u0E31\u0E1A\u0E40\u0E27\u0E25\u0E32 (Practice Exam)",
+    subtitleTh: "\u0E1A\u0E17\u0E17\u0E35\u0E48 19.3 \u0E17\u0E27\u0E34\u0E20\u0E32\u0E27\u0E30\u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E41\u0E25\u0E30\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04",
+    gradeTh: "\u0E21.6",
+    unitTh: "19.3",
+    topicTh: "\u0E17\u0E27\u0E34\u0E20\u0E32\u0E27\u0E30\u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E41\u0E25\u0E30\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04",
+    contentScopeTh: Object.freeze([
+      "\u0E2A\u0E21\u0E21\u0E15\u0E34\u0E10\u0E32\u0E19\u0E02\u0E2D\u0E07\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C \u03BB = h/p",
+      "\u0E01\u0E32\u0E23\u0E04\u0E33\u0E19\u0E27\u0E13\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E41\u0E25\u0E30\u0E27\u0E31\u0E15\u0E16\u0E38",
+      "\u0E01\u0E32\u0E23\u0E40\u0E25\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1A\u0E19\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19 (Davisson\u2013Germer)",
+      "\u0E17\u0E27\u0E34\u0E20\u0E32\u0E27\u0E30\u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E41\u0E25\u0E30\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04",
+      "\u0E01\u0E32\u0E23\u0E1B\u0E23\u0E30\u0E22\u0E38\u0E01\u0E15\u0E4C\u0E1F\u0E34\u0E2A\u0E34\u0E01\u0E2A\u0E4C\u0E04\u0E27\u0E2D\u0E19\u0E15\u0E31\u0E21"
+    ]),
+    questionCount: EXAM.totalQuestions,
+    pointsPerQuestion: EXAM.scorePerQuestion,
+    totalScore: EXAM.maxScore,
+    passingScore: EXAM.passingScore,
+    passingPercent: EXAM.passingScore / EXAM.maxScore * 100,
+    durationMinutes: EXAM.durationMinutes,
+    timeLimitSeconds: EXAM.durationMinutes * 60,
+    conceptQuestions: ASSESSMENT_SETTINGS.examConceptQuestions,
+    calculationQuestions: ASSESSMENT_SETTINGS.examCalculationQuestions,
+    conceptPercent: ASSESSMENT_SETTINGS.examConceptQuestions / EXAM.totalQuestions * 100,
+    calculationPercent: ASSESSMENT_SETTINGS.examCalculationQuestions / EXAM.totalQuestions * 100,
+    tolerancePercent: EXAM.tolerancePercent
+  });
+  var ASSESSMENT_STATUS = Object.freeze({
+    IN_PROGRESS: "in-progress",
+    SUBMITTED: "submitted",
+    AUTO_SUBMITTED: "auto-submitted"
+  });
+  var AssessmentInputError = class extends Error {
+    /** @param {Record<string, string>} errors - Thai message per invalid field. */
+    constructor(errors) {
+      super("Invalid learner details");
+      this.name = "AssessmentInputError";
+      this.errors = errors;
+    }
+  };
+  function makeAttemptId(seed, startedAt) {
+    return `exam01-${formatAttemptCode(seed)}-${startedAt.toString(36)}`;
+  }
+  function isoFromMs(ms) {
+    return new Date(ms).toISOString();
+  }
+  var isPlainObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  var isUint32 = (value) => Number.isInteger(value) && value >= 0 && value <= 4294967295;
+  var isValidTime = (value) => Number.isFinite(value) && value > 0 && value < MAX_DATE_MS;
+  function readSessionRecord(record) {
+    const bad = (reasonTh = "\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E44\u0E27\u0E49\u0E44\u0E21\u0E48\u0E2A\u0E21\u0E1A\u0E39\u0E23\u0E13\u0E4C\u0E2B\u0E23\u0E37\u0E2D\u0E40\u0E1B\u0E47\u0E19\u0E23\u0E38\u0E48\u0E19\u0E40\u0E01\u0E48\u0E32") => ({ ok: false, reasonTh });
+    if (!isPlainObject(record)) return bad();
+    if (record.version !== SESSION_VERSION || record.examId !== EXAM_RULES.id) return bad();
+    if (!isUint32(record.seed) || !isValidTime(record.startedAt)) return bad();
+    if (record.timeLimitSeconds !== EXAM_RULES.timeLimitSeconds) return bad();
+    if (record.attemptId !== makeAttemptId(record.seed, record.startedAt)) return bad();
+    if (!Array.isArray(record.questionIds) || !isPlainObject(record.answers) || !isPlainObject(record.learner)) return bad();
+    const learner = validateLearner({
+      fullName: record.learner.fullName,
+      classroom: record.learner.classroom,
+      studentNumber: record.studentNumber
+    });
+    if (!learner.ok) return bad();
+    let questions;
+    try {
+      questions = buildExamPaper({ studentNumber: learner.value.studentNumber, seed: record.seed });
+    } catch {
+      return bad();
+    }
+    const ids = questions.map((question) => question.id);
+    if (ids.length !== record.questionIds.length || ids.some((id, i) => id !== record.questionIds[i])) return bad();
+    const answers = {};
+    for (const id of ids) {
+      const value = record.answers[id];
+      if (typeof value === "string") answers[id] = value.slice(0, ASSESSMENT_SETTINGS.maxAnswerLength);
+    }
+    return {
+      ok: true,
+      state: { learner: learner.value, seed: record.seed, startedAt: record.startedAt, questions, answers }
+    };
+  }
+  var TimedAssessment = class _TimedAssessment {
+    /** @private Use `TimedAssessment.start` or `TimedAssessment.restore`. */
+    constructor({ learner, seed, startedAt, questions, answers = {} }) {
+      this.learner = Object.freeze({ ...learner });
+      this.seed = seed;
+      this.startedAt = startedAt;
+      this.questions = Object.freeze([...questions]);
+      this.attemptId = makeAttemptId(seed, startedAt);
+      this.timeLimitSeconds = EXAM_RULES.timeLimitSeconds;
+      this.deadline = startedAt + this.timeLimitSeconds * SECONDS;
+      this.status = ASSESSMENT_STATUS.IN_PROGRESS;
+      this.lockReason = "not-applicable";
+      this.recoveryAction = "not-applicable";
+      this.recoveredAt = null;
+      this.submittedAt = null;
+      this.answers = { ...answers };
+      this.result = null;
+    }
+    /**
+     * Start a new attempt. Questions are generated BEFORE the clock starts, so a generation failure is
+     * a setup error and costs the learner no time.
+     * @param {{ learner: { fullName: unknown, classroom: unknown, studentNumber: unknown }, seed: number, now: number }} options
+     * @returns {TimedAssessment}
+     * @throws {AssessmentInputError} For invalid identity input.
+     * @throws {TypeError} For a bad seed or clock value.
+     * @throws {import('./assessment-bank.js').QuestionGenerationError} When a question cannot be generated safely.
+     */
+    static start({ learner, seed, now }) {
+      const checked = validateLearner(learner);
+      if (!checked.ok) throw new AssessmentInputError(checked.errors);
+      if (!isUint32(seed)) throw new TypeError("seed must be an unsigned 32-bit integer");
+      if (!isValidTime(now)) throw new TypeError("now must be a valid time in milliseconds");
+      const questions = buildExamPaper({ studentNumber: checked.value.studentNumber, seed });
+      return new _TimedAssessment({ learner: checked.value, seed, startedAt: now, questions });
+    }
+    /**
+     * Resume an attempt from its saved session record.
+     * @param {unknown} record - Value read from storage (never trusted).
+     * @param {number} now
+     * @returns {{ ok: true, assessment: TimedAssessment, expired: boolean } | { ok: false, reasonTh: string }}
+     *   When the time ran out while the learner was away, `assessment` is already submitted as a timeout.
+     */
+    static restore(record, now) {
+      if (!isValidTime(now)) throw new TypeError("now must be a valid time in milliseconds");
+      const read = readSessionRecord(record);
+      if (!read.ok) return read;
+      const assessment = new _TimedAssessment(read.state);
+      assessment.recoveredAt = now;
+      assessment.recoveryAction = "resume";
+      if (now >= assessment.deadline) {
+        assessment.finalize(assessment.deadline, "timeout");
+        assessment.recoveryAction = "submit-expired";
+      }
+      return { ok: true, assessment, expired: assessment.status !== ASSESSMENT_STATUS.IN_PROGRESS };
+    }
+    get isInProgress() {
+      return this.status === ASSESSMENT_STATUS.IN_PROGRESS;
+    }
+    /** @returns {string} The exam code shown to the learner. */
+    get examCode() {
+      return formatAttemptCode(this.seed);
+    }
+    /**
+     * Whole seconds left, never negative and never above the limit (a clock that moved backwards cannot
+     * give extra time). Zero once the attempt is submitted.
+     */
+    remainingSeconds(now) {
+      if (!this.isInProgress) return 0;
+      const left = Math.ceil((this.deadline - now) / SECONDS);
+      return Math.max(0, Math.min(this.timeLimitSeconds, left));
+    }
+    /** True when the attempt is still open but its time is up. */
+    isExpired(now) {
+      return this.isInProgress && now >= this.deadline;
+    }
+    /**
+     * Record (or change) an answer. Ignored once the attempt is over; an answer sent after the deadline
+     * triggers the timeout submission instead of being accepted.
+     * @param {string} questionId
+     * @param {string} rawAnswer - Option id or typed text.
+     * @param {number} now
+     * @returns {boolean} true when the answer was stored.
+     * @throws {RangeError} For a question that is not part of this exam.
+     */
+    setAnswer(questionId, rawAnswer, now) {
+      if (!this.questions.some((question) => question.id === questionId)) {
+        throw new RangeError(`Unknown question: "${questionId}"`);
+      }
+      if (!this.isInProgress) return false;
+      if (this.isExpired(now)) {
+        this.finalize(this.deadline, "timeout");
+        return false;
+      }
+      this.answers[questionId] = typeof rawAnswer === "string" ? rawAnswer.slice(0, ASSESSMENT_SETTINGS.maxAnswerLength) : "";
+      return true;
+    }
+    /**
+     * Submit automatically if the time is up.
+     * @returns {boolean} true when this call submitted the attempt.
+     */
+    autoSubmitIfExpired(now) {
+      if (!this.isExpired(now)) return false;
+      this.finalize(this.deadline, "timeout");
+      return true;
+    }
+    /**
+     * Submit the attempt (the learner pressed the button). If the deadline has already passed the
+     * attempt is recorded as a timeout instead.
+     * @returns {ReturnType<TimedAssessment['getResult']>}
+     */
+    submit(now) {
+      if (this.isInProgress) {
+        this.finalize(Math.min(now, this.deadline), now >= this.deadline ? "timeout" : "manual");
+      }
+      return this.getResult();
+    }
+    /** @private */
+    finalize(at, reason) {
+      const submittedAt = Math.max(this.startedAt, at);
+      this.submittedAt = submittedAt;
+      this.status = reason === "timeout" ? ASSESSMENT_STATUS.AUTO_SUBMITTED : ASSESSMENT_STATUS.SUBMITTED;
+      this.lockReason = reason === "timeout" ? "timeout" : "not-applicable";
+      this.result = scorePaper(this.questions, this.answers);
+    }
+    /**
+     * The score and a per-question review, or null while the attempt is in progress.
+     * @returns {null | { status: string, lockReason: string, recoveryAction: string, startedAt: number, submittedAt: number,
+     *   durationSeconds: number, score: number, maxScore: number, percent: number, passed: boolean, correctCount: number,
+     *   items: { question: object, answer: string, status: string, isCorrect: boolean, score: number, maxScore: number }[] }}
+     */
+    getResult() {
+      if (this.isInProgress || !this.result) return null;
+      const { items, ...totals } = this.result;
+      return {
+        status: this.status,
+        lockReason: this.lockReason,
+        recoveryAction: this.recoveryAction,
+        startedAt: this.startedAt,
+        submittedAt: this.submittedAt,
+        durationSeconds: this.durationSeconds(),
+        ...totals,
+        items: items.map((item, index) => ({
+          ...item,
+          question: this.questions[index],
+          answer: this.answers[item.questionId] ?? ""
+        }))
+      };
+    }
+    /** @private */
+    durationSeconds() {
+      const seconds = Math.round((this.submittedAt - this.startedAt) / SECONDS);
+      return Math.max(0, Math.min(this.timeLimitSeconds, seconds));
+    }
+    /**
+     * The record the adapter saves while the attempt is open.
+     * @param {number} now - Time of saving.
+     */
+    toSessionRecord(now) {
+      return {
+        version: SESSION_VERSION,
+        attemptId: this.attemptId,
+        examId: EXAM_RULES.id,
+        seed: this.seed,
+        studentNumber: this.learner.studentNumber,
+        learner: { fullName: this.learner.fullName, classroom: this.learner.classroom },
+        questionIds: this.questions.map((question) => question.id),
+        startedAt: this.startedAt,
+        timeLimitSeconds: this.timeLimitSeconds,
+        answers: { ...this.answers },
+        savedAt: now
+      };
+    }
+    /**
+     * The finished attempt as an `assessment-session` record (schema 1.0.0, local-only).
+     * @returns {object}
+     * @throws {Error} While the attempt is still in progress.
+     */
+    toResultRecord() {
+      const result = this.getResult();
+      if (!result) throw new Error("The attempt has not been submitted yet");
+      const record = {
+        schemaVersion: "1.0.0",
+        exam: {
+          id: EXAM_RULES.id,
+          title: `${EXAM_RULES.titleTh} ${EXAM_RULES.subtitleTh}`,
+          grade: EXAM_RULES.gradeTh,
+          unit: EXAM_RULES.unitTh,
+          topic: EXAM_RULES.topicTh,
+          contentScope: [...EXAM_RULES.contentScopeTh],
+          questionCount: EXAM_RULES.questionCount,
+          pointsPerQuestion: EXAM_RULES.pointsPerQuestion,
+          totalScore: EXAM_RULES.totalScore,
+          timeLimitSeconds: EXAM_RULES.timeLimitSeconds,
+          numericalAnswerRule: { tolerance: APP_CONFIG.numericAnswerTolerance, unitRequired: false }
+        },
+        learner: {
+          fullName: this.learner.fullName,
+          classroom: this.learner.classroom,
+          studentNumber: this.learner.studentNumber
+        },
+        startedAt: isoFromMs(this.startedAt),
+        submittedAt: isoFromMs(this.submittedAt),
+        answers: result.items.map((item) => {
+          const entry = {
+            questionId: item.questionId,
+            value: item.answer.trim() === "" ? null : item.answer,
+            score: item.score,
+            maxScore: item.maxScore,
+            isCorrect: item.isCorrect
+          };
+          if (item.question.type === "numeric") entry.unit = item.question.unitLabel;
+          return entry;
+        }),
+        score: result.score,
+        maxScore: result.maxScore,
+        status: this.status,
+        syncStatus: "local-only",
+        lockReason: this.lockReason,
+        recoveryAction: this.recoveryAction,
+        durationSeconds: result.durationSeconds
+      };
+      if (this.recoveredAt !== null) record.recoveredAt = isoFromMs(this.recoveredAt);
+      return record;
+    }
+  };
+
+  // src/adapters/ui/timed-assessment-ui.js
+  var TIMER_TICK_MS = 500;
+  var URGENT_SECONDS = 60;
+  var ANNOUNCE_AT_SECONDS = Object.freeze([300, 60, 30]);
+  var CHIP_BASE2 = "min-w-[44px] min-h-[44px] px-2 rounded-lg border-2 text-sm font-bold flex items-center justify-center gap-1 cursor-pointer transition";
+  var BUTTON_SECONDARY2 = "min-h-[44px] px-5 py-2 rounded-lg text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed";
+  function formatClock(totalSeconds) {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  }
+  function formatDateTime(iso) {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" });
+  }
+  var LOCK_TEXT = Object.freeze({
+    timeout: "\u0E2A\u0E48\u0E07\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E2B\u0E21\u0E14\u0E40\u0E27\u0E25\u0E32",
+    "not-applicable": "\u0E2A\u0E48\u0E07\u0E42\u0E14\u0E22\u0E1C\u0E39\u0E49\u0E2A\u0E2D\u0E1A"
+  });
+  var TimedAssessmentUIAdapter = class {
+    /**
+     * Wire EXAM01 if its markup is present.
+     * @param {Document} [root=document]
+     * @returns {{ getAssessment: () => TimedAssessment | null } | null} null when `#exam-start-view` is absent.
+     */
+    static init(root = document) {
+      const host = root.getElementById("sec-exam");
+      const startView = host?.querySelector("#exam-start-view");
+      if (!host || !startView) return null;
+      const q = (selector) => {
+        const node = host.querySelector(selector);
+        if (!node) throw new Error(`TimedAssessmentUIAdapter: missing ${selector}`);
+        return node;
+      };
+      const runningView = q("#exam-running-view");
+      const resultView = q("#exam-result-view");
+      const recoveryBox = q("#exam-recovery");
+      const recoveryText = q("#exam-recovery-text");
+      const resumeButton = q("#exam-resume");
+      const lastResultBox = q("#exam-last-result");
+      const lastResultText = q("#exam-last-result-text");
+      const clearResultButton = q("#exam-clear-result");
+      const storageWarning = q("#exam-storage-warning");
+      const nameInput = q("#exam-name");
+      const classInput = q("#exam-class");
+      const numberInput = q("#exam-number");
+      const fieldErrors = {
+        fullName: q("#exam-name-error"),
+        classroom: q("#exam-class-error"),
+        studentNumber: q("#exam-number-error")
+      };
+      const startError = q("#exam-start-error");
+      const startButton = q("#exam-start");
+      const timerText = q("#exam-timer");
+      const timerBox = q("#exam-timer-box");
+      const timerUrgent = q("#exam-timer-urgent");
+      const progressText = q("#exam-progress");
+      const codeText = q("#exam-code");
+      const navigator = q("#exam-navigator");
+      const panel = q("#exam-question");
+      const submitButton = q("#exam-submit");
+      const confirmBox = q("#exam-confirm");
+      const confirmText = q("#exam-confirm-text");
+      const confirmYes = q("#exam-confirm-yes");
+      const confirmNo = q("#exam-confirm-no");
+      const liveStatus = q("#exam-status");
+      const runningStorageWarning = q("#exam-running-storage-warning");
+      const resultSummary = q("#exam-result-summary");
+      const resultReview = q("#exam-result-review");
+      const resultAgain = q("#exam-again");
+      const resultNotice = q("#exam-result-notice");
+      fillRuleSlots(host);
+      let assessment = null;
+      let index = 0;
+      let form = null;
+      let timerId = null;
+      let announced = /* @__PURE__ */ new Set();
+      const now = () => Date.now();
+      function show(view) {
+        startView.classList.toggle("hidden", view !== "start");
+        runningView.classList.toggle("hidden", view !== "running");
+        resultView.classList.toggle("hidden", view !== "result");
+      }
+      function announce(message) {
+        liveStatus.textContent = message;
+      }
+      function saveSession() {
+        if (!assessment || !assessment.isInProgress) return;
+        const ok = LocalStorageAdapter.saveExamSession(assessment.toSessionRecord(now()));
+        runningStorageWarning.classList.toggle("hidden", ok);
+      }
+      function refreshStartView() {
+        recoveryBox.classList.add("hidden");
+        const saved = LocalStorageAdapter.loadExamSession();
+        if (saved) {
+          const restored = TimedAssessment.restore(saved, now());
+          if (restored.ok && restored.expired) {
+            finishRecoveredAttempt(restored.assessment);
+            return;
+          }
+          recoveryBox.classList.remove("hidden");
+          if (restored.ok) {
+            const left = formatClock(restored.assessment.remainingSeconds(now()));
+            recoveryText.textContent = `\u0E1E\u0E1A\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E17\u0E33\u0E04\u0E49\u0E32\u0E07\u0E44\u0E27\u0E49\u0E02\u0E2D\u0E07 ${restored.assessment.learner.fullName} \u0E40\u0E27\u0E25\u0E32\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E25\u0E37\u0E2D ${left} \u0E19\u0E32\u0E17\u0E35 (\u0E40\u0E27\u0E25\u0E32\u0E22\u0E31\u0E07\u0E40\u0E14\u0E34\u0E19\u0E15\u0E48\u0E2D\u0E41\u0E21\u0E49\u0E1B\u0E34\u0E14\u0E2B\u0E19\u0E49\u0E32\u0E19\u0E35\u0E49\u0E44\u0E27\u0E49)`;
+            resumeButton.disabled = false;
+            resumeButton.onclick = () => {
+              assessment = restored.assessment;
+              saveSession();
+              enterRunning();
+            };
+          } else {
+            recoveryText.textContent = `${restored.reasonTh} \u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E17\u0E33\u0E15\u0E48\u0E2D\u0E44\u0E14\u0E49 \u0E23\u0E30\u0E1A\u0E1A\u0E08\u0E30\u0E44\u0E21\u0E48\u0E25\u0E1A\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E19\u0E35\u0E49\u0E08\u0E19\u0E01\u0E27\u0E48\u0E32\u0E04\u0E38\u0E13\u0E08\u0E30\u0E40\u0E23\u0E34\u0E48\u0E21\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E43\u0E2B\u0E21\u0E48`;
+            resumeButton.disabled = true;
+            resumeButton.onclick = null;
+          }
+        }
+        const last = LocalStorageAdapter.loadExamResult();
+        lastResultBox.classList.toggle("hidden", !last);
+        if (last) {
+          const passed = last.score >= EXAM_RULES.passingScore;
+          lastResultText.textContent = `\u0E1C\u0E25\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49: ${last.score}/${last.maxScore} \u0E04\u0E30\u0E41\u0E19\u0E19 (${passed ? "\u0E1C\u0E48\u0E32\u0E19" : "\u0E44\u0E21\u0E48\u0E1C\u0E48\u0E32\u0E19"}) \u0E42\u0E14\u0E22 ${last.learner?.fullName ?? "-"} \xB7 ${formatDateTime(last.submittedAt)}`;
+        }
+      }
+      function clearFieldErrors() {
+        Object.values(fieldErrors).forEach((node) => node.classList.add("hidden"));
+        startError.classList.add("hidden");
+      }
+      function showFieldErrors(errors) {
+        let firstInvalid = null;
+        const order = [["fullName", nameInput], ["classroom", classInput], ["studentNumber", numberInput]];
+        for (const [field, input] of order) {
+          const message = errors[field];
+          const node = fieldErrors[field];
+          input.setAttribute("aria-invalid", String(Boolean(message)));
+          if (message) {
+            node.textContent = message;
+            node.classList.remove("hidden");
+            firstInvalid ??= input;
+          }
+        }
+        firstInvalid?.focus();
+      }
+      function start() {
+        clearFieldErrors();
+        [nameInput, classInput, numberInput].forEach((input) => input.setAttribute("aria-invalid", "false"));
+        if (LocalStorageAdapter.loadExamSession()) {
+          startError.textContent = '\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E17\u0E33\u0E04\u0E49\u0E32\u0E07\u0E44\u0E27\u0E49 \u0E42\u0E1B\u0E23\u0E14\u0E01\u0E14 "\u0E17\u0E33\u0E15\u0E48\u0E2D" \u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19\u0E01\u0E48\u0E2D\u0E19 (\u0E2B\u0E23\u0E37\u0E2D\u0E23\u0E2D\u0E08\u0E19\u0E2B\u0E21\u0E14\u0E40\u0E27\u0E25\u0E32) \u0E41\u0E25\u0E49\u0E27\u0E08\u0E36\u0E07\u0E40\u0E23\u0E34\u0E48\u0E21\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E43\u0E2B\u0E21\u0E48\u0E44\u0E14\u0E49';
+          startError.classList.remove("hidden");
+          const restorable = TimedAssessment.restore(LocalStorageAdapter.loadExamSession(), now());
+          if (restorable.ok) return;
+          LocalStorageAdapter.clearExamSession();
+          startError.classList.add("hidden");
+        }
+        try {
+          assessment = TimedAssessment.start({
+            learner: { fullName: nameInput.value, classroom: classInput.value, studentNumber: numberInput.value },
+            seed: createAttemptSeed(),
+            now: now()
+          });
+        } catch (err) {
+          if (err instanceof AssessmentInputError) {
+            showFieldErrors(err.errors);
+          } else {
+            console.error("[TimedAssessmentUIAdapter]", err);
+            startError.textContent = err.messageTh ?? "\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E40\u0E23\u0E34\u0E48\u0E21\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E44\u0E14\u0E49 \u0E42\u0E1B\u0E23\u0E14\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07 (\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E40\u0E23\u0E34\u0E48\u0E21\u0E08\u0E31\u0E1A\u0E40\u0E27\u0E25\u0E32)";
+            startError.classList.remove("hidden");
+          }
+          assessment = null;
+          return;
+        }
+        saveSession();
+        enterRunning();
+      }
+      function enterRunning() {
+        index = 0;
+        announced = /* @__PURE__ */ new Set();
+        confirmBox.classList.add("hidden");
+        show("running");
+        codeText.textContent = `\u0E23\u0E2B\u0E31\u0E2A\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A ${assessment.examCode} \xB7 \u0E40\u0E25\u0E02\u0E17\u0E35\u0E48 ${assessment.learner.studentNumber}`;
+        refreshRunning({ focusHeading: true });
+        startTimer();
+      }
+      function startTimer() {
+        stopTimer();
+        tick();
+        timerId = setInterval(tick, TIMER_TICK_MS);
+      }
+      function stopTimer() {
+        if (timerId !== null) clearInterval(timerId);
+        timerId = null;
+      }
+      function tick() {
+        if (!assessment || !assessment.isInProgress) {
+          stopTimer();
+          return;
+        }
+        const current = now();
+        if (assessment.autoSubmitIfExpired(current)) {
+          concludeAttempt();
+          return;
+        }
+        const left = assessment.remainingSeconds(current);
+        timerText.textContent = formatClock(left);
+        const urgent = left <= URGENT_SECONDS;
+        timerBox.classList.toggle("border-rose-600", urgent);
+        timerBox.classList.toggle("bg-rose-50", urgent);
+        timerBox.classList.toggle("border-slate-300", !urgent);
+        timerBox.classList.toggle("bg-slate-50", !urgent);
+        timerUrgent.classList.toggle("hidden", !urgent);
+        for (const mark of ANNOUNCE_AT_SECONDS) {
+          if (left <= mark && !announced.has(mark)) {
+            announced.add(mark);
+            announce(mark >= 60 ? `\u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E40\u0E27\u0E25\u0E32\u0E44\u0E21\u0E48\u0E40\u0E01\u0E34\u0E19 ${mark / 60} \u0E19\u0E32\u0E17\u0E35` : `\u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E40\u0E27\u0E25\u0E32\u0E44\u0E21\u0E48\u0E40\u0E01\u0E34\u0E19 ${mark} \u0E27\u0E34\u0E19\u0E32\u0E17\u0E35`);
+          }
+        }
+      }
+      function answeredCount() {
+        return assessment.questions.filter((question) => (assessment.answers[question.id] ?? "").trim() !== "").length;
+      }
+      function renderNavigator() {
+        const chips = assessment.questions.map((question, position) => {
+          const answered = (assessment.answers[question.id] ?? "").trim() !== "";
+          const chip = el2(
+            "button",
+            `${CHIP_BASE2} ${answered ? "bg-blue-100 border-blue-600 text-blue-950" : "bg-white border-slate-300 text-slate-800"} ${position === index ? "ring-2 ring-offset-2 ring-blue-600" : ""}`
+          );
+          chip.type = "button";
+          chip.dataset.questionId = question.id;
+          chip.dataset.answered = String(answered);
+          chip.setAttribute("aria-label", `\u0E02\u0E49\u0E2D ${position + 1} ${answered ? "\u0E15\u0E2D\u0E1A\u0E41\u0E25\u0E49\u0E27" : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E1A"}`);
+          if (position === index) chip.setAttribute("aria-current", "step");
+          chip.append(el2("span", "", String(position + 1)));
+          if (answered) chip.append(icon("fa-solid fa-pen text-[10px]"));
+          chip.addEventListener("click", () => goTo(position));
+          return chip;
+        });
+        navigator.replaceChildren(...chips);
+        progressText.textContent = `\u0E02\u0E49\u0E2D ${index + 1} \u0E08\u0E32\u0E01 ${assessment.questions.length} \xB7 \u0E15\u0E2D\u0E1A\u0E41\u0E25\u0E49\u0E27 ${answeredCount()} \u0E02\u0E49\u0E2D`;
+      }
+      function renderQuestion({ focus = false } = {}) {
+        const question = assessment.questions[index];
+        form = createQuestionForm(question, {
+          idPrefix: "exam-q",
+          number: index + 1,
+          value: assessment.answers[question.id] ?? "",
+          onChange: (value) => {
+            if (!assessment.setAnswer(question.id, value, now())) {
+              if (!assessment.isInProgress) concludeAttempt();
+              return;
+            }
+            saveSession();
+            renderNavigator();
+          }
+        });
+        const prev = el2("button", BUTTON_SECONDARY2);
+        prev.type = "button";
+        prev.id = "exam-prev";
+        prev.append(icon("fa-solid fa-chevron-left"), el2("span", "", "\u0E02\u0E49\u0E2D\u0E01\u0E48\u0E2D\u0E19\u0E2B\u0E19\u0E49\u0E32"));
+        prev.disabled = index === 0;
+        prev.addEventListener("click", () => goTo(index - 1));
+        const next = el2("button", BUTTON_SECONDARY2);
+        next.type = "button";
+        next.id = "exam-next";
+        next.append(el2("span", "", "\u0E02\u0E49\u0E2D\u0E16\u0E31\u0E14\u0E44\u0E1B"), icon("fa-solid fa-chevron-right"));
+        next.disabled = index === assessment.questions.length - 1;
+        next.addEventListener("click", () => goTo(index + 1));
+        const actions = el2("div", "flex flex-wrap items-center gap-2");
+        actions.append(prev, next);
+        panel.replaceChildren(form.root, actions);
+        renderMath(panel);
+        if (focus) form.heading.focus();
+      }
+      function refreshRunning({ focusHeading = false } = {}) {
+        renderNavigator();
+        renderQuestion({ focus: focusHeading });
+        tick();
+      }
+      function goTo(position) {
+        if (!assessment.isInProgress || position < 0 || position >= assessment.questions.length) return;
+        index = position;
+        refreshRunning({ focusHeading: true });
+      }
+      function openConfirm() {
+        const blank = assessment.questions.length - answeredCount();
+        confirmText.textContent = blank > 0 ? `\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E1A ${blank} \u0E02\u0E49\u0E2D \u0E02\u0E49\u0E2D\u0E17\u0E35\u0E48\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E1A\u0E08\u0E30\u0E44\u0E14\u0E49 0 \u0E04\u0E30\u0E41\u0E19\u0E19 \u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E2A\u0E48\u0E07\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E2B\u0E23\u0E37\u0E2D\u0E44\u0E21\u0E48 (\u0E2A\u0E48\u0E07\u0E41\u0E25\u0E49\u0E27\u0E41\u0E01\u0E49\u0E44\u0E02\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49)` : "\u0E15\u0E2D\u0E1A\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E02\u0E49\u0E2D\u0E41\u0E25\u0E49\u0E27 \u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E2A\u0E48\u0E07\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E2B\u0E23\u0E37\u0E2D\u0E44\u0E21\u0E48 (\u0E2A\u0E48\u0E07\u0E41\u0E25\u0E49\u0E27\u0E41\u0E01\u0E49\u0E44\u0E02\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49)";
+        confirmBox.classList.remove("hidden");
+        confirmYes.focus();
+      }
+      function closeConfirm() {
+        confirmBox.classList.add("hidden");
+        submitButton.focus();
+      }
+      function submitNow() {
+        if (!assessment.isInProgress) return;
+        assessment.submit(now());
+        concludeAttempt();
+      }
+      function concludeAttempt() {
+        stopTimer();
+        const record = assessment.toResultRecord();
+        const saved = LocalStorageAdapter.saveExamResult(record);
+        LocalStorageAdapter.clearExamSession();
+        renderResult(saved);
+      }
+      function finishRecoveredAttempt(recovered) {
+        assessment = recovered;
+        concludeAttempt();
+        resultNotice.textContent = "\u0E2B\u0E21\u0E14\u0E40\u0E27\u0E25\u0E32\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07\u0E17\u0E35\u0E48\u0E04\u0E38\u0E13\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E2B\u0E19\u0E49\u0E32\u0E19\u0E35\u0E49 \u0E23\u0E30\u0E1A\u0E1A\u0E08\u0E36\u0E07\u0E2A\u0E48\u0E07\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E43\u0E2B\u0E49\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34\u0E14\u0E49\u0E27\u0E22\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E44\u0E27\u0E49";
+        resultNotice.classList.remove("hidden");
+      }
+      function renderResult(saved) {
+        const result = assessment.getResult();
+        show("result");
+        resultNotice.classList.toggle("hidden", result.status !== ASSESSMENT_STATUS.AUTO_SUBMITTED);
+        if (result.status === ASSESSMENT_STATUS.AUTO_SUBMITTED) {
+          resultNotice.textContent = "\u0E2B\u0E21\u0E14\u0E40\u0E27\u0E25\u0E32 15 \u0E19\u0E32\u0E17\u0E35 \u0E23\u0E30\u0E1A\u0E1A\u0E2A\u0E48\u0E07\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E43\u0E2B\u0E49\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34 \u0E02\u0E49\u0E2D\u0E17\u0E35\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E1A\u0E44\u0E14\u0E49 0 \u0E04\u0E30\u0E41\u0E19\u0E19";
+        }
+        const card = el2(
+          "div",
+          `rounded-2xl border-2 p-5 space-y-2 ${result.passed ? "border-emerald-500 bg-emerald-50" : "border-rose-400 bg-rose-50"}`
+        );
+        card.dataset.passed = String(result.passed);
+        const verdict = el2("div", `flex items-center gap-2 text-lg font-extrabold ${result.passed ? "text-emerald-900" : "text-rose-900"}`);
+        verdict.append(
+          icon(result.passed ? "fa-solid fa-circle-check" : "fa-solid fa-circle-xmark"),
+          el2("span", "", result.passed ? "\u0E1C\u0E48\u0E32\u0E19\u0E40\u0E01\u0E13\u0E11\u0E4C" : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E1C\u0E48\u0E32\u0E19\u0E40\u0E01\u0E13\u0E11\u0E4C")
+        );
+        const score = el2("div", "text-3xl font-extrabold text-slate-900");
+        score.id = "exam-score";
+        score.textContent = `${result.score} / ${result.maxScore} \u0E04\u0E30\u0E41\u0E19\u0E19`;
+        card.append(
+          verdict,
+          score,
+          el2("p", "text-sm text-slate-800", `\u0E04\u0E34\u0E14\u0E40\u0E1B\u0E47\u0E19 ${Math.round(result.percent)}% (\u0E40\u0E01\u0E13\u0E11\u0E4C\u0E1C\u0E48\u0E32\u0E19 ${EXAM_RULES.passingScore} \u0E04\u0E30\u0E41\u0E19\u0E19 = ${EXAM_RULES.passingPercent}%) \xB7 \u0E15\u0E2D\u0E1A\u0E16\u0E39\u0E01 ${result.correctCount} \u0E08\u0E32\u0E01 ${EXAM_RULES.questionCount} \u0E02\u0E49\u0E2D`),
+          el2("p", "text-xs text-slate-700", `${LOCK_TEXT[result.lockReason]} \xB7 \u0E43\u0E0A\u0E49\u0E40\u0E27\u0E25\u0E32 ${formatClock(result.durationSeconds)} \u0E19\u0E32\u0E17\u0E35 \xB7 \u0E23\u0E2B\u0E31\u0E2A\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A ${formatAttemptCode(assessment.seed)}`),
+          el2(
+            "p",
+            "text-xs text-slate-700",
+            saved ? "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E1C\u0E25\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14\u0E44\u0E27\u0E49\u0E43\u0E19\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19 (Local Storage) \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E2A\u0E48\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E43\u0E14" : "\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E1C\u0E25\u0E43\u0E19\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49 (\u0E1E\u0E37\u0E49\u0E19\u0E17\u0E35\u0E48\u0E40\u0E01\u0E47\u0E1A\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E16\u0E39\u0E01\u0E1B\u0E34\u0E14\u0E2B\u0E23\u0E37\u0E2D\u0E40\u0E15\u0E47\u0E21) \u0E42\u0E1B\u0E23\u0E14\u0E08\u0E14\u0E04\u0E30\u0E41\u0E19\u0E19\u0E19\u0E35\u0E49\u0E44\u0E27\u0E49"
+          )
+        );
+        resultSummary.replaceChildren(card);
+        const items = result.items.map((item, position) => {
+          const correct = item.isCorrect;
+          const entry = el2("li", `rounded-2xl border-2 p-4 space-y-3 ${correct ? "border-emerald-400 bg-white" : "border-rose-300 bg-white"}`);
+          entry.dataset.result = correct ? "correct" : "incorrect";
+          const head = el2("div", "flex flex-wrap items-center justify-between gap-2");
+          const label = el2("div", `flex items-center gap-2 font-extrabold ${correct ? "text-emerald-900" : "text-rose-900"}`);
+          label.append(
+            icon(correct ? "fa-solid fa-circle-check" : "fa-solid fa-circle-xmark"),
+            el2("span", "", `\u0E02\u0E49\u0E2D ${position + 1}: ${correct ? "\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07" : item.status === "blank" ? "\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E1A" : "\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07"}`)
+          );
+          head.append(label, el2("span", "text-sm font-bold text-slate-800", `${item.score}/${item.maxScore} \u0E04\u0E30\u0E41\u0E19\u0E19`));
+          const stem = el2("p", "text-sm text-slate-900 leading-relaxed", item.question.stemTh);
+          const given = el2("p", "text-sm text-slate-800");
+          given.textContent = `\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13: ${describeAnswer(item.question, item.answer)}`;
+          const right = el2("p", "text-sm text-slate-900 font-semibold", `\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07: ${describeCorrect(item.question)}`);
+          const details = el2("details", "rounded-xl bg-slate-50 border border-slate-200 p-3");
+          const body = el2("div", "mt-3");
+          body.append(createSolution(item.question));
+          details.append(el2("summary", "cursor-pointer text-sm font-bold text-blue-700", "\u0E04\u0E33\u0E2D\u0E18\u0E34\u0E1A\u0E32\u0E22\u0E41\u0E25\u0E30\u0E27\u0E34\u0E18\u0E35\u0E04\u0E34\u0E14"), body);
+          entry.append(head, stem, given, right, details);
+          return entry;
+        });
+        resultReview.replaceChildren(...items);
+        renderMath(resultView);
+        q("#exam-result-heading").focus();
+        announce(`\u0E2A\u0E48\u0E07\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E41\u0E25\u0E49\u0E27 \u0E44\u0E14\u0E49 ${result.score} \u0E08\u0E32\u0E01 ${result.maxScore} \u0E04\u0E30\u0E41\u0E19\u0E19 ${result.passed ? "\u0E1C\u0E48\u0E32\u0E19\u0E40\u0E01\u0E13\u0E11\u0E4C" : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E1C\u0E48\u0E32\u0E19\u0E40\u0E01\u0E13\u0E11\u0E4C"}`);
+      }
+      function describeAnswer(question, answer) {
+        if (answer.trim() === "") return "\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E1A";
+        if (question.type === "choice") {
+          const position = question.options.findIndex((option) => option.id === answer);
+          return position < 0 ? "\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E1A" : `${OPTION_LETTERS[position]}. ${question.options[position].textTh}`;
+        }
+        return `${answer} ${question.unitLabel}`;
+      }
+      function describeCorrect(question) {
+        if (question.type === "numeric") return correctAnswerText(question);
+        const position = question.options.findIndex((option) => option.id === question.correctOptionId);
+        return `${OPTION_LETTERS[position]}. ${question.options[position].textTh}`;
+      }
+      startButton.addEventListener("click", start);
+      [nameInput, classInput, numberInput].forEach((input) => {
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            start();
+          }
+        });
+      });
+      submitButton.addEventListener("click", openConfirm);
+      confirmYes.addEventListener("click", submitNow);
+      confirmNo.addEventListener("click", closeConfirm);
+      clearResultButton.addEventListener("click", () => {
+        LocalStorageAdapter.clearExamResult();
+        refreshStartView();
+        announce("\u0E25\u0E1A\u0E1C\u0E25\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E44\u0E27\u0E49\u0E41\u0E25\u0E49\u0E27");
+      });
+      resultAgain.addEventListener("click", () => {
+        assessment = null;
+        show("start");
+        refreshStartView();
+        nameInput.focus();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") tick();
+      });
+      storageWarning.classList.toggle("hidden", storageUsable());
+      show("start");
+      refreshStartView();
+      return { getAssessment: () => assessment };
+    }
+  };
+  function fillRuleSlots(host) {
+    const values = {
+      questionCount: EXAM_RULES.questionCount,
+      pointsPerQuestion: EXAM_RULES.pointsPerQuestion,
+      totalScore: EXAM_RULES.totalScore,
+      durationMinutes: EXAM_RULES.durationMinutes,
+      passingScore: EXAM_RULES.passingScore,
+      passingPercent: EXAM_RULES.passingPercent,
+      conceptQuestions: EXAM_RULES.conceptQuestions,
+      calculationQuestions: EXAM_RULES.calculationQuestions,
+      conceptPercent: EXAM_RULES.conceptPercent,
+      calculationPercent: EXAM_RULES.calculationPercent,
+      tolerancePercent: EXAM_RULES.tolerancePercent
+    };
+    host.querySelectorAll("[data-exam-rule]").forEach((node) => {
+      const key = node.dataset.examRule;
+      if (Object.hasOwn(values, key)) node.textContent = String(values[key]);
+    });
+  }
+  function storageUsable() {
+    try {
+      const key = `${APP_CONFIG.storageKeys.userPreferences}_probe`;
+      localStorage.setItem(key, "1");
+      localStorage.removeItem(key);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   // src/main.js
   setupErrorBoundary();
   document.addEventListener("DOMContentLoaded", () => {
@@ -3066,11 +5290,20 @@
       DeBroglieExplorerUIAdapter.init(document);
       DoubleSlitExplorerUIAdapter.init(document);
       DavissonGermerUIAdapter.init(document);
+      initIsolated("PRA01 practice", () => PracticeUIAdapter.init(document));
+      initIsolated("EXAM01 exam", () => TimedAssessmentUIAdapter.init(document));
       console.log("[Physics Portal] Unit 19.3 Wave\u2013Particle Duality portal initialized successfully.");
     } catch (err) {
       console.error("[Physics Portal Error] Failed to initialize portal modules:", err);
     }
   });
+  function initIsolated(label, init) {
+    try {
+      init();
+    } catch (err) {
+      console.error(`[Physics Portal Error] ${label} failed to start:`, err);
+    }
+  }
   function renderAllMathFormulas() {
     let attempts = 0;
     const maxAttempts = 20;

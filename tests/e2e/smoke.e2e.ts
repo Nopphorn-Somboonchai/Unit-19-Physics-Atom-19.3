@@ -2,10 +2,10 @@ import { beforeEach, describe, test } from '@e2e-dev/web';
 import { expect } from 'e2e';
 
 /**
- * Unit 19.3 Wave–Particle Duality — P01 smoke E2E.
- * Covers navigation, PART A–D content, rendered worked examples, the unavailable states for
- * Practice / Exam (Simulations became available in P02 and is covered by de-broglie-explorer.e2e.ts),
- * and the mobile menu. Locators use unique ids (the 19.2 suite
+ * Unit 19.3 Wave–Particle Duality — P01 smoke E2E (updated for P02 and P03).
+ * Covers navigation, PART A–D content, rendered worked examples, the four home cards, the way into
+ * Practice and Exam (their behaviour is covered by practice-assessment.e2e.ts; Simulations by the
+ * SIM01 / SIM02 / INFO01 suites), and the mobile menu. Locators use unique ids (the 19.2 suite
  * failed with LOCATOR_AMBIGUOUS because the header had two identical home buttons).
  */
 describe('Unit 19.3 Wave–Particle Duality Portal — P01 smoke', () => {
@@ -13,19 +13,19 @@ describe('Unit 19.3 Wave–Particle Duality Portal — P01 smoke', () => {
     await app.open('/');
   });
 
-  test('home shows the 19.3 identity, two available cards and two clearly unavailable cards', async ({ browser }) => {
+  test('home shows the 19.3 identity and four available cards (learn, simulations, practice, exam)', async ({ browser }) => {
     await expect(browser.locator('#sec-home')).toBeVisible();
     await expect(browser.locator('#sec-home')).toContainText('ทวิภาวะของคลื่นและอนุภาค');
     await expect(browser.locator('#sec-home')).toContainText('สมมติฐานของเดอบรอยล์');
 
     await expect(browser.locator('[data-nav-card]')).toHaveCount(4);
-    await expect(browser.locator('[data-nav-card][data-availability="available"]')).toHaveCount(2);
-    await expect(browser.locator('[data-nav-card][data-availability="unavailable"]')).toHaveCount(2);
-    await expect(browser.locator('[data-nav-card="simulations"]')).toHaveAttribute('data-availability', 'available');
-    await expect(browser.locator('[data-nav-card="practice"]')).toContainText('เร็ว ๆ นี้');
-    await expect(browser.locator('[data-nav-card="exam"]')).toContainText('เร็ว ๆ นี้');
+    await expect(browser.locator('[data-nav-card][data-availability="available"]')).toHaveCount(4);
+    await expect(browser.locator('[data-nav-card][data-availability="unavailable"]')).toHaveCount(0);
+    await expect(browser.locator('[data-nav-card="practice"]')).toContainText('15 ข้อ');
+    await expect(browser.locator('[data-nav-card="exam"]')).toContainText('15 นาที');
+    await expect(browser.locator('#sec-home')).not.toContainText('เร็ว ๆ นี้');
 
-    // The learning section and the future sections are hidden until chosen.
+    // Only the home section is shown until another one is chosen.
     await expect(browser.locator('#sec-learn')).toBeHidden();
     await expect(browser.locator('#sec-exam')).toBeHidden();
   });
@@ -76,19 +76,19 @@ describe('Unit 19.3 Wave–Particle Duality Portal — P01 smoke', () => {
     await expect(browser.locator('#info01-canvas')).toBeAttached();
   });
 
-  test('Practice and Exam open an unavailable page and offer a way back', async ({ browser }) => {
+  test('Practice and Exam open their pages (no "coming soon") and offer a way back home', async ({ browser }) => {
     for (const id of ['practice', 'exam']) {
       await browser.locator('#btn-header-home').click();
       await expect(browser.locator('#sec-home')).toBeVisible();
       await browser.locator(`[data-nav-card="${id}"]`).click();
       await expect(browser.locator(`#sec-${id}`)).toBeVisible();
-      await expect(browser.locator(`#sec-${id}`)).toContainText('ยังไม่เปิดให้ใช้งาน');
-      await expect(browser.locator(`#sec-${id} input`)).toHaveCount(0);
+      await expect(browser.locator(`#sec-${id}`)).toHaveAttribute('data-availability', 'available');
+      await expect(browser.locator(`#sec-${id}`)).not.toContainText('เร็ว ๆ นี้');
       await expect(browser.locator(`#sec-${id} canvas`)).toHaveCount(0);
+      await browser.locator(`#sec-${id} button[onclick="showSection('home')"]`).first().click();
+      await expect(browser.locator('#sec-home')).toBeVisible();
+      await expect(browser.locator(`#sec-${id}`)).toBeHidden();
     }
-    await browser.locator('#sec-exam button[onclick="showSection(\'learn\')"]').click();
-    await expect(browser.locator('#sec-learn')).toBeVisible();
-    await expect(browser.locator('#sec-exam')).toBeHidden();
   });
 
   test('mobile: the menu toggles, navigates, and the page does not scroll sideways', async ({ app, browser }) => {

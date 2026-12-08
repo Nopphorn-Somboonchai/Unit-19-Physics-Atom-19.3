@@ -84,3 +84,6 @@ The Owner authorized staging the reviewed inventory and creating one initial loc
 
 ## SIM01 update (2026-12-08)
 SIM01 De Broglie Explorer is implemented, Owner-approved and committed locally (`feat: implement SIM01 de Broglie explorer`). **SIM01 CLOSED.** Not pushed (Owner pushes). SIM02 not started. Details: [PROJECT_STATE.md](PROJECT_STATE.md) §15.
+
+## P03 update (2026-12-08)
+**P03 COMPLETE — OWNER DECISIONS APPROVED, AWAITING OWNER COMMIT.** PRA01 Practice (15 questions, Standard/Random) and EXAM01 (5 questions, 10 points, 15 min, pass 60%, ±3%, result in localStorage only) are implemented on top of `43407b9` and are not committed. The Owner approved decisions 1–8, kept the learner data unchanged and accepted the bundle size. Decision 9 is fixed: the saved exam result no longer gets an extra `timestamp` field and now matches `assessment-session.schema.json` (schema unchanged). Run `npm run build` before committing (generated assets are tracked). P04 has not started. Details: [PROJECT_STATE.md](PROJECT_STATE.md) §16.

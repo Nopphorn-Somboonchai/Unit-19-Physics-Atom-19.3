@@ -91,11 +91,9 @@
         <button type="button" data-nav-target="simulations" onclick="showSection('simulations')"
           class="bg-white/10 hover:bg-white/20 rounded-lg py-2 transition cursor-pointer">Simulations</button>
         <button type="button" data-nav-target="practice" onclick="showSection('practice')"
-          class="bg-white/5 hover:bg-white/10 rounded-lg py-2 transition cursor-pointer text-slate-300">ฝึกทำโจทย์
-          <span class="block text-[11px] text-amber-300">เร็ว ๆ นี้</span></button>
+          class="bg-white/10 hover:bg-white/20 rounded-lg py-2 transition cursor-pointer">ฝึกทำโจทย์</button>
         <button type="button" data-nav-target="exam" onclick="showSection('exam')"
-          class="col-span-2 bg-white/5 hover:bg-white/10 rounded-lg py-2 transition cursor-pointer text-slate-300">สอบเก็บคะแนน
-          <span class="block text-[11px] text-amber-300">เร็ว ๆ นี้</span></button>
+          class="bg-white/10 hover:bg-white/20 rounded-lg py-2 transition cursor-pointer">สอบเก็บคะแนน</button>
       </div>
     </nav>
   </header>
@@ -197,7 +195,7 @@
       </div>
 
       <!-- ======================================================================
-           4 MAIN ACTION NAVIGATION CARDS (2 available + 2 unavailable)
+           4 MAIN ACTION NAVIGATION CARDS (all four available)
            ====================================================================== -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- 1. Learn (available) -->
@@ -243,40 +241,44 @@
           </p>
         </button>
 
-        <!-- 3. Practice (unavailable) -->
+        <!-- 3. Practice (available: PRA01) -->
         <button type="button" onclick="showSection('practice')" data-nav-card="practice"
-          data-availability="unavailable"
-          class="text-left bg-slate-50 rounded-2xl p-6 border-2 border-dashed border-slate-300 hover:border-slate-400 transition-all duration-300 relative overflow-hidden cursor-pointer">
-          <div class="flex items-start justify-between mb-4">
-            <div class="w-12 h-12 bg-slate-200 text-slate-500 rounded-xl flex items-center justify-center text-xl">
-              <i class="fa-solid fa-pencil" aria-hidden="true"></i>
-            </div>
-            <span
-              class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold px-2 py-0.5 rounded-full">
-              <i class="fa-solid fa-lock text-[10px]" aria-hidden="true"></i> เร็ว ๆ นี้
-            </span>
+          data-availability="available"
+          class="group text-left bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-emerald-300 hover:shadow-md transition-all duration-300 relative overflow-hidden cursor-pointer">
+          <div
+            class="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110">
           </div>
-          <h3 class="text-lg font-bold text-slate-700 mb-2">3. ฝึกทำโจทย์</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            คลังโจทย์ฝึกทำ — <strong>ยังไม่เปิดให้ใช้งาน</strong>
+          <div
+            class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center text-xl mb-4 relative z-10">
+            <i class="fa-solid fa-pencil" aria-hidden="true"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2 relative z-10">
+            3. ฝึกทำโจทย์ <i
+              class="fa-solid fa-arrow-right text-sm text-emerald-600 opacity-0 group-hover:opacity-100 transform -translate-x-2 group-hover:translate-x-0 transition-all"
+              aria-hidden="true"></i>
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed relative z-10">
+            โจทย์ 15 ข้อ ครอบคลุม PART A–D ตรวจคำตอบทันที พร้อมคำอธิบายและวิธีคิด มีโหมดมาตรฐานและโหมดสุ่มตัวเลข
           </p>
         </button>
 
-        <!-- 4. Exam (unavailable) -->
-        <button type="button" onclick="showSection('exam')" data-nav-card="exam" data-availability="unavailable"
-          class="text-left bg-slate-50 rounded-2xl p-6 border-2 border-dashed border-slate-300 hover:border-slate-400 transition-all duration-300 relative overflow-hidden cursor-pointer">
-          <div class="flex items-start justify-between mb-4">
-            <div class="w-12 h-12 bg-slate-200 text-slate-500 rounded-xl flex items-center justify-center text-xl">
-              <i class="fa-solid fa-stopwatch" aria-hidden="true"></i>
-            </div>
-            <span
-              class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold px-2 py-0.5 rounded-full">
-              <i class="fa-solid fa-lock text-[10px]" aria-hidden="true"></i> เร็ว ๆ นี้
-            </span>
+        <!-- 4. Exam (available: EXAM01) -->
+        <button type="button" onclick="showSection('exam')" data-nav-card="exam" data-availability="available"
+          class="group text-left bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-indigo-300 hover:shadow-md transition-all duration-300 relative overflow-hidden cursor-pointer">
+          <div
+            class="absolute top-0 right-0 w-24 h-24 bg-indigo-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110">
           </div>
-          <h3 class="text-lg font-bold text-slate-700 mb-2">4. สอบเก็บคะแนน</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            แบบทดสอบจับเวลา — <strong>ยังไม่เปิดให้ใช้งาน</strong>
+          <div
+            class="w-12 h-12 bg-indigo-100 text-indigo-700 rounded-xl flex items-center justify-center text-xl mb-4 relative z-10">
+            <i class="fa-solid fa-stopwatch" aria-hidden="true"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2 relative z-10">
+            4. สอบเก็บคะแนน <i
+              class="fa-solid fa-arrow-right text-sm text-indigo-600 opacity-0 group-hover:opacity-100 transform -translate-x-2 group-hover:translate-x-0 transition-all"
+              aria-hidden="true"></i>
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed relative z-10">
+            ข้อสอบจับเวลา 5 ข้อ 10 คะแนน เวลา 15 นาที เกณฑ์ผ่าน 60% ตรวจและให้คะแนนอัตโนมัติ
           </p>
         </button>
       </div>
@@ -1678,78 +1680,304 @@
     </section>
 
     <!-- ========================================================================
-         SECTION 4: PRACTICE (sec-practice) — UNAVAILABLE
+         SECTION 4: PRACTICE (sec-practice) — PRA01 · 15 questions, Standard and Random modes
          ======================================================================== -->
-    <section id="sec-practice" data-availability="unavailable"
-      class="hidden max-w-2xl mx-auto space-y-6 animate-[fadeIn_0.3s_ease-out]">
-      <div class="bg-white p-6 md:p-8 rounded-3xl border-2 border-dashed border-slate-300 shadow-sm space-y-5">
-        <div class="text-center space-y-2">
-          <div class="w-14 h-14 bg-slate-200 text-slate-500 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-2">
+    <section id="sec-practice" data-availability="available"
+      class="hidden max-w-4xl mx-auto space-y-6 animate-[fadeIn_0.3s_ease-out]">
+      <div class="bg-white p-5 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+        <div class="flex items-start gap-3">
+          <div class="w-12 h-12 shrink-0 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center text-xl">
             <i class="fa-solid fa-pencil" aria-hidden="true"></i>
           </div>
-          <h2 tabindex="-1" class="text-xl md:text-2xl font-extrabold text-slate-900 focus:outline-none">ฝึกทำโจทย์</h2>
-          <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1 rounded-full">
-            <i class="fa-solid fa-lock text-[11px]" aria-hidden="true"></i> เร็ว ๆ นี้ — ยังไม่เปิดให้ใช้งาน
-          </span>
+          <div class="space-y-1">
+            <h2 tabindex="-1" class="text-xl md:text-2xl font-extrabold text-slate-900 focus:outline-none">
+              ฝึกทำโจทย์ (PRA01)
+            </h2>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              โจทย์ 15 ข้อ ครอบคลุมเนื้อหา PART A–D ตรวจคำตอบให้ทันที พร้อมคำอธิบายและวิธีคิดหลังตอบ
+              ทำซ้ำได้ไม่จำกัดครั้งและไม่บันทึกคะแนน
+            </p>
+          </div>
         </div>
-        <p class="text-sm text-slate-700 leading-relaxed text-center">
-          ระบบฝึกทำโจทย์ยังอยู่ระหว่างการพัฒนา ขณะนี้ยังไม่มีโจทย์ให้ทำและไม่มีการบันทึกคะแนนใด ๆ
-        </p>
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700 space-y-1">
-          <div class="font-bold text-slate-800">แผนที่วางไว้:</div>
-          <ul class="list-disc pl-5 space-y-1">
-            <li>โจทย์ 15 ข้อ แบ่งเป็น 3 หมวด</li>
-            <li>โหมดมาตรฐาน และโหมดสุ่มตัวเลข</li>
-            <li>ตรวจคำตอบเชิงตัวเลขด้วยความคลาดเคลื่อนที่ยอมรับได้ ±3%</li>
-          </ul>
+
+        <!-- Setup: choose the mode -->
+        <div id="practice-setup" class="space-y-5">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <div class="text-sm font-bold text-slate-800">โจทย์ 15 ข้อ แบ่งเป็น 3 หมวด (หมวดละ 5 ข้อ)</div>
+            <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
+              <li><strong>หมวด 1</strong> แนวคิดทวิภาวะและสมมติฐานของเดอบรอยล์ (ปรนัย)</li>
+              <li><strong>หมวด 2</strong> การคำนวณความยาวคลื่นเดอบรอยล์ (ตัวเลข)</li>
+              <li><strong>หมวด 3</strong> การประยุกต์และการวิเคราะห์ (Davisson–Germer, กล้องจุลทรรศน์อิเล็กตรอน ฯลฯ)</li>
+            </ul>
+            <p class="text-xs text-slate-700">
+              คำตอบที่เป็นตัวเลขตรวจด้วยความคลาดเคลื่อนที่ยอมรับได้ ±3% ใส่เฉพาะตัวเลข (หน่วยกำหนดไว้ข้างช่องตอบ)
+            </p>
+          </div>
+
+          <fieldset class="space-y-2">
+            <legend class="text-sm font-bold text-slate-800 mb-1">เลือกโหมด</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label
+                class="flex items-start gap-3 rounded-2xl border-2 border-slate-300 bg-white p-4 cursor-pointer min-h-[44px] has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-600">
+                <input type="radio" name="practice-mode" value="standard" checked class="mt-1 w-5 h-5 accent-blue-600" />
+                <span class="space-y-1">
+                  <span class="block text-sm font-bold text-slate-900">โหมดมาตรฐาน</span>
+                  <span class="block text-xs text-slate-700">ใช้ตัวเลขเดียวกับตัวอย่างในตำราและบทเรียน</span>
+                </span>
+              </label>
+              <label
+                class="flex items-start gap-3 rounded-2xl border-2 border-slate-300 bg-white p-4 cursor-pointer min-h-[44px] has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-600">
+                <input type="radio" name="practice-mode" value="random" class="mt-1 w-5 h-5 accent-blue-600" />
+                <span class="space-y-1">
+                  <span class="block text-sm font-bold text-slate-900">โหมดสุ่มตัวเลข</span>
+                  <span class="block text-xs text-slate-700">เปลี่ยนตัวเลขตามเลขที่ของผู้เรียน คำตอบและวิธีคิดคำนวณใหม่ให้ถูกต้องเสมอ</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="practice-number-field" class="hidden space-y-1 max-w-xs">
+            <label for="practice-number" class="block text-sm font-bold text-slate-800">เลขที่ (1–40)</label>
+            <input id="practice-number" type="text" inputmode="numeric" autocomplete="off" maxlength="3"
+              aria-describedby="practice-number-error"
+              class="w-full min-h-[44px] rounded-lg border-2 border-slate-300 px-3 py-2 text-base text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200" />
+            <p id="practice-number-error" role="alert" class="hidden text-sm font-semibold text-rose-800"></p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" id="practice-start"
+              class="min-h-[44px] px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow cursor-pointer flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-play" aria-hidden="true"></i> เริ่มทำโจทย์
+            </button>
+            <button type="button" onclick="showSection('learn')"
+              class="min-h-[44px] px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold cursor-pointer flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-book-open" aria-hidden="true"></i> ทบทวนบทเรียน
+            </button>
+            <button type="button" onclick="showSection('home')"
+              class="min-h-[44px] px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold cursor-pointer flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> กลับหน้าแรก
+            </button>
+          </div>
         </div>
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button type="button" onclick="showSection('learn')"
-            class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition shadow cursor-pointer flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-book-open" aria-hidden="true"></i> ไปที่บทเรียน
-          </button>
-          <button type="button" onclick="showSection('home')"
-            class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> กลับหน้าแรก
-          </button>
+
+        <!-- Workspace: the 15 questions -->
+        <div id="practice-workspace" class="hidden space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 rounded-2xl bg-slate-50 border border-slate-200 p-4">
+            <div class="space-y-1">
+              <div id="practice-score" class="text-base font-extrabold text-slate-900"></div>
+              <div id="practice-mode-label" class="text-xs text-slate-700"></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="practice-new-set"
+                class="hidden min-h-[44px] px-4 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-bold cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-shuffle" aria-hidden="true"></i> สุ่มชุดใหม่
+              </button>
+              <button type="button" id="practice-change"
+                class="min-h-[44px] px-4 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-bold cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-sliders" aria-hidden="true"></i> เปลี่ยนโหมด
+              </button>
+            </div>
+          </div>
+          <div id="practice-navigator" class="space-y-3"></div>
+          <div id="practice-question"></div>
+          <div id="practice-status" role="status" aria-live="polite" class="sr-only"></div>
         </div>
       </div>
     </section>
 
     <!-- ========================================================================
-         SECTION 5: EXAM (sec-exam) — UNAVAILABLE
+         SECTION 5: EXAM (sec-exam) — EXAM01 · 5 questions, 10 points, 15 minutes, pass 60%
          ======================================================================== -->
-    <section id="sec-exam" data-availability="unavailable"
-      class="hidden max-w-2xl mx-auto space-y-6 animate-[fadeIn_0.3s_ease-out]">
-      <div class="bg-white p-6 md:p-8 rounded-3xl border-2 border-dashed border-slate-300 shadow-sm space-y-5">
-        <div class="text-center space-y-2">
-          <div class="w-14 h-14 bg-slate-200 text-slate-500 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-2">
+    <section id="sec-exam" data-availability="available"
+      class="hidden max-w-4xl mx-auto space-y-6 animate-[fadeIn_0.3s_ease-out]">
+      <div class="bg-white p-5 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+        <div class="flex items-start gap-3">
+          <div class="w-12 h-12 shrink-0 bg-indigo-100 text-indigo-700 rounded-xl flex items-center justify-center text-xl">
             <i class="fa-solid fa-stopwatch" aria-hidden="true"></i>
           </div>
-          <h2 tabindex="-1" class="text-xl md:text-2xl font-extrabold text-slate-900 focus:outline-none">สอบเก็บคะแนน</h2>
-          <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1 rounded-full">
-            <i class="fa-solid fa-lock text-[11px]" aria-hidden="true"></i> เร็ว ๆ นี้ — ยังไม่เปิดให้ใช้งาน
-          </span>
+          <div class="space-y-1">
+            <h2 tabindex="-1" class="text-xl md:text-2xl font-extrabold text-slate-900 focus:outline-none">
+              สอบเก็บคะแนน (EXAM01)
+            </h2>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              ข้อสอบจับเวลาบทที่ 19.3 ทวิภาวะของคลื่นและอนุภาค ตรวจและตัดคะแนนอัตโนมัติเมื่อส่ง
+            </p>
+          </div>
         </div>
-        <p class="text-sm text-slate-700 leading-relaxed text-center">
-          แบบทดสอบจับเวลายังอยู่ระหว่างการพัฒนา ขณะนี้ยังไม่มีข้อสอบ ไม่มีการจับเวลา และไม่มีการเก็บชื่อหรือคะแนนของผู้เรียน
-        </p>
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700 space-y-1">
-          <div class="font-bold text-slate-800">แผนที่วางไว้:</div>
-          <ul class="list-disc pl-5 space-y-1">
-            <li>5 ข้อ คะแนนเต็ม 10 คะแนน เวลา 15 นาที เกณฑ์ผ่าน 60%</li>
-            <li>เนื้อหาแบ่งเป็นแนวคิด 60% และการคำนวณ 40%</li>
-          </ul>
+
+        <!-- START VIEW: warning panel, identity details, back and start buttons -->
+        <div id="exam-start-view" class="space-y-5">
+          <div id="exam-storage-warning" role="alert"
+            class="hidden rounded-xl bg-amber-50 border border-amber-400 p-3 text-sm text-amber-950">
+            <i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>
+            เบราว์เซอร์นี้ไม่อนุญาตให้บันทึกข้อมูล (เช่น โหมดส่วนตัวหรือพื้นที่เต็ม) ข้อสอบยังทำได้
+            แต่จะกลับมาทำต่อหลังรีเฟรชหรือเก็บผลไว้ไม่ได้
+          </div>
+
+          <div id="exam-recovery" class="hidden rounded-2xl bg-blue-50 border-2 border-blue-500 p-4 space-y-3">
+            <div class="font-bold text-blue-950 flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> มีข้อสอบที่ทำค้างไว้
+            </div>
+            <p id="exam-recovery-text" class="text-sm text-blue-950"></p>
+            <button type="button" id="exam-resume"
+              class="min-h-[44px] px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-play" aria-hidden="true"></i> ทำข้อสอบต่อ
+            </button>
+          </div>
+
+          <!-- Warning panel (shown before the identity form) -->
+          <div class="rounded-2xl bg-amber-50 border-2 border-amber-400 p-4 md:p-5 space-y-3">
+            <div class="font-extrabold text-amber-950 flex items-center gap-2">
+              <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> อ่านก่อนเริ่มสอบ
+            </div>
+            <ul class="list-disc pl-5 text-sm text-amber-950 space-y-1.5">
+              <li>
+                ข้อสอบ <strong data-exam-rule="questionCount"></strong> ข้อ ข้อละ <strong data-exam-rule="pointsPerQuestion"></strong>
+                คะแนน รวม <strong data-exam-rule="totalScore"></strong> คะแนน
+                (แนวคิด <strong data-exam-rule="conceptQuestions"></strong> ข้อ = <strong data-exam-rule="conceptPercent"></strong>%
+                · การคำนวณ <strong data-exam-rule="calculationQuestions"></strong> ข้อ = <strong data-exam-rule="calculationPercent"></strong>%)
+              </li>
+              <li>
+                เวลา <strong data-exam-rule="durationMinutes"></strong> นาที เริ่มนับเมื่อกด “เริ่มสอบ” เท่านั้น
+                เวลาเดินต่อแม้รีเฟรชหรือปิดหน้านี้ และจะไม่ได้เวลาเพิ่ม หมดเวลาแล้วระบบส่งให้อัตโนมัติ
+              </li>
+              <li>
+                เกณฑ์ผ่าน <strong data-exam-rule="passingScore"></strong> คะแนน (<strong data-exam-rule="passingPercent"></strong>%)
+                ข้อละ 2 คะแนน ไม่มีคะแนนบางส่วน ข้อที่ไม่ได้ตอบได้ 0 คะแนน
+              </li>
+              <li>
+                คำตอบตัวเลขตรวจด้วยความคลาดเคลื่อนที่ยอมรับได้ ±<strong data-exam-rule="tolerancePercent"></strong>%
+                ใส่เฉพาะตัวเลข (หน่วยกำหนดไว้ข้างช่องตอบ) ส่งแล้วแก้ไขไม่ได้
+              </li>
+              <li>
+                ชื่อ ชั้น เลขที่ และผลคะแนนเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น (Local Storage) ไม่ส่งออกจากเครื่อง
+                ผลนี้ใช้ฝึกซ้อม จึงไม่ใช่คะแนนทางการ และผู้ที่แก้ข้อมูลในเบราว์เซอร์ได้อาจเปลี่ยนผลได้
+              </li>
+            </ul>
+          </div>
+
+          <!-- Identity details (plain fields; no form element) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="space-y-1 md:col-span-3">
+              <label for="exam-name" class="block text-sm font-bold text-slate-800">ชื่อ-นามสกุล</label>
+              <input id="exam-name" type="text" autocomplete="off" maxlength="60" aria-describedby="exam-name-error"
+                aria-invalid="false"
+                class="w-full min-h-[44px] rounded-lg border-2 border-slate-300 px-3 py-2 text-base text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200 aria-[invalid=true]:border-rose-600" />
+              <p id="exam-name-error" role="alert" class="hidden text-sm font-semibold text-rose-800"></p>
+            </div>
+            <div class="space-y-1 md:col-span-2">
+              <label for="exam-class" class="block text-sm font-bold text-slate-800">ชั้น/ห้อง (เช่น ม.6/1)</label>
+              <input id="exam-class" type="text" autocomplete="off" maxlength="20" aria-describedby="exam-class-error"
+                aria-invalid="false"
+                class="w-full min-h-[44px] rounded-lg border-2 border-slate-300 px-3 py-2 text-base text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200 aria-[invalid=true]:border-rose-600" />
+              <p id="exam-class-error" role="alert" class="hidden text-sm font-semibold text-rose-800"></p>
+            </div>
+            <div class="space-y-1">
+              <label for="exam-number" class="block text-sm font-bold text-slate-800">เลขที่ (1–40)</label>
+              <input id="exam-number" type="text" inputmode="numeric" autocomplete="off" maxlength="3"
+                aria-describedby="exam-number-error" aria-invalid="false"
+                class="w-full min-h-[44px] rounded-lg border-2 border-slate-300 px-3 py-2 text-base text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200 aria-[invalid=true]:border-rose-600" />
+              <p id="exam-number-error" role="alert" class="hidden text-sm font-semibold text-rose-800"></p>
+            </div>
+          </div>
+          <p id="exam-start-error" role="alert" class="hidden text-sm font-semibold text-rose-800"></p>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" onclick="showSection('home')"
+              class="min-h-[44px] px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold cursor-pointer flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> กลับหน้าแรก
+            </button>
+            <button type="button" id="exam-start"
+              class="min-h-[44px] px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow cursor-pointer flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-play" aria-hidden="true"></i> เริ่มสอบ
+            </button>
+          </div>
+
+          <div id="exam-last-result" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <p id="exam-last-result-text" class="text-sm text-slate-800"></p>
+            <button type="button" id="exam-clear-result"
+              class="min-h-[44px] px-4 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-bold cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-trash-can" aria-hidden="true"></i> ลบผลที่บันทึกไว้
+            </button>
+          </div>
         </div>
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button type="button" onclick="showSection('learn')"
-            class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition shadow cursor-pointer flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-book-open" aria-hidden="true"></i> ไปที่บทเรียน
-          </button>
-          <button type="button" onclick="showSection('home')"
-            class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> กลับหน้าแรก
-          </button>
+
+        <!-- RUNNING VIEW -->
+        <div id="exam-running-view" class="hidden space-y-4">
+          <div class="sticky top-0 z-20 -mx-1 px-1 py-2 bg-white/95 backdrop-blur space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div id="exam-timer-box"
+                class="flex items-center gap-2 rounded-xl border-2 border-slate-300 bg-slate-50 px-4 py-2">
+                <i class="fa-solid fa-stopwatch text-slate-700" aria-hidden="true"></i>
+                <span class="text-xs font-bold text-slate-700">เวลาที่เหลือ</span>
+                <span id="exam-timer" role="timer" class="text-2xl font-extrabold font-mono text-slate-900">15:00</span>
+              </div>
+              <div class="text-right space-y-0.5">
+                <div id="exam-progress" class="text-sm font-bold text-slate-900"></div>
+                <div id="exam-code" class="text-xs text-slate-700"></div>
+              </div>
+            </div>
+            <p id="exam-timer-urgent" class="hidden text-sm font-extrabold text-rose-800">
+              <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> เหลือเวลาไม่ถึง 1 นาที
+              หมดเวลาแล้วระบบจะส่งข้อสอบให้อัตโนมัติ
+            </p>
+          </div>
+          <div id="exam-running-storage-warning" role="alert"
+            class="hidden rounded-xl bg-amber-50 border border-amber-400 p-3 text-sm text-amber-950">
+            <i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>
+            บันทึกคำตอบในเบราว์เซอร์ไม่สำเร็จ คำตอบที่ทำอยู่ยังไม่หาย แต่หากรีเฟรชหน้านี้ คำตอบอาจสูญหาย
+          </div>
+          <div id="exam-navigator" class="flex flex-wrap gap-2"></div>
+          <div id="exam-question"></div>
+
+          <div class="border-t border-slate-200 pt-4 space-y-3">
+            <button type="button" id="exam-submit"
+              class="min-h-[44px] px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow cursor-pointer flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> ส่งข้อสอบ
+            </button>
+            <div id="exam-confirm" class="hidden rounded-2xl bg-amber-50 border-2 border-amber-400 p-4 space-y-3">
+              <p id="exam-confirm-text" class="text-sm font-bold text-amber-950"></p>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <button type="button" id="exam-confirm-yes"
+                  class="min-h-[44px] px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold cursor-pointer">
+                  ยืนยันส่งข้อสอบ
+                </button>
+                <button type="button" id="exam-confirm-no"
+                  class="min-h-[44px] px-5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-bold cursor-pointer">
+                  กลับไปทำต่อ
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="exam-status" role="status" aria-live="polite" class="sr-only"></div>
+        </div>
+
+        <!-- RESULT VIEW -->
+        <div id="exam-result-view" class="hidden space-y-5">
+          <h3 id="exam-result-heading" tabindex="-1" class="text-lg font-extrabold text-slate-900 focus:outline-none">
+            ผลการสอบ
+          </h3>
+          <p id="exam-result-notice" role="status"
+            class="hidden rounded-xl bg-amber-50 border border-amber-400 p-3 text-sm font-semibold text-amber-950"></p>
+          <div id="exam-result-summary"></div>
+          <div class="space-y-2">
+            <h4 class="text-base font-extrabold text-slate-900">เฉลยและวิธีคิดรายข้อ</h4>
+            <ol id="exam-result-review" class="space-y-4"></ol>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" id="exam-again"
+              class="min-h-[44px] px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow cursor-pointer flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> กลับไปหน้าเริ่มสอบ
+            </button>
+            <button type="button" onclick="showSection('practice')"
+              class="min-h-[44px] px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold cursor-pointer flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-pencil" aria-hidden="true"></i> ฝึกทำโจทย์เพิ่ม
+            </button>
+            <button type="button" onclick="showSection('home')"
+              class="min-h-[44px] px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold cursor-pointer flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> กลับหน้าแรก
+            </button>
+          </div>
         </div>
       </div>
     </section>

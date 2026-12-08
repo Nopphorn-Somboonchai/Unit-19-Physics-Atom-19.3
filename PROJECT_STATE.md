@@ -338,3 +338,28 @@ Generated artifacts were rebuilt after the last edit. `dist/bundle.js` is **byte
 ## 15. SIM01 — De Broglie Explorer (P02)
 
 **Status `SIM01 CLOSED`** — Owner approved SIM01 and all its decisions (2026-12-08). Implemented as `src/application/de-broglie-explorer.js`, `src/adapters/ui/de-broglie-explorer-ui.js`, `src/adapters/canvas/de-broglie-plotter.js`, wired in `src/main.js`/`index.html`/`config.js`/`style.css`; tests in `tests/explorer.test.js`, `tests/integration.test.js`, `tests/e2e/`. Committed locally as `feat: implement SIM01 de Broglie explorer`. Not pushed; the Owner pushes. SIM02, P03 and P04 have not started.
+
+---
+
+## 16. P03 — Practice & Assessment (PRA01, EXAM01)
+
+**Status `P03 COMPLETE — OWNER DECISIONS APPROVED, AWAITING OWNER COMMIT`** (2026-12-08). Baseline: P01 and P02 closed (HEAD `43407b9`). Not committed, pushed or deployed; the Owner commits and pushes. P04 has not started.
+
+- **PRA01 Practice:** 15 questions over PART A–D (5 concept, 5 calculation, 5 application); Standard and Random mode; automatic checking with explanation and method; stores nothing.
+- **EXAM01 Timed exam:** 5 questions (3 concept + 2 calculation), 10 points, 15 minutes, pass 6 (60%), numeric answers ±3%; the timer counts from the real start time; the latest result is stored in `u19_3_` localStorage only, as an `assessment-session.schema.json` record (`syncStatus: local-only`).
+- **Code:** `src/application/{assessment-bank,assessment-rules,practice-session,timed-assessment}.js`, `src/adapters/ui/{assessment-view,practice-ui,timed-assessment-ui}.js`, `src/utils/{numeric-answer,seeded-random}.js`. **Tests:** `tests/assessment.test.js`, `tests/e2e/practice-assessment.e2e.ts`.
+
+| # | Owner decision (P03 final closure, 2026-12-08) | Status |
+| :--- | :--- | :--- |
+| 1 | Three categories of 5 (concept / calculation / application); Random Mode index `(⌊u·N⌋ + R·sₖ) mod N`; random values never reproduce the textbook answer (A2 exempt) | APPROVED |
+| 2 | Developer-added N5 (electron, 54 V) and A5 (microscope, 10 kV); A3 uses D = 0.215 nm | APPROVED |
+| 3 | Exam = 3 multiple-choice + 2 numeric questions drawn from the bank, always with random values | APPROVED |
+| 4 | Learner data: full name, class, number (1–40) only, with a privacy note | APPROVED — unchanged |
+| 5 | No refresh/tab lock and no discard; client-side score, not tamper-proof | APPROVED |
+| 6 | All-or-nothing, 2 points per question; blank or unreadable = 0 | APPROVED |
+| 7 | Unit fixed per question; the learner types the number only | APPROVED |
+| 8 | Only the latest result is kept; the learner can delete it | APPROVED |
+| 9 | Saved exam result must match `assessment-session.schema.json` | **FIXED** — `LocalStorageAdapter.saveExamResult` no longer adds a `timestamp` field; it stores the record as given. Other adapter methods and the schema are unchanged. |
+| — | Bundle size (`dist/bundle.js` ≈ 304 KB, unminified as before) | ACCEPTED |
+
+**Verification.** P03 implementation: build PASS, `npm test` 314/0, E2E 79/79. Closure fix: `tests/storage.test.js` (round trip adds no fields) and `tests/assessment.test.js` (+1: save → load through the adapter is schema-valid and unchanged, for a submitted and a timed-out attempt) pass; build rerun afterwards. The full suites were not rerun (closure directive).

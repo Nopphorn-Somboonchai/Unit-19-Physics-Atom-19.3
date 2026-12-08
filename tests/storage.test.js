@@ -101,13 +101,12 @@ await run('Storage — namespace isolation (u19_3_)', {
 });
 
 await run('Storage — behaviour', {
-  'exam result round trip with an added timestamp'() {
+  'exam result round trip stores the record unchanged (no added fields such as timestamp)'() {
     install();
     assert.equal(LocalStorageAdapter.saveExamResult({ score: 8, total: 10 }), true);
     const loaded = LocalStorageAdapter.loadExamResult();
-    assert.equal(loaded.score, 8);
-    assert.equal(loaded.total, 10);
-    assert.ok(!Number.isNaN(Date.parse(loaded.timestamp)));
+    assert.deepEqual(loaded, { score: 8, total: 10 });
+    assert.ok(!('timestamp' in loaded));
   },
   'session and preferences round trip'() {
     install();
