@@ -16,7 +16,7 @@
     author: "Nopphorn Somboonchai",
     /**
      * Feature availability. P01 delivers the learning content, P02 adds the simulations (SIM01,
-     * SIM02 and the INFO01 Davisson–Germer infographic) and P03 adds PRA01 (15-question practice)
+     * SIM02 and the INFO01 Davisson–Germer infographic) and P03 adds PRA01 (16-question practice)
      * and EXAM01 (5-question timed practice exam).
      */
     features: Object.freeze({
@@ -47,7 +47,7 @@
     }
   };
   var ASSESSMENT_SETTINGS = Object.freeze({
-    practiceQuestionCount: 15,
+    practiceQuestionCount: 16,
     practiceCategories: 3,
     examConceptQuestions: 3,
     examCalculationQuestions: 2,
@@ -3484,6 +3484,70 @@
             notes: [
               { kind: "info", textTh: `\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E04\u0E37\u0E2D v \u2248 ${formatSignificant(speed, 3)} m/s` },
               describeApproximation(assessNonRelativisticApproximation(speed))
+            ]
+          }
+        };
+      }
+    }),
+    numericTemplate({
+      id: "N6",
+      category: "calculation",
+      part: "B",
+      // λe/λH = √(mH/me) does not depend on V, so every voltage gives the same answer (Owner decision
+      // 2026-12-09): random mode changes V only, and the question is exempt from the
+      // "textbook answer is never accepted" rule, like A2.
+      keepStandardAnswer: true,
+      standard: Object.freeze({ voltage: 300 }),
+      grid: Object.freeze({ voltage: [100, 150, 200, 250, 400, 500, 600, 750, 800, 1e3] }),
+      check: ({ voltage }) => voltage >= 100 && voltage <= 1e3 && assessNonRelativisticApproximation(acceleratedElectron(voltage).speed).status !== "invalid",
+      provenanceTh: ({ mode }) => mode === "standard" ? "PART B \xB7 \u0E01\u0E32\u0E23\u0E40\u0E23\u0E48\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E14\u0E49\u0E27\u0E22\u0E04\u0E27\u0E32\u0E21\u0E15\u0E48\u0E32\u0E07\u0E28\u0E31\u0E01\u0E22\u0E4C (\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E08\u0E32\u0E01 A-Level)" : "PART B \xB7 \u0E14\u0E31\u0E14\u0E41\u0E1B\u0E25\u0E07\u0E08\u0E32\u0E01\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A A-Level \u0E42\u0E14\u0E22\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E04\u0E27\u0E32\u0E21\u0E15\u0E48\u0E32\u0E07\u0E28\u0E31\u0E01\u0E22\u0E4C",
+      unitLabel: "\u0E40\u0E17\u0E48\u0E32",
+      build: ({ voltage }) => {
+        const electron = acceleratedElectron(voltage);
+        const hydrogenWavelength = calculateAcceleratedParticleWavelength(PROTON_MASS, ELEMENTARY_CHARGE, voltage);
+        const hydrogenSpeed = calculateSpeedFromKineticEnergy(PROTON_MASS, ELEMENTARY_CHARGE * voltage);
+        const ratio = electron.wavelength / hydrogenWavelength;
+        const voltageLatex = qty(voltage, 3, "\\text{V}");
+        const rootOf = (massLatex) => `\\sqrt{2(${massLatex})(${formatLatexSignificant(ELEMENTARY_CHARGE, 4)})(${formatLatexSignificant(voltage, 3)})}`;
+        return {
+          stemTh: `\u0E08\u0E07\u0E40\u0E1B\u0E23\u0E35\u0E22\u0E1A\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E41\u0E25\u0E30\u0E19\u0E34\u0E27\u0E40\u0E04\u0E25\u0E35\u0E22\u0E2A\u0E44\u0E2E\u0E42\u0E14\u0E23\u0E40\u0E08\u0E19\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E40\u0E23\u0E48\u0E07\u0E14\u0E49\u0E27\u0E22\u0E04\u0E27\u0E32\u0E21\u0E15\u0E48\u0E32\u0E07\u0E28\u0E31\u0E01\u0E22\u0E4C\u0E44\u0E1F\u0E1F\u0E49\u0E32 ${voltage} \u0E42\u0E27\u0E25\u0E15\u0E4C \u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19 \u0E01\u0E33\u0E2B\u0E19\u0E14\u0E43\u0E2B\u0E49\u0E21\u0E27\u0E25\u0E02\u0E2D\u0E07\u0E19\u0E34\u0E27\u0E40\u0E04\u0E25\u0E35\u0E22\u0E2A\u0E44\u0E2E\u0E42\u0E14\u0E23\u0E40\u0E08\u0E19\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E1A ${math(`${formatLatexSignificant(PROTON_MASS, 3)}`)} \u0E01\u0E34\u0E42\u0E25\u0E01\u0E23\u0E31\u0E21 (\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07\u0E40\u0E23\u0E34\u0E48\u0E21\u0E08\u0E32\u0E01\u0E2B\u0E22\u0E38\u0E14\u0E19\u0E34\u0E48\u0E07) \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E22\u0E32\u0E27\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E35\u0E48\u0E40\u0E17\u0E48\u0E32\u0E02\u0E2D\u0E07\u0E19\u0E34\u0E27\u0E40\u0E04\u0E25\u0E35\u0E22\u0E2A\u0E44\u0E2E\u0E42\u0E14\u0E23\u0E40\u0E08\u0E19 ${math("(\\lambda_e / \\lambda_H)")}`,
+          expected: ratio,
+          decimals: 3,
+          solution: {
+            given: [
+              `V = ${voltageLatex}`,
+              `m_e = ${ELECTRON_LATEX},\\ m_H = ${PROTON_LATEX}`,
+              `e = ${qty(ELEMENTARY_CHARGE, 4, "\\text{C}")},\\ h = ${H_LATEX}`
+            ],
+            steps: [
+              {
+                labelTh: "\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07\u0E21\u0E35\u0E1B\u0E23\u0E30\u0E08\u0E38\u0E02\u0E19\u0E32\u0E14 e \u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19 \u0E16\u0E39\u0E01\u0E40\u0E23\u0E48\u0E07\u0E14\u0E49\u0E27\u0E22 V \u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19 \u0E08\u0E36\u0E07\u0E44\u0E14\u0E49\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19",
+                latex: "E_k = eV = \\dfrac{p^2}{2m} \\;\\Rightarrow\\; \\lambda = \\dfrac{h}{p} = \\dfrac{h}{\\sqrt{2meV}}"
+              },
+              {
+                labelTh: "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19",
+                latex: `\\lambda_e = \\dfrac{${formatLatexSignificant(PLANCK_CONSTANT, 4)}}{${rootOf(formatLatexSignificant(ELECTRON_MASS, 4))}} \\approx ${qty(electron.wavelength, 3, "\\text{m}")}`
+              },
+              {
+                labelTh: "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E19\u0E34\u0E27\u0E40\u0E04\u0E25\u0E35\u0E22\u0E2A\u0E44\u0E2E\u0E42\u0E14\u0E23\u0E40\u0E08\u0E19",
+                latex: `\\lambda_H = \\dfrac{${formatLatexSignificant(PLANCK_CONSTANT, 4)}}{${rootOf(formatLatexSignificant(PROTON_MASS, 3))}} \\approx ${qty(hydrogenWavelength, 3, "\\text{m}")}`
+              },
+              {
+                labelTh: "\u0E40\u0E1B\u0E23\u0E35\u0E22\u0E1A\u0E40\u0E17\u0E35\u0E22\u0E1A (h, e \u0E41\u0E25\u0E30 V \u0E15\u0E31\u0E14\u0E01\u0E31\u0E19\u0E44\u0E1B \u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E21\u0E27\u0E25)",
+                latex: `\\dfrac{\\lambda_e}{\\lambda_H} = \\dfrac{h/\\sqrt{2m_e eV}}{h/\\sqrt{2m_H eV}} = \\sqrt{\\dfrac{m_H}{m_e}} = \\sqrt{\\dfrac{${formatLatexSignificant(PROTON_MASS, 3)}}{${formatLatexSignificant(ELECTRON_MASS, 4)}}} \\approx ${formatLatexSignificant(ratio, 3)}`
+              }
+            ],
+            answerLatex: `\\dfrac{\\lambda_e}{\\lambda_H} \\approx ${formatLatexSignificant(ratio, 3)}`,
+            notes: [
+              {
+                kind: "info",
+                textTh: `\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E22\u0E32\u0E27\u0E01\u0E27\u0E48\u0E32\u0E19\u0E34\u0E27\u0E40\u0E04\u0E25\u0E35\u0E22\u0E2A\u0E44\u0E2E\u0E42\u0E14\u0E23\u0E40\u0E08\u0E19\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 ${formatSignificant(ratio, 3)} \u0E40\u0E17\u0E48\u0E32 \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E21\u0E27\u0E25\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32 \u0E08\u0E36\u0E07\u0E21\u0E35\u0E42\u0E21\u0E40\u0E21\u0E19\u0E15\u0E31\u0E21\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32 \u0E2D\u0E31\u0E15\u0E23\u0E32\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E02\u0E36\u0E49\u0E19\u0E01\u0E31\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E15\u0E48\u0E32\u0E07\u0E28\u0E31\u0E01\u0E22\u0E4C \u0E44\u0E21\u0E48\u0E27\u0E48\u0E32\u0E40\u0E23\u0E48\u0E07\u0E14\u0E49\u0E27\u0E22\u0E01\u0E35\u0E48\u0E42\u0E27\u0E25\u0E15\u0E4C (\u0E16\u0E49\u0E32\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19) \u0E01\u0E47\u0E44\u0E14\u0E49\u0E04\u0E48\u0E32\u0E40\u0E17\u0E48\u0E32\u0E40\u0E14\u0E34\u0E21`
+              },
+              (() => {
+                const note = describeApproximation(assessNonRelativisticApproximation(electron.speed));
+                return { ...note, textTh: `\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19: ${note.textTh}` };
+              })(),
+              { kind: "info", textTh: `\u0E19\u0E34\u0E27\u0E40\u0E04\u0E25\u0E35\u0E22\u0E2A\u0E44\u0E2E\u0E42\u0E14\u0E23\u0E40\u0E08\u0E19\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E0A\u0E49\u0E32\u0E01\u0E27\u0E48\u0E32\u0E21\u0E32\u0E01 (v \u2248 ${formatSignificant(hydrogenSpeed, 3)} m/s)` }
             ]
           }
         };

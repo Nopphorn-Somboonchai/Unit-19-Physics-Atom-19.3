@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 7. INFO01 — Davisson–Germer infographic (also independent of the learning content)
     DavissonGermerUIAdapter.init(document);
 
-    // 8. PRA01 — practice (15 questions) and 9. EXAM01 — timed practice exam. Each is independent,
+    // 8. PRA01 — practice (16 questions) and 9. EXAM01 — timed practice exam. Each is independent,
     // so a failure in one cannot stop the other or anything above.
     initIsolated('PRA01 practice', () => PracticeUIAdapter.init(document));
     initIsolated('EXAM01 exam', () => TimedAssessmentUIAdapter.init(document));

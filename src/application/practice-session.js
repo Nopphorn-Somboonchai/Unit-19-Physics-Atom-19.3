@@ -1,6 +1,6 @@
 /**
  * @file practice-session.js
- * @description Application Service for PRA01 — the 15-question practice. One session is one attempt:
+ * @description Application Service for PRA01 — the 16-question practice. One session is one attempt:
  * it builds the paper once (standard or random mode), keeps the latest checked result of each
  * question, and reports progress. Nothing is stored anywhere (the practice is not scored and is not
  * saved); a page reload starts a new attempt. No DOM, storage or random source lives here: the

@@ -1,21 +1,23 @@
 /**
  * @file assessment-bank.js
- * @description Question bank and question generator for P03: the 15 practice questions (PRA01) and
+ * @description Question bank and question generator for P03: the 16 practice questions (PRA01) and
  * the questions the 5-question practice exam (EXAM01) is drawn from. Application layer: no DOM,
  * Canvas, storage or KaTeX code (Architecture-Enforcement.md). Every numeric answer, every worked
  * solution and every number printed in a question is CALCULATED from `src/physics/` and the shared
  * constants. There is no table of final answers (Dynamic-Quiz-System-Rules.md, "No Static Hardcoded
  * Answers"); the textbook answers appear only in tests/assessment.test.js as test fixtures.
  *
- * Bank (15 questions, 3 categories of 5, covering PART A–D)
+ * Bank (16 questions, 3 categories of 5 / 6 / 5, covering PART A–D)
  * ---------------------------------------------------------
  *   Category 1 "concept"      C1–C5  multiple choice   PART A, B, B, C, C
- *   Category 2 "calculation"  N1–N5  numeric           PART B (textbook exercises 1–4) + electron at 54 V
+ *   Category 2 "calculation"  N1–N6  numeric           PART B (textbook exercises 1–4) + electron at 54 V
+ *                                                       + N6 electron vs hydrogen nucleus at 300 V (A-Level)
  *   Category 3 "application"  A1–A5  numeric ×4 + 1 multiple choice   PART B, B, C, D, D
  *   Provenance: C1–C5 follow the five conceptual questions of the Owner-accepted baseline (D07);
  *   N1–N4 use the data of exercises 1–4 of the verified answer key; N5 (electron at 54 V) is the
  *   developer-added example approved in D01/D02; A3 reuses the INFO01 row spacing D; A5 reuses the
- *   10 kV electron-microscope example of PART D (also developer-added, D02).
+ *   10 kV electron-microscope example of PART D (also developer-added, D02). N6 is an A-Level exam
+ *   question the Owner added on 2026-12-09.
  *
  * Two modes
  * ---------
@@ -28,7 +30,8 @@
  *             textbook answer (different numbers can give the same product m·v, so avoiding the
  *             standard values alone is not enough): the textbook answer is never accepted in random
  *             mode. The generator also rejects such a candidate as a safety net. A2 has no numeric
- *             parameter: it picks one of its two variants and is exempt.
+ *             parameter: it picks one of its two variants and is exempt. N6 is exempt too: its answer
+ *             λe/λH = √(mH/me) does not depend on the generated voltage.
  *   Both are reproducible: the same (mode, R, B) always builds the same paper, so the displayed
  *   question, the answer check and the worked solution can never disagree.
  *
@@ -430,6 +433,84 @@ const TEMPLATES = Object.freeze([
       };
     }
   }),
+  numericTemplate({
+    id: 'N6', category: 'calculation', part: 'B',
+    // λe/λH = √(mH/me) does not depend on V, so every voltage gives the same answer (Owner decision
+    // 2026-12-09): random mode changes V only, and the question is exempt from the
+    // "textbook answer is never accepted" rule, like A2.
+    keepStandardAnswer: true,
+    standard: Object.freeze({ voltage: 300 }),
+    grid: Object.freeze({ voltage: [100, 150, 200, 250, 400, 500, 600, 750, 800, 1000] }),
+    check: ({ voltage }) =>
+      voltage >= 100 && voltage <= 1000 &&
+      assessNonRelativisticApproximation(acceleratedElectron(voltage).speed).status !== 'invalid',
+    provenanceTh: ({ mode }) => (mode === 'standard'
+      ? 'PART B · การเร่งอนุภาคด้วยความต่างศักย์ (ข้อสอบจาก A-Level)'
+      : 'PART B · ดัดแปลงจากข้อสอบ A-Level โดยเปลี่ยนความต่างศักย์'),
+    unitLabel: 'เท่า',
+    build: ({ voltage }) => {
+      const electron = acceleratedElectron(voltage);
+      const hydrogenWavelength = calculateAcceleratedParticleWavelength(PROTON_MASS, ELEMENTARY_CHARGE, voltage);
+      const hydrogenSpeed = calculateSpeedFromKineticEnergy(PROTON_MASS, ELEMENTARY_CHARGE * voltage);
+      const ratio = electron.wavelength / hydrogenWavelength;
+      const voltageLatex = qty(voltage, 3, '\\text{V}');
+      const rootOf = (massLatex) =>
+        `\\sqrt{2(${massLatex})(${formatLatexSignificant(ELEMENTARY_CHARGE, 4)})(${formatLatexSignificant(voltage, 3)})}`;
+      return {
+        stemTh:
+          'จงเปรียบเทียบความยาวคลื่นเดอบรอยล์ของอิเล็กตรอนและนิวเคลียสไฮโดรเจนที่ถูกเร่งด้วยความต่างศักย์ไฟฟ้า ' +
+          `${voltage} โวลต์ เท่ากัน กำหนดให้มวลของนิวเคลียสไฮโดรเจนเท่ากับ ${math(`${formatLatexSignificant(PROTON_MASS, 3)}`)} กิโลกรัม ` +
+          `(อนุภาคทั้งสองเริ่มจากหยุดนิ่ง) ความยาวคลื่นของอิเล็กตรอนยาวเป็นกี่เท่าของนิวเคลียสไฮโดรเจน ${math('(\\lambda_e / \\lambda_H)')}`,
+        expected: ratio,
+        decimals: 3,
+        solution: {
+          given: [
+            `V = ${voltageLatex}`,
+            `m_e = ${ELECTRON_LATEX},\\ m_H = ${PROTON_LATEX}`,
+            `e = ${qty(ELEMENTARY_CHARGE, 4, '\\text{C}')},\\ h = ${H_LATEX}`
+          ],
+          steps: [
+            {
+              labelTh: 'อนุภาคทั้งสองมีประจุขนาด e เท่ากัน ถูกเร่งด้วย V เท่ากัน จึงได้พลังงานจลน์เท่ากัน',
+              latex: 'E_k = eV = \\dfrac{p^2}{2m} \\;\\Rightarrow\\; \\lambda = \\dfrac{h}{p} = \\dfrac{h}{\\sqrt{2meV}}'
+            },
+            {
+              labelTh: 'ความยาวคลื่นของอิเล็กตรอน',
+              latex:
+                `\\lambda_e = \\dfrac{${formatLatexSignificant(PLANCK_CONSTANT, 4)}}{${rootOf(formatLatexSignificant(ELECTRON_MASS, 4))}}` +
+                ` \\approx ${qty(electron.wavelength, 3, '\\text{m}')}`
+            },
+            {
+              labelTh: 'ความยาวคลื่นของนิวเคลียสไฮโดรเจน',
+              latex:
+                `\\lambda_H = \\dfrac{${formatLatexSignificant(PLANCK_CONSTANT, 4)}}{${rootOf(formatLatexSignificant(PROTON_MASS, 3))}}` +
+                ` \\approx ${qty(hydrogenWavelength, 3, '\\text{m}')}`
+            },
+            {
+              labelTh: 'เปรียบเทียบ (h, e และ V ตัดกันไป เหลือเฉพาะมวล)',
+              latex:
+                '\\dfrac{\\lambda_e}{\\lambda_H} = \\dfrac{h/\\sqrt{2m_e eV}}{h/\\sqrt{2m_H eV}} = \\sqrt{\\dfrac{m_H}{m_e}} = ' +
+                `\\sqrt{\\dfrac{${formatLatexSignificant(PROTON_MASS, 3)}}{${formatLatexSignificant(ELECTRON_MASS, 4)}}} \\approx ${formatLatexSignificant(ratio, 3)}`
+            }
+          ],
+          answerLatex: `\\dfrac{\\lambda_e}{\\lambda_H} \\approx ${formatLatexSignificant(ratio, 3)}`,
+          notes: [
+            {
+              kind: 'info',
+              textTh:
+                `อิเล็กตรอนมีความยาวคลื่นยาวกว่านิวเคลียสไฮโดรเจนประมาณ ${formatSignificant(ratio, 3)} เท่า เพราะมวลน้อยกว่า จึงมีโมเมนตัมน้อยกว่า ` +
+                'อัตราส่วนนี้ไม่ขึ้นกับความต่างศักย์ ไม่ว่าเร่งด้วยกี่โวลต์ (ถ้าเท่ากัน) ก็ได้ค่าเท่าเดิม'
+            },
+            (() => {
+              const note = describeApproximation(assessNonRelativisticApproximation(electron.speed));
+              return { ...note, textTh: `อิเล็กตรอน: ${note.textTh}` };
+            })(),
+            { kind: 'info', textTh: `นิวเคลียสไฮโดรเจนเคลื่อนที่ช้ากว่ามาก (v ≈ ${formatSignificant(hydrogenSpeed, 3)} m/s)` }
+          ]
+        }
+      };
+    }
+  }),
 
   // ============================== Category 3 — application ==============================
   numericTemplate({
@@ -642,7 +723,7 @@ const TEMPLATE_BY_ID = new Map(TEMPLATES.map((template) => [template.id, templat
 /** Strides that make the student number R modify the k-th generated parameter. */
 const STUDENT_STRIDES = Object.freeze([1, 2, 3, 5]);
 
-/** The ids of all templates in practice order (C1…C5, N1…N5, A1…A5). */
+/** The ids of all templates in practice order (C1…C5, N1…N6, A1…A5). */
 export const PRACTICE_TEMPLATE_IDS = Object.freeze(TEMPLATES.map((template) => template.id));
 
 /**
@@ -662,7 +743,7 @@ export function describeTemplate(id) {
   });
 }
 
-/** @returns {ReturnType<typeof describeTemplate>[]} All 15 templates, in practice order. */
+/** @returns {ReturnType<typeof describeTemplate>[]} All 16 templates, in practice order. */
 export function listTemplates() {
   return TEMPLATES.map((template) => describeTemplate(template.id));
 }
@@ -780,7 +861,7 @@ export function buildQuestion(templateId, { mode, studentNumber, seed } = {}) {
 }
 
 /**
- * The 15 practice questions in order (category 1, then 2, then 3).
+ * The 16 practice questions in order (category 1, then 2, then 3).
  * @param {{ mode: 'standard'|'random', studentNumber?: number, seed?: number }} context
  * @returns {Readonly<object>[]}
  */
