@@ -3,7 +3,7 @@ import { expect } from 'e2e';
 
 /**
  * Unit 19.3 — P03 PRA01 (practice) and EXAM01 (timed practice exam) E2E.
- * Practice: 16 questions in 3 categories, Standard and Random modes, automatic checking with the
+ * Practice: 20 questions in 3 categories, Standard and Random modes, automatic checking with the
  * explanation and method after each answer, retry, and the student-number rules of Random Mode.
  * Exam: warning panel + identity fields, validation next to the fields, the countdown, answering,
  * confirm-and-submit, the result review, the Local Storage record, refresh recovery, a timeout while
@@ -145,12 +145,12 @@ describe('Unit 19.3 PRA01 — practice (P03)', () => {
     await browser.evaluate(() => localStorage.clear());
   });
 
-  test('the Practice page explains the 16 questions and offers Standard and Random modes', async ({ browser }) => {
+  test('the Practice page explains the 20 questions and offers Standard and Random modes', async ({ browser }) => {
     await openSection(browser, 'practice');
     await expect(browser.locator('#sec-practice h2')).toContainText('ฝึกทำโจทย์');
     await expect(browser.locator('#practice-setup')).toBeVisible();
     await expect(browser.locator('#practice-workspace')).toBeHidden();
-    await expect(browser.locator('#practice-setup')).toContainText('16 ข้อ');
+    await expect(browser.locator('#practice-setup')).toContainText('20 ข้อ');
     await expect(browser.locator('#practice-setup')).toContainText('3 หมวด');
     await expect(browser.locator('#practice-setup')).toContainText('±3%');
     await expect(browser.locator('#sec-practice input[name="practice-mode"]')).toHaveCount(2);
@@ -162,14 +162,14 @@ describe('Unit 19.3 PRA01 — practice (P03)', () => {
     await expect(browser.locator('#practice-number-field')).toBeHidden();
   });
 
-  test('Standard Mode: 16 question chips in three categories, 0 of 16 correct to begin with', async ({ browser }) => {
+  test('Standard Mode: 20 question chips in three categories, 0 of 20 correct to begin with', async ({ browser }) => {
     await startPractice(browser);
-    await expect(browser.locator('#practice-navigator [data-question-id]')).toHaveCount(16);
+    await expect(browser.locator('#practice-navigator [data-question-id]')).toHaveCount(20);
     await expect(browser.locator('#practice-navigator [role="group"]')).toHaveCount(3);
     await expect(browser.locator('#practice-navigator')).toContainText('หมวด 1');
     await expect(browser.locator('#practice-navigator')).toContainText('หมวด 2');
     await expect(browser.locator('#practice-navigator')).toContainText('หมวด 3');
-    await expect(browser.locator('#practice-score')).toContainText('ตอบถูก 0 จาก 16 ข้อ');
+    await expect(browser.locator('#practice-score')).toContainText('ตอบถูก 0 จาก 20 ข้อ');
     await expect(browser.locator('#practice-mode-label')).toContainText('โหมดมาตรฐาน');
     await expect(browser.locator('#practice-question')).toContainText('ข้อ 1');
     await expect(browser.locator('#practice-q-option-a')).toBeVisible();
@@ -184,7 +184,7 @@ describe('Unit 19.3 PRA01 — practice (P03)', () => {
     await expect(browser.locator('#practice-question [data-feedback]')).toContainText('ถูกต้อง');
     await expect(browser.locator('#practice-question [data-feedback]')).toContainText('คำอธิบาย');
     await expect(browser.locator('#practice-navigator [data-question-id="C1"]')).toHaveAttribute('data-state', 'correct');
-    await expect(browser.locator('#practice-score')).toContainText('ตอบถูก 1 จาก 16 ข้อ');
+    await expect(browser.locator('#practice-score')).toContainText('ตอบถูก 1 จาก 20 ข้อ');
     // Keyboard users land on the result.
     const focused = await browser.evaluate(() => document.activeElement?.getAttribute('data-feedback') ?? '');
     expect(focused).toBe('correct');
@@ -198,7 +198,7 @@ describe('Unit 19.3 PRA01 — practice (P03)', () => {
     await expect(browser.locator('#practice-question [data-feedback="incorrect"]')).toBeVisible();
     await expect(browser.locator('#practice-question [data-feedback]')).toContainText('ยังไม่ถูกต้อง');
     await expect(browser.locator('#practice-navigator [data-question-id="C2"]')).toHaveAttribute('data-state', 'incorrect');
-    await expect(browser.locator('#practice-score')).toContainText('ตอบถูก 0 จาก 16 ข้อ (ตอบแล้ว 1 ข้อ)');
+    await expect(browser.locator('#practice-score')).toContainText('ตอบถูก 0 จาก 20 ข้อ (ตอบแล้ว 1 ข้อ)');
 
     await browser.locator('#practice-retry').click();
     await expect(browser.locator('#practice-question [data-feedback]')).toHaveCount(0);
@@ -206,7 +206,7 @@ describe('Unit 19.3 PRA01 — practice (P03)', () => {
     await browser.locator('#practice-q-option-c').click();
     await browser.locator('#practice-check').click();
     await expect(browser.locator('#practice-question [data-feedback="correct"]')).toBeVisible();
-    await expect(browser.locator('#practice-score')).toContainText('ตอบถูก 1 จาก 16 ข้อ');
+    await expect(browser.locator('#practice-score')).toContainText('ตอบถูก 1 จาก 20 ข้อ');
   });
 
   test('a numeric answer is accepted inside ±3% and rejected outside; the method (วิธีคิด) is shown', async ({ browser }) => {
@@ -262,7 +262,25 @@ describe('Unit 19.3 PRA01 — practice (P03)', () => {
     expect(rendering).toEqual({ errors: 0, raw: false });
   });
 
-  test('every question can be answered correctly in Standard Mode (16 of 16) with its explanation', async ({ browser }) => {
+  test('C7 (A-Level 69): a five-option question shows ก–จ, rejects a wrong option and explains the correct one', async ({ browser }) => {
+    await startPractice(browser);
+    await gotoQuestion(browser, 'C7');
+    await expect(browser.locator('#practice-question')).toContainText('ข้อสอบจาก A-Level 69');
+    await expect(browser.locator('#practice-question input[type="radio"]')).toHaveCount(5);
+    await expect(browser.locator('#practice-question')).toContainText('จ.');
+    await browser.locator('#practice-q-option-d').click();
+    await browser.locator('#practice-check').click();
+    await expect(browser.locator('#practice-question [data-feedback="incorrect"]')).toBeVisible();
+    await expect(browser.locator('#practice-question [data-feedback]')).toContainText('ค.');
+    await expect(browser.locator('#practice-question [data-feedback]')).toContainText('ฟังก์ชันงาน');
+    const rendering = await browser.evaluate(() => {
+      const root = document.querySelector('#practice-question') as HTMLElement;
+      return { errors: root.querySelectorAll('.katex-error').length, raw: /\\\(|\\\[/.test(root.textContent || '') };
+    });
+    expect(rendering).toEqual({ errors: 0, raw: false });
+  });
+
+  test('every question can be answered correctly in Standard Mode (20 of 20) with its explanation', async ({ browser }) => {
     await startPractice(browser);
     const answers: Record<string, string> = await browser.evaluate(async (path: string) => {
       const bank = await import(path);
@@ -272,13 +290,13 @@ describe('Unit 19.3 PRA01 — practice (P03)', () => {
     }, PAPER_MODULE);
     for (const [id, answer] of Object.entries(answers)) {
       await gotoQuestion(browser, id);
-      if (/^[a-d]$/.test(answer)) await browser.locator(`#practice-q-option-${answer}`).click();
+      if (/^[a-e]$/.test(answer)) await browser.locator(`#practice-q-option-${answer}`).click();
       else await browser.locator('#practice-q-answer').fill(answer);
       await browser.locator('#practice-check').click();
       await expect(browser.locator('#practice-question [data-feedback="correct"]')).toBeVisible();
     }
-    await expect(browser.locator('#practice-score')).toContainText('ตอบถูก 16 จาก 16 ข้อ');
-    await expect(browser.locator('#practice-navigator [data-state="correct"]')).toHaveCount(16);
+    await expect(browser.locator('#practice-score')).toContainText('ตอบถูก 20 จาก 20 ข้อ');
+    await expect(browser.locator('#practice-navigator [data-state="correct"]')).toHaveCount(20);
   });
 
   test('Random Mode asks for a student number from 1 to 40 and rejects anything else', async ({ browser }) => {
@@ -341,7 +359,7 @@ describe('Unit 19.3 PRA01 — practice (P03)', () => {
     await browser.locator('#practice-check').click();
     await expect(browser.locator('#practice-score')).toContainText('ตอบแล้ว 1 ข้อ');
     await browser.locator('#practice-new-set').click();
-    await expect(browser.locator('#practice-score')).toContainText('ตอบถูก 0 จาก 16 ข้อ (ตอบแล้ว 0 ข้อ)');
+    await expect(browser.locator('#practice-score')).toContainText('ตอบถูก 0 จาก 20 ข้อ (ตอบแล้ว 0 ข้อ)');
     expect(await read()).not.toBe(before);
     expect(await read()).toContain('เลขที่ 12');
   });

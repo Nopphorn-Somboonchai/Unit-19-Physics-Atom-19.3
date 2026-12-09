@@ -27,7 +27,7 @@ export const APP_CONFIG = {
 
   /**
    * Feature availability. P01 delivers the learning content, P02 adds the simulations (SIM01,
-   * SIM02 and the INFO01 Davisson–Germer infographic) and P03 adds PRA01 (16-question practice)
+   * SIM02 and the INFO01 Davisson–Germer infographic) and P03 adds PRA01 (20-question practice)
    * and EXAM01 (5-question timed practice exam).
    */
   features: Object.freeze({
@@ -62,14 +62,14 @@ export const APP_CONFIG = {
  * P03 assessment settings that are not part of the approved baseline above. The student-number
  * range is derived from that baseline so there is a single source of truth.
  *
- *  - Practice (PRA01): 16 questions in 3 categories (5 concept, 6 calculation, 5 application).
+ *  - Practice (PRA01): 20 questions in 3 categories (7 concept, 8 calculation, 5 application).
  *  - Practice exam (EXAM01): 5 questions made of 3 concept + 2 calculation questions, i.e. 60% / 40%
  *    of the 10 points (the point values themselves live in `APP_CONFIG.exam`).
  *  - Generated questions: at most `maxGenerationRetries` regenerations before a question is refused
  *    (Dynamic-Quiz-System-Rules.md, recommended default 3).
  */
 export const ASSESSMENT_SETTINGS = Object.freeze({
-  practiceQuestionCount: 16,
+  practiceQuestionCount: 20,
   practiceCategories: 3,
   examConceptQuestions: 3,
   examCalculationQuestions: 2,

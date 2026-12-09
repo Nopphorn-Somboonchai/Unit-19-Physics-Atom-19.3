@@ -13,7 +13,7 @@ import { QUESTION_CATEGORIES, PART_LABELS } from '../../application/assessment-b
 import { ASSESSMENT_SETTINGS } from '../../shared/config.js';
 
 /** Thai option letters in display order. */
-export const OPTION_LETTERS = Object.freeze(['ก', 'ข', 'ค', 'ง']);
+export const OPTION_LETTERS = Object.freeze(['ก', 'ข', 'ค', 'ง', 'จ']);
 
 const NOTE_STYLES = Object.freeze({
   info: { box: 'bg-sky-50 border-sky-200 text-sky-900', icon: 'fa-solid fa-circle-info text-sky-600' },

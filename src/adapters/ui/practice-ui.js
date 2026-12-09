@@ -1,6 +1,6 @@
 /**
  * @file practice-ui.js
- * @description UI Adapter for PRA01 — the 16-question practice (`#sec-practice`). It binds the markup
+ * @description UI Adapter for PRA01 — the 20-question practice (`#sec-practice`). It binds the markup
  * in `index.html` to `PracticeSession`: mode choice (standard / random numbers), the question
  * navigator, the question form, the answer check and the explanation shown after answering.
  * It defines no physics and no scoring: every question, check and solution comes from the

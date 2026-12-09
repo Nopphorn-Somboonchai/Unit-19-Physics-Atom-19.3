@@ -21,7 +21,7 @@ describe('Unit 19.3 Wave–Particle Duality Portal — P01 smoke', () => {
     await expect(browser.locator('[data-nav-card]')).toHaveCount(4);
     await expect(browser.locator('[data-nav-card][data-availability="available"]')).toHaveCount(4);
     await expect(browser.locator('[data-nav-card][data-availability="unavailable"]')).toHaveCount(0);
-    await expect(browser.locator('[data-nav-card="practice"]')).toContainText('16 ข้อ');
+    await expect(browser.locator('[data-nav-card="practice"]')).toContainText('20 ข้อ');
     await expect(browser.locator('[data-nav-card="exam"]')).toContainText('15 นาที');
     await expect(browser.locator('#sec-home')).not.toContainText('เร็ว ๆ นี้');
 

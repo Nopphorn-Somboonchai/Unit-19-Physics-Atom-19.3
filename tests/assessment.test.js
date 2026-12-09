@@ -3,7 +3,7 @@
  * @description Tests for P03 — PRA01 (practice) and EXAM01 (timed practice exam) without a browser:
  *  - utils: seeded random numbers, numeric answer parsing and the ±3% tolerance;
  *  - rules: identity validation (reject, never clamp), answer checking, scoring (2 points each, pass at 6);
- *  - bank: 16 questions in 3 categories, standard values match the textbook, random mode is
+ *  - bank: 20 questions in 3 categories, standard values match the textbook, random mode is
  *    deterministic per attempt and recomputed from the formulas (no answer tables);
  *  - practice session: checking, retrying, progress;
  *  - exam: 5 questions / 10 points / 15 minutes, timing derived from the start time, recovery,
@@ -219,17 +219,17 @@ await run('Rules — identity input is rejected, never clamped or corrected', {
   }
 });
 
-await run('Question bank — 16 questions, 3 categories, PART A–D (PRA01)', {
-  'there are 16 templates: 5 concept, 6 calculation and 5 application, in order'() {
+await run('Question bank — 20 questions, 3 categories, PART A–D (PRA01)', {
+  'there are 20 templates: 7 concept, 8 calculation and 5 application, in order'() {
     assert.equal(PRACTICE_TEMPLATE_IDS.length, ASSESSMENT_SETTINGS.practiceQuestionCount);
     assert.equal(QUESTION_CATEGORIES.length, ASSESSMENT_SETTINGS.practiceCategories);
     assert.deepEqual(QUESTION_CATEGORIES.map((c) => c.id), ['concept', 'calculation', 'application']);
-    const perCategory = { concept: 5, calculation: 6, application: 5 };
+    const perCategory = { concept: 7, calculation: 8, application: 5 };
     for (const category of QUESTION_CATEGORIES) {
       assert.equal(listTemplates().filter((t) => t.category === category.id).length, perCategory[category.id], category.id);
       assert.ok(category.titleTh.startsWith('หมวด'));
     }
-    assert.deepEqual([...PRACTICE_TEMPLATE_IDS], ['C1', 'C2', 'C3', 'C4', 'C5', 'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'A1', 'A2', 'A3', 'A4', 'A5']);
+    assert.deepEqual([...PRACTICE_TEMPLATE_IDS], ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'A1', 'A2', 'A3', 'A4', 'A5']);
     assertThrows(() => describeTemplate('Z9'), RangeError, 'unknown template');
   },
   'the questions cover PART A, B, C and D'() {
@@ -249,7 +249,8 @@ await run('Question bank — 16 questions, 3 categories, PART A–D (PRA01)', {
       assert.ok(question.stemTh.length > 10, `${question.id} stem`);
       assert.ok(question.provenanceTh.length > 5, `${question.id} says where the question comes from`);
       if (question.type === 'choice') {
-        assert.deepEqual(question.options.map((o) => o.id).sort(), ['a', 'b', 'c', 'd'], question.id);
+        const ids = question.options.map((o) => o.id).sort();
+        assert.ok(['abcd', 'abcde'].includes(ids.join('')), `${question.id} has options a–d or a–e`);
         assert.equal(question.options.filter((o) => o.id === question.correctOptionId).length, 1, `${question.id} has one correct option`);
         assert.ok(question.explanationTh.length > 20, `${question.id} explains why`);
       } else {
@@ -272,6 +273,8 @@ await run('Question bank — 16 questions, 3 categories, PART A–D (PRA01)', {
     assertClose(standard.N5.expected, 0.167, 0.005, 'N5 electron at 54 V in nm');
     assertClose(standard.N6.expected, 42.8, 0.005, 'N6 electron vs hydrogen nucleus at 300 V (A-Level)');
     assertClose(standard.N6.expected, Math.sqrt(PROTON_MASS / ELECTRON_MASS), 1e-9, 'N6 λe/λH = √(mH/me)');
+    assertClose(standard.N7.expected, 0.5, 1e-9, 'N7 m_B = m_A/2, E_B = 8E_A (A-Level 66)');
+    assertClose(standard.N8.expected, 0.4, 1e-9, 'N8 neutron 3.0e5 vs 1.2e5 m/s (A-Level 67)');
     assertClose(standard.A1.expected, 0.5, 1e-12, 'A1 double the speed → half the wavelength');
     assertClose(standard.A2.expected, Math.sqrt(PROTON_MASS / ELECTRON_MASS), 1e-9, 'A2 equal energy');
     assertClose(standard.A3.expected, 50.9, 0.002, 'A3 first-order angle at 54 V');
@@ -279,7 +282,9 @@ await run('Question bank — 16 questions, 3 categories, PART A–D (PRA01)', {
   },
   'the correct options of the five concept questions and PART D question are the intended ones'() {
     const standard = Object.fromEntries(buildPracticePaper({ mode: 'standard' }).map((q) => [q.id, q]));
-    assert.deepEqual(['C1', 'C2', 'C3', 'C4', 'C5'].map((id) => standard[id].correctOptionId), ['b', 'c', 'a', 'd', 'b']);
+    assert.deepEqual(['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7'].map((id) => standard[id].correctOptionId), ['b', 'c', 'a', 'd', 'b', 'c', 'c']);
+    assert.equal(standard.C6.options.length, 5, 'C6 keeps the five options of A-Level 68');
+    assert.equal(standard.C7.options.length, 5, 'C7 keeps the five options of A-Level 69');
     assert.equal(standard.A4.correctOptionId, 'c');
   },
   'standard mode is the same on every call and ignores the student number and seed'() {
@@ -331,7 +336,7 @@ await run('Question bank — Random Mode: P = f(R, B), recomputed from the formu
     const a2 = new Set(STUDENT_NUMBERS.map((r) => buildQuestion('A2', { mode: 'random', studentNumber: r, seed: 1 }).params.variant));
     assert.deepEqual([...a2].sort(), ['energy', 'speed'], 'A2 uses both of its variants across students');
   },
-  'every student number and seed generates all 16 questions safely, with positive finite answers'() {
+  'every student number and seed generates all 20 questions safely, with positive finite answers'() {
     for (const r of STUDENT_NUMBERS) {
       for (const seed of SEEDS) {
         const paper = buildPracticePaper({ mode: 'random', studentNumber: r, seed });
@@ -365,6 +370,10 @@ await run('Question bank — Random Mode: P = f(R, B), recomputed from the formu
         const lambdaH = h / Math.sqrt(2 * PROTON_MASS * ELEMENTARY_CHARGE * q.N6.params.voltage);
         assertClose(q.N6.expected, lambdaE / lambdaH, 1e-9, 'N6');
         assert.notEqual(q.N6.params.voltage, 300, 'N6 random mode changes the voltage');
+        const massFactor = { '1/2': 1 / 2, '1/3': 1 / 3, 2: 2, 3: 3 }[q.N7.params.massRatio];
+        assertClose(q.N7.expected, 1 / Math.sqrt(massFactor * q.N7.params.energyRatio), 1e-9, 'N7 λB/λA = 1/√(mB/mA · EB/EA)');
+        assert.ok(q.N7.stemTh.includes(`${q.N7.params.energyRatio} เท่า`), 'N7 stem prints the generated energy ratio');
+        assertClose(q.N8.expected, q.N8.params.referenceSpeed / q.N8.params.speed, 1e-9, 'N8 λ1/λ2 = v2/v1');
         assert.ok(q.N6.stemTh.includes(`${q.N6.params.voltage} โวลต์`), 'N6 stem prints the generated voltage');
         assertClose(q.A1.expected, 1 / q.A1.params.factor, 1e-12, 'A1');
         const lambda = h / Math.sqrt(2 * ELECTRON_MASS * ELEMENTARY_CHARGE * q.A3.params.voltage);
@@ -468,9 +477,9 @@ await run('Rules — checking answers and scoring', {
 });
 
 await run('Practice session — PRA01', {
-  'Standard Mode builds the 16 questions with no student number or seed'() {
+  'Standard Mode builds the 20 questions with no student number or seed'() {
     const session = new PracticeSession({ mode: 'standard' });
-    assert.equal(session.questions.length, 16);
+    assert.equal(session.questions.length, 20);
     assert.equal(session.studentNumber, null);
     assert.equal(session.seed, null);
     assert.equal(new PracticeSession().mode, 'standard', 'standard is the default');
@@ -491,9 +500,9 @@ await run('Practice session — PRA01', {
     assert.equal(session.check('C2', 'a').status, 'incorrect');
     assert.equal(session.check('N1', '7.94e-15').status, 'correct');
     const progress = session.getProgress();
-    assert.deepEqual([progress.total, progress.answered, progress.correct], [16, 3, 2]);
+    assert.deepEqual([progress.total, progress.answered, progress.correct], [20, 3, 2]);
     assert.deepEqual(progress.categories.map((c) => [c.id, c.total, c.answered, c.correct]), [
-      ['concept', 5, 2, 1], ['calculation', 6, 1, 1], ['application', 5, 0, 0]
+      ['concept', 7, 2, 1], ['calculation', 8, 1, 1], ['application', 5, 0, 0]
     ]);
     assert.deepEqual(session.getState('C1'), { status: 'correct', answer: 'b' });
     assert.deepEqual(session.getState('A5'), { status: 'unanswered', answer: '' });
@@ -521,11 +530,11 @@ await run('Practice session — PRA01', {
       assertThrows(call, RangeError, 'unknown id');
     }
   },
-  'answering every question correctly (standard and random) reaches 16 of 16'() {
+  'answering every question correctly (standard and random) reaches 20 of 20'() {
     for (const options of [{ mode: 'standard' }, { mode: 'random', studentNumber: 12, seed: 2024 }]) {
       const session = new PracticeSession(options);
       for (const question of session.questions) assert.equal(session.check(question.id, correctAnswer(question)).status, 'correct', question.id);
-      assert.equal(session.getProgress().correct, 16);
+      assert.equal(session.getProgress().correct, 20);
     }
   }
 });

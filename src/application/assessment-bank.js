@@ -1,23 +1,24 @@
 /**
  * @file assessment-bank.js
- * @description Question bank and question generator for P03: the 16 practice questions (PRA01) and
+ * @description Question bank and question generator for P03: the 20 practice questions (PRA01) and
  * the questions the 5-question practice exam (EXAM01) is drawn from. Application layer: no DOM,
  * Canvas, storage or KaTeX code (Architecture-Enforcement.md). Every numeric answer, every worked
  * solution and every number printed in a question is CALCULATED from `src/physics/` and the shared
  * constants. There is no table of final answers (Dynamic-Quiz-System-Rules.md, "No Static Hardcoded
  * Answers"); the textbook answers appear only in tests/assessment.test.js as test fixtures.
  *
- * Bank (16 questions, 3 categories of 5 / 6 / 5, covering PART A–D)
+ * Bank (20 questions, 3 categories of 7 / 8 / 5, covering PART A–D)
  * ---------------------------------------------------------
- *   Category 1 "concept"      C1–C5  multiple choice   PART A, B, B, C, C
- *   Category 2 "calculation"  N1–N6  numeric           PART B (textbook exercises 1–4) + electron at 54 V
+ *   Category 1 "concept"      C1–C7  multiple choice   PART A, B, B, C, C + C6, C7 (A-Level 68, 69; 5 options)
+ *   Category 2 "calculation"  N1–N8  numeric           PART B (textbook exercises 1–4) + electron at 54 V
  *                                                       + N6 electron vs hydrogen nucleus at 300 V (A-Level)
+ *                                                       + N7 mass/energy ratio (A-Level 66), N8 neutron speeds (A-Level 67)
  *   Category 3 "application"  A1–A5  numeric ×4 + 1 multiple choice   PART B, B, C, D, D
  *   Provenance: C1–C5 follow the five conceptual questions of the Owner-accepted baseline (D07);
  *   N1–N4 use the data of exercises 1–4 of the verified answer key; N5 (electron at 54 V) is the
  *   developer-added example approved in D01/D02; A3 reuses the INFO01 row spacing D; A5 reuses the
- *   10 kV electron-microscope example of PART D (also developer-added, D02). N6 is an A-Level exam
- *   question the Owner added on 2026-12-09.
+ *   10 kV electron-microscope example of PART D (also developer-added, D02). N6, C6, C7, N7 and N8 are
+ *   A-Level exam questions the Owner added on 2026-12-09.
  *
  * Two modes
  * ---------
@@ -125,6 +126,24 @@ function acceleratedElectron(voltage) {
   const wavelength = calculateAcceleratedParticleWavelength(ELECTRON_MASS, ELEMENTARY_CHARGE, voltage);
   return { kineticEnergy, speed, wavelength };
 }
+
+/**
+ * Mass ratios m_B/m_A offered by N7, with the Thai wording and LaTeX used in the question.
+ * The keys are the parameter values the generator picks.
+ */
+const MASS_RATIOS = Object.freeze({
+  '1/2': Object.freeze({ value: 1 / 2, latex: '\\tfrac{1}{2}', textTh: 'มีมวลเป็นครึ่งหนึ่ง' }),
+  '1/3': Object.freeze({ value: 1 / 3, latex: '\\tfrac{1}{3}', textTh: 'มีมวลเป็นหนึ่งในสาม' }),
+  2: Object.freeze({ value: 2, latex: '2', textTh: 'มีมวลเป็น 2 เท่า' }),
+  3: Object.freeze({ value: 3, latex: '3', textTh: 'มีมวลเป็น 3 เท่า' })
+});
+
+/**
+ * Reference values for ratio questions (N7, N8). The question gives only ratios, so the absolute
+ * mass and energy cancel; any positive value gives the same answer.
+ */
+const REFERENCE_MASS = 1.0e-27;
+const REFERENCE_ENERGY = 1.0e-18;
 
 /** Steps shared by the "accelerated electron" questions (N5, A3, A5). */
 function acceleratedElectronSteps(voltage, voltageLatex) {
@@ -246,6 +265,49 @@ const TEMPLATES = Object.freeze([
       'จุดแต่ละจุดบนฉากแสดงสมบัติของอนุภาค (ตรวจพบครั้งเดียว ณ ตำแหน่งเดียว) ส่วนการกระจายของจุดจำนวนมากเป็นไปตามความเข้ม ' +
       'ของคลื่นแทรกสอด จึงแสดงสมบัติของคลื่น การยิงทีละตัวยังเกิดริ้วได้ จึงไม่ใช่เพราะอิเล็กตรอนชนกันเอง อิเล็กตรอนเป็น ' +
       '"วัตถุควอนตัม" ชนิดเดียว ไม่ได้สลับร่างหรือแตกออกเป็นส่วน ๆ'
+  }),
+
+  choiceTemplate({
+    id: 'C6', category: 'concept', part: 'B',
+    provenanceTh: 'PART B · ความยาวคลื่นเดอบรอยล์กับพลังงานจลน์ (ข้อสอบจาก A-Level 68)',
+    stemTh:
+      `อนุภาคมวล ${math('m')} มีพลังงานจลน์ ${math('K')} มีความยาวคลื่นเดอบรอยล์ ${math('\\lambda')} ` +
+      `ต่อมาอนุภาคมีพลังงานจลน์เพิ่มขึ้นเป็น ${math('3K')} ความยาวคลื่นเดอบรอยล์ของอนุภาคนี้จะเป็นเท่าใด`,
+    options: [
+      { id: 'a', textTh: math('3\\lambda') },
+      { id: 'b', textTh: math('\\sqrt{3}\\,\\lambda') },
+      { id: 'c', textTh: math('\\dfrac{\\lambda}{\\sqrt{3}}') },
+      { id: 'd', textTh: math('\\dfrac{K\\lambda}{m}') },
+      { id: 'e', textTh: math('\\dfrac{3K\\lambda}{m}') }
+    ],
+    correctOptionId: 'c',
+    explanationTh:
+      `จาก ${math('K = \\dfrac{p^2}{2m}')} ได้ ${math('p = \\sqrt{2mK}')} และ ${math('\\lambda = \\dfrac{h}{p} = \\dfrac{h}{\\sqrt{2mK}}')} ` +
+      `มวลคงเดิม ความยาวคลื่นจึงแปรผกผันกับรากที่สองของพลังงานจลน์ ${math('\\lambda \\propto \\dfrac{1}{\\sqrt{K}}')} ` +
+      `เมื่อพลังงานจลน์เพิ่มเป็น 3 เท่า ${math("\\lambda' = \\dfrac{h}{\\sqrt{2m(3K)}} = \\dfrac{\\lambda}{\\sqrt{3}}")} ` +
+      'ความยาวคลื่นสั้นลง ไม่ใช่ยาวขึ้น และไม่ได้แปรผันตรงกับพลังงานจลน์ (ถือว่าอนุภาคเคลื่อนที่ช้ากว่าแสงมาก)'
+  }),
+  choiceTemplate({
+    id: 'C7', category: 'concept', part: 'B',
+    provenanceTh: 'PART A–B · ปรากฏการณ์โฟโตอิเล็กทริกกับความยาวคลื่นเดอบรอยล์ (ข้อสอบจาก A-Level 69)',
+    stemTh:
+      `เมื่อฉายแสงความยาวคลื่น ${math('\\lambda_0')} ลงบนโลหะชนิดหนึ่งซึ่งมีค่าฟังก์ชันงาน ${math('W')} ` +
+      'พบว่าเกิดโฟโตอิเล็กตรอนหลุดออกมาจากโลหะนี้ จงหาความยาวคลื่นเดอบรอยล์ของโฟโตอิเล็กตรอนที่มีพลังงานจลน์สูงสุด ' +
+      `(กำหนดให้อิเล็กตรอนมีมวล ${math('m')} และเคลื่อนที่แบบไม่สัมพัทธภาพ)`,
+    options: [
+      { id: 'a', textTh: math('h\\sqrt{\\dfrac{\\lambda_0}{2mhc}}') },
+      { id: 'b', textTh: math('h\\sqrt{\\dfrac{1}{2mW}}') },
+      { id: 'c', textTh: math('h\\sqrt{\\dfrac{\\lambda_0}{2m(hc - \\lambda_0 W)}}') },
+      { id: 'd', textTh: math('h\\sqrt{\\dfrac{\\lambda_0}{2m(hc + \\lambda_0 W)}}') },
+      { id: 'e', textTh: math('\\lambda_0') }
+    ],
+    correctOptionId: 'c',
+    explanationTh:
+      `พลังงานของโฟตอนคือ ${math('E = hf = \\dfrac{hc}{\\lambda_0}')} ใช้ไปส่วนหนึ่งเท่ากับฟังก์ชันงาน ${math('W')} ส่วนที่เหลือเป็นพลังงานจลน์สูงสุด ` +
+      `${math('E_{k,\\max} = \\dfrac{hc}{\\lambda_0} - W = \\dfrac{hc - \\lambda_0 W}{\\lambda_0}')} ` +
+      `จากนั้นใช้ ${math('\\lambda = \\dfrac{h}{p} = \\dfrac{h}{\\sqrt{2mE_{k,\\max}}}')} ได้ ` +
+      `${math('\\lambda = \\dfrac{h}{\\sqrt{2m(hc - \\lambda_0 W)/\\lambda_0}} = h\\sqrt{\\dfrac{\\lambda_0}{2m(hc - \\lambda_0 W)}}')} ` +
+      `ตัวเลือกที่มี ${math('hc + \\lambda_0 W')} ผิดเพราะบวกฟังก์ชันงานแทนการหักออก และความยาวคลื่นของอิเล็กตรอนไม่เท่ากับความยาวคลื่นของแสง ${math('\\lambda_0')}`
   }),
 
   // ============================== Category 2 — calculation ==============================
@@ -512,6 +574,119 @@ const TEMPLATES = Object.freeze([
     }
   }),
 
+  numericTemplate({
+    id: 'N7', category: 'calculation', part: 'B',
+    standard: Object.freeze({ massRatio: '1/2', energyRatio: 8 }),
+    // m_B/m_A × E_B/E_A never equals 4 (answer ½) or comes near it: products range over
+    // 1–81 but skip 3.4–4.7, so the textbook answer 0.5 is never within 6%.
+    grid: Object.freeze({ massRatio: ['1/2', '1/3', '2', '3'], energyRatio: [3, 6, 16, 18, 27] }),
+    check: ({ massRatio, energyRatio }) => {
+      const product = MASS_RATIOS[massRatio].value * energyRatio;
+      return product < 3.4 || product > 4.7;
+    },
+    provenanceTh: ({ mode }) => (mode === 'standard'
+      ? 'PART B · ความยาวคลื่นจากมวลและพลังงานจลน์ (ข้อสอบจาก A-Level 66)'
+      : 'PART B · ดัดแปลงจากข้อสอบ A-Level 66 โดยเปลี่ยนอัตราส่วนมวลและพลังงานจลน์'),
+    unitLabel: 'เท่า',
+    build: ({ massRatio, energyRatio }) => {
+      const mass = MASS_RATIOS[massRatio];
+      // Any reference mass and energy for particle A give the same ratio (they cancel).
+      const ratio =
+        calculateDeBroglieWavelengthFromKineticEnergy(REFERENCE_MASS * mass.value, REFERENCE_ENERGY * energyRatio) /
+        calculateDeBroglieWavelengthFromKineticEnergy(REFERENCE_MASS, REFERENCE_ENERGY);
+      const product = mass.value * energyRatio;
+      return {
+        stemTh:
+          `อนุภาค A และ B กำลังเคลื่อนที่เป็นแนวตรง อนุภาค B ${mass.textTh}ของอนุภาค A ` +
+          `และมีพลังงานจลน์เป็น ${energyRatio} เท่าของอนุภาค A อัตราส่วนระหว่างความยาวคลื่นเดอบรอยล์ ` +
+          `ของอนุภาค B ต่ออนุภาค A ${math('(\\lambda_B / \\lambda_A)')} เป็นเท่าใด`,
+        expected: ratio,
+        decimals: 3,
+        solution: {
+          given: [`m_B = ${mass.latex}\\,m_A`, `E_B = ${energyRatio}\\,E_A`],
+          steps: [
+            {
+              labelTh: 'ความยาวคลื่นจากพลังงานจลน์',
+              latex: 'E_k = \\dfrac{p^2}{2m} \\;\\Rightarrow\\; p = \\sqrt{2mE_k} \\;\\Rightarrow\\; \\lambda = \\dfrac{h}{\\sqrt{2mE_k}}'
+            },
+            {
+              labelTh: 'อัตราส่วน (h และเลข 2 ตัดกันไป)',
+              latex: '\\dfrac{\\lambda_B}{\\lambda_A} = \\sqrt{\\dfrac{m_A E_A}{m_B E_B}}'
+            },
+            {
+              labelTh: 'แทนค่าอัตราส่วนมวลและพลังงานจลน์',
+              latex:
+                `\\dfrac{\\lambda_B}{\\lambda_A} = \\sqrt{\\dfrac{m_A E_A}{(${mass.latex}\\,m_A)(${energyRatio}\\,E_A)}} = ` +
+                `\\sqrt{\\dfrac{1}{${formatLatexSignificant(product, 3)}}} \\approx ${formatLatexSignificant(ratio, 3)}`
+            }
+          ],
+          answerLatex: `\\dfrac{\\lambda_B}{\\lambda_A} \\approx ${formatLatexSignificant(ratio, 3)}`,
+          notes: [
+            {
+              kind: 'info',
+              textTh:
+                'ไม่ต้องรู้ค่ามวลหรือพลังงานจริง เพราะใช้เฉพาะอัตราส่วน ความยาวคลื่นแปรผกผันกับรากที่สองของผลคูณมวลกับพลังงานจลน์ ' +
+                `(${math('\\lambda \\propto 1/\\sqrt{mE_k}')})`
+            },
+            { kind: 'info', textTh: 'ถือว่าอนุภาคทั้งสองเคลื่อนที่ช้ากว่าแสงมาก จึงใช้ E_k = p²/2m ได้ (โจทย์ไม่ได้บอกชนิดหรืออัตราเร็วของอนุภาค)' }
+          ]
+        }
+      };
+    }
+  }),
+  numericTemplate({
+    id: 'N8', category: 'calculation', part: 'B',
+    standard: Object.freeze({ speed: 3.0e5, referenceSpeed: 1.2e5 }),
+    // v_ref / v ranges from 0.17 to 0.75 and never comes within 6% of the textbook answer 0.4.
+    grid: Object.freeze({ speed: [2.0e5, 4.0e5, 4.5e5, 5.0e5, 6.0e5], referenceSpeed: [1.0e5, 1.2e5, 1.5e5] }),
+    check: ({ speed, referenceSpeed }) => {
+      const ratio = referenceSpeed / speed;
+      return speed !== referenceSpeed && (ratio < 0.376 || ratio > 0.424);
+    },
+    provenanceTh: ({ mode }) => (mode === 'standard'
+      ? 'PART B · ความยาวคลื่นกับอัตราเร็วของอนุภาคเดียวกัน (แนวข้อสอบ A-Level 67)'
+      : 'PART B · ดัดแปลงจากแนวข้อสอบ A-Level 67 โดยเปลี่ยนอัตราเร็ว'),
+    unitLabel: 'เท่า',
+    build: ({ speed, referenceSpeed }) => {
+      // The neutron mass cancels in the ratio; any positive mass gives the same answer.
+      const ratio =
+        calculateDeBroglieWavelength(REFERENCE_MASS, speed) / calculateDeBroglieWavelength(REFERENCE_MASS, referenceSpeed);
+      const v1 = formatLatexSignificant(speed, 2);
+      const v2 = formatLatexSignificant(referenceSpeed, 2);
+      return {
+        stemTh:
+          `อนุภาคนิวตรอนเคลื่อนที่ด้วยอัตราเร็ว ${math(v1)} เมตรต่อวินาที จะมีความยาวคลื่นเดอบรอยล์เป็นกี่เท่า ` +
+          `เมื่อเทียบกับอนุภาคนิวตรอนเคลื่อนที่ด้วยอัตราเร็ว ${math(v2)} เมตรต่อวินาที`,
+        expected: ratio,
+        decimals: 3,
+        solution: {
+          given: [`v_1 = ${v1}\\ \\text{m/s}`, `v_2 = ${v2}\\ \\text{m/s}`, '\\text{อนุภาคเดียวกัน จึงมีมวล } m_n \\text{ เท่ากัน}'],
+          steps: [
+            { labelTh: 'ความยาวคลื่นเดอบรอยล์', latex: '\\lambda = \\dfrac{h}{mv}' },
+            {
+              labelTh: 'อัตราส่วน (h และมวลนิวตรอนตัดกันไป)',
+              latex: '\\dfrac{\\lambda_1}{\\lambda_2} = \\dfrac{h/(m_n v_1)}{h/(m_n v_2)} = \\dfrac{v_2}{v_1}'
+            },
+            {
+              labelTh: 'แทนค่า',
+              latex: `\\dfrac{\\lambda_1}{\\lambda_2} = \\dfrac{${v2}}{${v1}} = ${formatLatexSignificant(ratio, 3)}`
+            }
+          ],
+          answerLatex: `\\dfrac{\\lambda_1}{\\lambda_2} = ${formatLatexSignificant(ratio, 3)}`,
+          notes: [
+            {
+              kind: 'info',
+              textTh:
+                'อนุภาคชนิดเดียวกัน ความยาวคลื่นแปรผกผันกับอัตราเร็ว (λ ∝ 1/v) ' +
+                `อนุภาคที่เร็วกว่าจึงมีความยาวคลื่นสั้นกว่า ไม่ต้องใช้ค่ามวลของนิวตรอน`
+            },
+            describeApproximation(assessNonRelativisticApproximation(Math.max(speed, referenceSpeed)))
+          ]
+        }
+      };
+    }
+  }),
+
   // ============================== Category 3 — application ==============================
   numericTemplate({
     id: 'A1', category: 'application', part: 'B',
@@ -723,7 +898,7 @@ const TEMPLATE_BY_ID = new Map(TEMPLATES.map((template) => [template.id, templat
 /** Strides that make the student number R modify the k-th generated parameter. */
 const STUDENT_STRIDES = Object.freeze([1, 2, 3, 5]);
 
-/** The ids of all templates in practice order (C1…C5, N1…N6, A1…A5). */
+/** The ids of all templates in practice order (C1…C7, N1…N8, A1…A5). */
 export const PRACTICE_TEMPLATE_IDS = Object.freeze(TEMPLATES.map((template) => template.id));
 
 /**
@@ -743,7 +918,7 @@ export function describeTemplate(id) {
   });
 }
 
-/** @returns {ReturnType<typeof describeTemplate>[]} All 16 templates, in practice order. */
+/** @returns {ReturnType<typeof describeTemplate>[]} All 20 templates, in practice order. */
 export function listTemplates() {
   return TEMPLATES.map((template) => describeTemplate(template.id));
 }
@@ -861,7 +1036,7 @@ export function buildQuestion(templateId, { mode, studentNumber, seed } = {}) {
 }
 
 /**
- * The 16 practice questions in order (category 1, then 2, then 3).
+ * The 20 practice questions in order (category 1, then 2, then 3).
  * @param {{ mode: 'standard'|'random', studentNumber?: number, seed?: number }} context
  * @returns {Readonly<object>[]}
  */

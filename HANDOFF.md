@@ -116,4 +116,7 @@ SIM01 De Broglie Explorer is implemented, Owner-approved and committed locally (
 PART B now has an always-open "ที่มาของสูตร (พิสูจน์ทีละขั้น)" knowledge box (`#formula-derivations`) with three step-by-step derivations. The worked examples are unchanged. Committed by the Owner. Run `npm run build` before committing. Details: [PROJECT_STATE.md](PROJECT_STATE.md) §18.
 
 ## Practice question N6 update (2026-12-09)
-PRA01 now has 16 questions: N6 (A-Level) compares λ of an electron and a hydrogen nucleus accelerated through 300 V (answer λₑ/λ_H ≈ 42.8, exempt from the random-mode textbook-answer rule like A2). Not committed (Owner commits). Run `npm run build` before committing. Details: [PROJECT_STATE.md](PROJECT_STATE.md) §19.
+PRA01 now has 16 questions: N6 (A-Level) compares λ of an electron and a hydrogen nucleus accelerated through 300 V (answer λₑ/λ_H ≈ 42.8, exempt from the random-mode textbook-answer rule like A2). Committed by the Owner. Details: [PROJECT_STATE.md](PROJECT_STATE.md) §19.
+
+## A-Level questions update (2026-12-09)
+PRA01 now has 20 questions (7 / 8 / 5): C6 and C7 (A-Level 68, 69; five options ก–จ), N7 (A-Level 66, answer 0.5) and N8 (แนว A-Level 67, answer 0.4). Not committed (Owner commits). Run `npm run build` before committing. Details: [PROJECT_STATE.md](PROJECT_STATE.md) §20.

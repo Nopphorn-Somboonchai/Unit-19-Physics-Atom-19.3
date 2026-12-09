@@ -256,7 +256,7 @@ await run('Project identity', {
     assert.deepEqual({ ...APP_CONFIG.features.exam }, { available: true, phase: 'P03' });
     assert.ok(Object.isFrozen(APP_CONFIG.features));
   },
-  'P03 baseline values in the config match the directive (16 practice questions, 5 exam questions, 10 points, 15 minutes, pass 60%, ±3%)'() {
+  'P03 baseline values in the config match the directive (20 practice questions, 5 exam questions, 10 points, 15 minutes, pass 60%, ±3%)'() {
     assert.equal(APP_CONFIG.minRollNumber, 1);
     assert.equal(APP_CONFIG.maxRollNumber, 40);
     assert.equal(APP_CONFIG.numericAnswerTolerance, 0.03);
@@ -264,7 +264,7 @@ await run('Project identity', {
       { ...APP_CONFIG.exam },
       { durationMinutes: 15, totalQuestions: 5, maxScore: 10, scorePerQuestion: 2, passingScore: 6, tolerancePercent: 3.0 }
     );
-    assert.equal(ASSESSMENT_SETTINGS.practiceQuestionCount, 16);
+    assert.equal(ASSESSMENT_SETTINGS.practiceQuestionCount, 20);
     assert.equal(ASSESSMENT_SETTINGS.practiceCategories, 3);
     assert.equal(ASSESSMENT_SETTINGS.examConceptQuestions + ASSESSMENT_SETTINGS.examCalculationQuestions, APP_CONFIG.exam.totalQuestions);
     assert.ok(Object.isFrozen(ASSESSMENT_SETTINGS));

@@ -16,7 +16,7 @@
     author: "Nopphorn Somboonchai",
     /**
      * Feature availability. P01 delivers the learning content, P02 adds the simulations (SIM01,
-     * SIM02 and the INFO01 Davisson–Germer infographic) and P03 adds PRA01 (16-question practice)
+     * SIM02 and the INFO01 Davisson–Germer infographic) and P03 adds PRA01 (20-question practice)
      * and EXAM01 (5-question timed practice exam).
      */
     features: Object.freeze({
@@ -47,7 +47,7 @@
     }
   };
   var ASSESSMENT_SETTINGS = Object.freeze({
-    practiceQuestionCount: 16,
+    practiceQuestionCount: 20,
     practiceCategories: 3,
     examConceptQuestions: 3,
     examCalculationQuestions: 2,
@@ -3216,6 +3216,14 @@
     const wavelength = calculateAcceleratedParticleWavelength(ELECTRON_MASS, ELEMENTARY_CHARGE, voltage);
     return { kineticEnergy, speed, wavelength };
   }
+  var MASS_RATIOS = Object.freeze({
+    "1/2": Object.freeze({ value: 1 / 2, latex: "\\tfrac{1}{2}", textTh: "\u0E21\u0E35\u0E21\u0E27\u0E25\u0E40\u0E1B\u0E47\u0E19\u0E04\u0E23\u0E36\u0E48\u0E07\u0E2B\u0E19\u0E36\u0E48\u0E07" }),
+    "1/3": Object.freeze({ value: 1 / 3, latex: "\\tfrac{1}{3}", textTh: "\u0E21\u0E35\u0E21\u0E27\u0E25\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E43\u0E19\u0E2A\u0E32\u0E21" }),
+    2: Object.freeze({ value: 2, latex: "2", textTh: "\u0E21\u0E35\u0E21\u0E27\u0E25\u0E40\u0E1B\u0E47\u0E19 2 \u0E40\u0E17\u0E48\u0E32" }),
+    3: Object.freeze({ value: 3, latex: "3", textTh: "\u0E21\u0E35\u0E21\u0E27\u0E25\u0E40\u0E1B\u0E47\u0E19 3 \u0E40\u0E17\u0E48\u0E32" })
+  });
+  var REFERENCE_MASS = 1e-27;
+  var REFERENCE_ENERGY = 1e-18;
   function acceleratedElectronSteps(voltage, voltageLatex) {
     const root = `\\sqrt{2(${formatLatexSignificant(ELECTRON_MASS, 4)})(${formatLatexSignificant(ELEMENTARY_CHARGE, 4)})(${formatLatexSignificant(voltage, 3)})}`;
     return [
@@ -3313,6 +3321,38 @@
       ],
       correctOptionId: "b",
       explanationTh: '\u0E08\u0E38\u0E14\u0E41\u0E15\u0E48\u0E25\u0E30\u0E08\u0E38\u0E14\u0E1A\u0E19\u0E09\u0E32\u0E01\u0E41\u0E2A\u0E14\u0E07\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E02\u0E2D\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04 (\u0E15\u0E23\u0E27\u0E08\u0E1E\u0E1A\u0E04\u0E23\u0E31\u0E49\u0E07\u0E40\u0E14\u0E35\u0E22\u0E27 \u0E13 \u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E40\u0E14\u0E35\u0E22\u0E27) \u0E2A\u0E48\u0E27\u0E19\u0E01\u0E32\u0E23\u0E01\u0E23\u0E30\u0E08\u0E32\u0E22\u0E02\u0E2D\u0E07\u0E08\u0E38\u0E14\u0E08\u0E33\u0E19\u0E27\u0E19\u0E21\u0E32\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E44\u0E1B\u0E15\u0E32\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E21 \u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E41\u0E17\u0E23\u0E01\u0E2A\u0E2D\u0E14 \u0E08\u0E36\u0E07\u0E41\u0E2A\u0E14\u0E07\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19 \u0E01\u0E32\u0E23\u0E22\u0E34\u0E07\u0E17\u0E35\u0E25\u0E30\u0E15\u0E31\u0E27\u0E22\u0E31\u0E07\u0E40\u0E01\u0E34\u0E14\u0E23\u0E34\u0E49\u0E27\u0E44\u0E14\u0E49 \u0E08\u0E36\u0E07\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E40\u0E1E\u0E23\u0E32\u0E30\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E0A\u0E19\u0E01\u0E31\u0E19\u0E40\u0E2D\u0E07 \u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E40\u0E1B\u0E47\u0E19 "\u0E27\u0E31\u0E15\u0E16\u0E38\u0E04\u0E27\u0E2D\u0E19\u0E15\u0E31\u0E21" \u0E0A\u0E19\u0E34\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27 \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E2A\u0E25\u0E31\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E2B\u0E23\u0E37\u0E2D\u0E41\u0E15\u0E01\u0E2D\u0E2D\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E2A\u0E48\u0E27\u0E19 \u0E46'
+    }),
+    choiceTemplate({
+      id: "C6",
+      category: "concept",
+      part: "B",
+      provenanceTh: "PART B \xB7 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E01\u0E31\u0E1A\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C (\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E08\u0E32\u0E01 A-Level 68)",
+      stemTh: `\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E21\u0E27\u0E25 ${math("m")} \u0E21\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C ${math("K")} \u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C ${math("\\lambda")} \u0E15\u0E48\u0E2D\u0E21\u0E32\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E21\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E02\u0E36\u0E49\u0E19\u0E40\u0E1B\u0E47\u0E19 ${math("3K")} \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E02\u0E2D\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E19\u0E35\u0E49\u0E08\u0E30\u0E40\u0E1B\u0E47\u0E19\u0E40\u0E17\u0E48\u0E32\u0E43\u0E14`,
+      options: [
+        { id: "a", textTh: math("3\\lambda") },
+        { id: "b", textTh: math("\\sqrt{3}\\,\\lambda") },
+        { id: "c", textTh: math("\\dfrac{\\lambda}{\\sqrt{3}}") },
+        { id: "d", textTh: math("\\dfrac{K\\lambda}{m}") },
+        { id: "e", textTh: math("\\dfrac{3K\\lambda}{m}") }
+      ],
+      correctOptionId: "c",
+      explanationTh: `\u0E08\u0E32\u0E01 ${math("K = \\dfrac{p^2}{2m}")} \u0E44\u0E14\u0E49 ${math("p = \\sqrt{2mK}")} \u0E41\u0E25\u0E30 ${math("\\lambda = \\dfrac{h}{p} = \\dfrac{h}{\\sqrt{2mK}}")} \u0E21\u0E27\u0E25\u0E04\u0E07\u0E40\u0E14\u0E34\u0E21 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E08\u0E36\u0E07\u0E41\u0E1B\u0E23\u0E1C\u0E01\u0E1C\u0E31\u0E19\u0E01\u0E31\u0E1A\u0E23\u0E32\u0E01\u0E17\u0E35\u0E48\u0E2A\u0E2D\u0E07\u0E02\u0E2D\u0E07\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C ${math("\\lambda \\propto \\dfrac{1}{\\sqrt{K}}")} \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E1B\u0E47\u0E19 3 \u0E40\u0E17\u0E48\u0E32 ${math("\\lambda' = \\dfrac{h}{\\sqrt{2m(3K)}} = \\dfrac{\\lambda}{\\sqrt{3}}")} \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E31\u0E49\u0E19\u0E25\u0E07 \u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E22\u0E32\u0E27\u0E02\u0E36\u0E49\u0E19 \u0E41\u0E25\u0E30\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E41\u0E1B\u0E23\u0E1C\u0E31\u0E19\u0E15\u0E23\u0E07\u0E01\u0E31\u0E1A\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C (\u0E16\u0E37\u0E2D\u0E27\u0E48\u0E32\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E0A\u0E49\u0E32\u0E01\u0E27\u0E48\u0E32\u0E41\u0E2A\u0E07\u0E21\u0E32\u0E01)`
+    }),
+    choiceTemplate({
+      id: "C7",
+      category: "concept",
+      part: "B",
+      provenanceTh: "PART A\u2013B \xB7 \u0E1B\u0E23\u0E32\u0E01\u0E0F\u0E01\u0E32\u0E23\u0E13\u0E4C\u0E42\u0E1F\u0E42\u0E15\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E17\u0E23\u0E34\u0E01\u0E01\u0E31\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C (\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E08\u0E32\u0E01 A-Level 69)",
+      stemTh: `\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E09\u0E32\u0E22\u0E41\u0E2A\u0E07\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19 ${math("\\lambda_0")} \u0E25\u0E07\u0E1A\u0E19\u0E42\u0E25\u0E2B\u0E30\u0E0A\u0E19\u0E34\u0E14\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E0B\u0E36\u0E48\u0E07\u0E21\u0E35\u0E04\u0E48\u0E32\u0E1F\u0E31\u0E07\u0E01\u0E4C\u0E0A\u0E31\u0E19\u0E07\u0E32\u0E19 ${math("W")} \u0E1E\u0E1A\u0E27\u0E48\u0E32\u0E40\u0E01\u0E34\u0E14\u0E42\u0E1F\u0E42\u0E15\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E2B\u0E25\u0E38\u0E14\u0E2D\u0E2D\u0E01\u0E21\u0E32\u0E08\u0E32\u0E01\u0E42\u0E25\u0E2B\u0E30\u0E19\u0E35\u0E49 \u0E08\u0E07\u0E2B\u0E32\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E02\u0E2D\u0E07\u0E42\u0E1F\u0E42\u0E15\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E21\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 (\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E43\u0E2B\u0E49\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E21\u0E35\u0E21\u0E27\u0E25 ${math("m")} \u0E41\u0E25\u0E30\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E41\u0E1A\u0E1A\u0E44\u0E21\u0E48\u0E2A\u0E31\u0E21\u0E1E\u0E31\u0E17\u0E18\u0E20\u0E32\u0E1E)`,
+      options: [
+        { id: "a", textTh: math("h\\sqrt{\\dfrac{\\lambda_0}{2mhc}}") },
+        { id: "b", textTh: math("h\\sqrt{\\dfrac{1}{2mW}}") },
+        { id: "c", textTh: math("h\\sqrt{\\dfrac{\\lambda_0}{2m(hc - \\lambda_0 W)}}") },
+        { id: "d", textTh: math("h\\sqrt{\\dfrac{\\lambda_0}{2m(hc + \\lambda_0 W)}}") },
+        { id: "e", textTh: math("\\lambda_0") }
+      ],
+      correctOptionId: "c",
+      explanationTh: `\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E02\u0E2D\u0E07\u0E42\u0E1F\u0E15\u0E2D\u0E19\u0E04\u0E37\u0E2D ${math("E = hf = \\dfrac{hc}{\\lambda_0}")} \u0E43\u0E0A\u0E49\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E1A\u0E1F\u0E31\u0E07\u0E01\u0E4C\u0E0A\u0E31\u0E19\u0E07\u0E32\u0E19 ${math("W")} \u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E40\u0E1B\u0E47\u0E19\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 ${math("E_{k,\\max} = \\dfrac{hc}{\\lambda_0} - W = \\dfrac{hc - \\lambda_0 W}{\\lambda_0}")} \u0E08\u0E32\u0E01\u0E19\u0E31\u0E49\u0E19\u0E43\u0E0A\u0E49 ${math("\\lambda = \\dfrac{h}{p} = \\dfrac{h}{\\sqrt{2mE_{k,\\max}}}")} \u0E44\u0E14\u0E49 ${math("\\lambda = \\dfrac{h}{\\sqrt{2m(hc - \\lambda_0 W)/\\lambda_0}} = h\\sqrt{\\dfrac{\\lambda_0}{2m(hc - \\lambda_0 W)}}")} \u0E15\u0E31\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E17\u0E35\u0E48\u0E21\u0E35 ${math("hc + \\lambda_0 W")} \u0E1C\u0E34\u0E14\u0E40\u0E1E\u0E23\u0E32\u0E30\u0E1A\u0E27\u0E01\u0E1F\u0E31\u0E07\u0E01\u0E4C\u0E0A\u0E31\u0E19\u0E07\u0E32\u0E19\u0E41\u0E17\u0E19\u0E01\u0E32\u0E23\u0E2B\u0E31\u0E01\u0E2D\u0E2D\u0E01 \u0E41\u0E25\u0E30\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19\u0E44\u0E21\u0E48\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E41\u0E2A\u0E07 ${math("\\lambda_0")}`
     }),
     // ============================== Category 2 — calculation ==============================
     numericTemplate({
@@ -3548,6 +3588,102 @@
                 return { ...note, textTh: `\u0E2D\u0E34\u0E40\u0E25\u0E47\u0E01\u0E15\u0E23\u0E2D\u0E19: ${note.textTh}` };
               })(),
               { kind: "info", textTh: `\u0E19\u0E34\u0E27\u0E40\u0E04\u0E25\u0E35\u0E22\u0E2A\u0E44\u0E2E\u0E42\u0E14\u0E23\u0E40\u0E08\u0E19\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E0A\u0E49\u0E32\u0E01\u0E27\u0E48\u0E32\u0E21\u0E32\u0E01 (v \u2248 ${formatSignificant(hydrogenSpeed, 3)} m/s)` }
+            ]
+          }
+        };
+      }
+    }),
+    numericTemplate({
+      id: "N7",
+      category: "calculation",
+      part: "B",
+      standard: Object.freeze({ massRatio: "1/2", energyRatio: 8 }),
+      // m_B/m_A × E_B/E_A never equals 4 (answer ½) or comes near it: products range over
+      // 1–81 but skip 3.4–4.7, so the textbook answer 0.5 is never within 6%.
+      grid: Object.freeze({ massRatio: ["1/2", "1/3", "2", "3"], energyRatio: [3, 6, 16, 18, 27] }),
+      check: ({ massRatio, energyRatio }) => {
+        const product = MASS_RATIOS[massRatio].value * energyRatio;
+        return product < 3.4 || product > 4.7;
+      },
+      provenanceTh: ({ mode }) => mode === "standard" ? "PART B \xB7 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E08\u0E32\u0E01\u0E21\u0E27\u0E25\u0E41\u0E25\u0E30\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C (\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E08\u0E32\u0E01 A-Level 66)" : "PART B \xB7 \u0E14\u0E31\u0E14\u0E41\u0E1B\u0E25\u0E07\u0E08\u0E32\u0E01\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A A-Level 66 \u0E42\u0E14\u0E22\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E2A\u0E48\u0E27\u0E19\u0E21\u0E27\u0E25\u0E41\u0E25\u0E30\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C",
+      unitLabel: "\u0E40\u0E17\u0E48\u0E32",
+      build: ({ massRatio, energyRatio }) => {
+        const mass = MASS_RATIOS[massRatio];
+        const ratio = calculateDeBroglieWavelengthFromKineticEnergy(REFERENCE_MASS * mass.value, REFERENCE_ENERGY * energyRatio) / calculateDeBroglieWavelengthFromKineticEnergy(REFERENCE_MASS, REFERENCE_ENERGY);
+        const product = mass.value * energyRatio;
+        return {
+          stemTh: `\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04 A \u0E41\u0E25\u0E30 B \u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E40\u0E1B\u0E47\u0E19\u0E41\u0E19\u0E27\u0E15\u0E23\u0E07 \u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04 B ${mass.textTh}\u0E02\u0E2D\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04 A \u0E41\u0E25\u0E30\u0E21\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C\u0E40\u0E1B\u0E47\u0E19 ${energyRatio} \u0E40\u0E17\u0E48\u0E32\u0E02\u0E2D\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04 A \u0E2D\u0E31\u0E15\u0E23\u0E32\u0E2A\u0E48\u0E27\u0E19\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C \u0E02\u0E2D\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04 B \u0E15\u0E48\u0E2D\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04 A ${math("(\\lambda_B / \\lambda_A)")} \u0E40\u0E1B\u0E47\u0E19\u0E40\u0E17\u0E48\u0E32\u0E43\u0E14`,
+          expected: ratio,
+          decimals: 3,
+          solution: {
+            given: [`m_B = ${mass.latex}\\,m_A`, `E_B = ${energyRatio}\\,E_A`],
+            steps: [
+              {
+                labelTh: "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E08\u0E32\u0E01\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C",
+                latex: "E_k = \\dfrac{p^2}{2m} \\;\\Rightarrow\\; p = \\sqrt{2mE_k} \\;\\Rightarrow\\; \\lambda = \\dfrac{h}{\\sqrt{2mE_k}}"
+              },
+              {
+                labelTh: "\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E2A\u0E48\u0E27\u0E19 (h \u0E41\u0E25\u0E30\u0E40\u0E25\u0E02 2 \u0E15\u0E31\u0E14\u0E01\u0E31\u0E19\u0E44\u0E1B)",
+                latex: "\\dfrac{\\lambda_B}{\\lambda_A} = \\sqrt{\\dfrac{m_A E_A}{m_B E_B}}"
+              },
+              {
+                labelTh: "\u0E41\u0E17\u0E19\u0E04\u0E48\u0E32\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E2A\u0E48\u0E27\u0E19\u0E21\u0E27\u0E25\u0E41\u0E25\u0E30\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C",
+                latex: `\\dfrac{\\lambda_B}{\\lambda_A} = \\sqrt{\\dfrac{m_A E_A}{(${mass.latex}\\,m_A)(${energyRatio}\\,E_A)}} = \\sqrt{\\dfrac{1}{${formatLatexSignificant(product, 3)}}} \\approx ${formatLatexSignificant(ratio, 3)}`
+              }
+            ],
+            answerLatex: `\\dfrac{\\lambda_B}{\\lambda_A} \\approx ${formatLatexSignificant(ratio, 3)}`,
+            notes: [
+              {
+                kind: "info",
+                textTh: `\u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E23\u0E39\u0E49\u0E04\u0E48\u0E32\u0E21\u0E27\u0E25\u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E23\u0E34\u0E07 \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E43\u0E0A\u0E49\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E2A\u0E48\u0E27\u0E19 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E41\u0E1B\u0E23\u0E1C\u0E01\u0E1C\u0E31\u0E19\u0E01\u0E31\u0E1A\u0E23\u0E32\u0E01\u0E17\u0E35\u0E48\u0E2A\u0E2D\u0E07\u0E02\u0E2D\u0E07\u0E1C\u0E25\u0E04\u0E39\u0E13\u0E21\u0E27\u0E25\u0E01\u0E31\u0E1A\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E08\u0E25\u0E19\u0E4C (${math("\\lambda \\propto 1/\\sqrt{mE_k}")})`
+              },
+              { kind: "info", textTh: "\u0E16\u0E37\u0E2D\u0E27\u0E48\u0E32\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E0A\u0E49\u0E32\u0E01\u0E27\u0E48\u0E32\u0E41\u0E2A\u0E07\u0E21\u0E32\u0E01 \u0E08\u0E36\u0E07\u0E43\u0E0A\u0E49 E_k = p\xB2/2m \u0E44\u0E14\u0E49 (\u0E42\u0E08\u0E17\u0E22\u0E4C\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E1A\u0E2D\u0E01\u0E0A\u0E19\u0E34\u0E14\u0E2B\u0E23\u0E37\u0E2D\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27\u0E02\u0E2D\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04)" }
+            ]
+          }
+        };
+      }
+    }),
+    numericTemplate({
+      id: "N8",
+      category: "calculation",
+      part: "B",
+      standard: Object.freeze({ speed: 3e5, referenceSpeed: 12e4 }),
+      // v_ref / v ranges from 0.17 to 0.75 and never comes within 6% of the textbook answer 0.4.
+      grid: Object.freeze({ speed: [2e5, 4e5, 45e4, 5e5, 6e5], referenceSpeed: [1e5, 12e4, 15e4] }),
+      check: ({ speed, referenceSpeed }) => {
+        const ratio = referenceSpeed / speed;
+        return speed !== referenceSpeed && (ratio < 0.376 || ratio > 0.424);
+      },
+      provenanceTh: ({ mode }) => mode === "standard" ? "PART B \xB7 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E01\u0E31\u0E1A\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27\u0E02\u0E2D\u0E07\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E19 (\u0E41\u0E19\u0E27\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A A-Level 67)" : "PART B \xB7 \u0E14\u0E31\u0E14\u0E41\u0E1B\u0E25\u0E07\u0E08\u0E32\u0E01\u0E41\u0E19\u0E27\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A A-Level 67 \u0E42\u0E14\u0E22\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27",
+      unitLabel: "\u0E40\u0E17\u0E48\u0E32",
+      build: ({ speed, referenceSpeed }) => {
+        const ratio = calculateDeBroglieWavelength(REFERENCE_MASS, speed) / calculateDeBroglieWavelength(REFERENCE_MASS, referenceSpeed);
+        const v1 = formatLatexSignificant(speed, 2);
+        const v2 = formatLatexSignificant(referenceSpeed, 2);
+        return {
+          stemTh: `\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E19\u0E34\u0E27\u0E15\u0E23\u0E2D\u0E19\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E14\u0E49\u0E27\u0E22\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27 ${math(v1)} \u0E40\u0E21\u0E15\u0E23\u0E15\u0E48\u0E2D\u0E27\u0E34\u0E19\u0E32\u0E17\u0E35 \u0E08\u0E30\u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E35\u0E48\u0E40\u0E17\u0E48\u0E32 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E01\u0E31\u0E1A\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E19\u0E34\u0E27\u0E15\u0E23\u0E2D\u0E19\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E14\u0E49\u0E27\u0E22\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27 ${math(v2)} \u0E40\u0E21\u0E15\u0E23\u0E15\u0E48\u0E2D\u0E27\u0E34\u0E19\u0E32\u0E17\u0E35`,
+          expected: ratio,
+          decimals: 3,
+          solution: {
+            given: [`v_1 = ${v1}\\ \\text{m/s}`, `v_2 = ${v2}\\ \\text{m/s}`, "\\text{\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E19 \u0E08\u0E36\u0E07\u0E21\u0E35\u0E21\u0E27\u0E25 } m_n \\text{ \u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19}"],
+            steps: [
+              { labelTh: "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E14\u0E2D\u0E1A\u0E23\u0E2D\u0E22\u0E25\u0E4C", latex: "\\lambda = \\dfrac{h}{mv}" },
+              {
+                labelTh: "\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E2A\u0E48\u0E27\u0E19 (h \u0E41\u0E25\u0E30\u0E21\u0E27\u0E25\u0E19\u0E34\u0E27\u0E15\u0E23\u0E2D\u0E19\u0E15\u0E31\u0E14\u0E01\u0E31\u0E19\u0E44\u0E1B)",
+                latex: "\\dfrac{\\lambda_1}{\\lambda_2} = \\dfrac{h/(m_n v_1)}{h/(m_n v_2)} = \\dfrac{v_2}{v_1}"
+              },
+              {
+                labelTh: "\u0E41\u0E17\u0E19\u0E04\u0E48\u0E32",
+                latex: `\\dfrac{\\lambda_1}{\\lambda_2} = \\dfrac{${v2}}{${v1}} = ${formatLatexSignificant(ratio, 3)}`
+              }
+            ],
+            answerLatex: `\\dfrac{\\lambda_1}{\\lambda_2} = ${formatLatexSignificant(ratio, 3)}`,
+            notes: [
+              {
+                kind: "info",
+                textTh: `\u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E0A\u0E19\u0E34\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E19 \u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E41\u0E1B\u0E23\u0E1C\u0E01\u0E1C\u0E31\u0E19\u0E01\u0E31\u0E1A\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E40\u0E23\u0E47\u0E27 (\u03BB \u221D 1/v) \u0E2D\u0E19\u0E38\u0E20\u0E32\u0E04\u0E17\u0E35\u0E48\u0E40\u0E23\u0E47\u0E27\u0E01\u0E27\u0E48\u0E32\u0E08\u0E36\u0E07\u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E31\u0E49\u0E19\u0E01\u0E27\u0E48\u0E32 \u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49\u0E04\u0E48\u0E32\u0E21\u0E27\u0E25\u0E02\u0E2D\u0E07\u0E19\u0E34\u0E27\u0E15\u0E23\u0E2D\u0E19`
+              },
+              describeApproximation(assessNonRelativisticApproximation(Math.max(speed, referenceSpeed)))
             ]
           }
         };
@@ -4045,7 +4181,7 @@
   };
 
   // src/adapters/ui/assessment-view.js
-  var OPTION_LETTERS = Object.freeze(["\u0E01", "\u0E02", "\u0E04", "\u0E07"]);
+  var OPTION_LETTERS = Object.freeze(["\u0E01", "\u0E02", "\u0E04", "\u0E07", "\u0E08"]);
   var NOTE_STYLES3 = Object.freeze({
     info: { box: "bg-sky-50 border-sky-200 text-sky-900", icon: "fa-solid fa-circle-info text-sky-600" },
     warning: { box: "bg-amber-50 border-amber-300 text-amber-900", icon: "fa-solid fa-triangle-exclamation text-amber-600" }
