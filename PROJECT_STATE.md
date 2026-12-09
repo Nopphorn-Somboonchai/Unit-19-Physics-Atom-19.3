@@ -402,3 +402,7 @@ Generated artifacts were rebuilt after the last edit. `dist/bundle.js` is **byte
   - The accessibility notes above.
   - The bundle size is accepted.
 - **Version.** `package.json` still says `0.1.0`. P04 did not change it; the Owner may set a release version or tag.
+
+## 18. Formula derivations box (Owner request, 2026-12-09)
+
+The Owner approved a step-by-step "ที่มาของสูตร (พิสูจน์ทีละขั้น)" knowledge box in PART B (`#formula-derivations`, static HTML in `index.html` between the limitations box and the worked examples). It is always shown, with no expand/collapse. It holds three derivations: (1) `λ = h/p` and `λ = h/(mv)` from photon momentum, labelled ข้อมูลเสริม and noted as a hypothesis confirmed by Davisson–Germer, not a mathematical proof; (2) `p = √(2m_e eV)` from the work–energy theorem; (3) `λ = h/√(2m_e eV)` with a unit check and `λ ∝ 1/√V`. The worked examples, the practice/exam solutions and all `src/` files are unchanged. A new smoke E2E test covers the box (3 derivations, 4/5/4 steps, KaTeX without errors, placed before the examples, example 4 still has 4 steps).

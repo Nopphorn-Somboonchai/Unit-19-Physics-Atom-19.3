@@ -66,6 +66,44 @@ describe('Unit 19.3 Wave–Particle Duality Portal — P01 smoke', () => {
     await expect(browser.locator('[data-wavelength-scale] li')).toHaveCount(6);
   });
 
+  test('PART B shows the always-open formula derivations box before the unchanged worked examples', async ({ browser }) => {
+    await browser.locator('[data-nav-card="learn"]').click();
+    await browser.locator('#btn-tab-part-b').click();
+
+    const box = browser.locator('#formula-derivations');
+    await expect(box).toBeVisible();
+    await expect(box).toContainText('ที่มาของสูตร (พิสูจน์ทีละขั้น)');
+    await expect(browser.locator('#formula-derivations details')).toHaveCount(0); // shown in full, nothing to expand
+    await expect(browser.locator('#formula-derivations [data-derivation]')).toHaveCount(3);
+    await expect(browser.locator('#formula-derivations [data-derivation="de-broglie-relation"] ol > li')).toHaveCount(4);
+    await expect(browser.locator('#formula-derivations [data-derivation="accelerated-momentum"] ol > li')).toHaveCount(5);
+    await expect(browser.locator('#formula-derivations [data-derivation="accelerated-wavelength"] ol > li')).toHaveCount(4);
+    await expect(browser.locator('#formula-derivations [data-derivation="de-broglie-relation"]')).toContainText('สมมติฐาน');
+    await expect(browser.locator('#formula-derivations [data-derivation="accelerated-momentum"]')).toContainText('ทฤษฎีบทงาน–พลังงาน');
+
+    // Every formula is typeset by KaTeX without errors.
+    const math = await browser.evaluate(() => {
+      const root = document.getElementById('formula-derivations');
+      return {
+        katex: root?.querySelectorAll('.katex').length ?? 0,
+        errors: root?.querySelectorAll('.katex-error').length ?? 0,
+        rawDelimiters: /\\\(|\\\[/.test(root?.textContent ?? '')
+      };
+    });
+    expect(math.katex).toBeGreaterThan(20);
+    expect(math.errors).toBe(0);
+    expect(math.rawDelimiters).toBe(false);
+
+    // The box sits before the worked examples, and example 4 keeps its four steps.
+    const before = await browser.evaluate(() => {
+      const box = document.getElementById('formula-derivations');
+      const example = document.querySelector('[data-worked-example="electron-54v"]');
+      return Boolean(box && example && (box.compareDocumentPosition(example) & Node.DOCUMENT_POSITION_FOLLOWING));
+    });
+    expect(before).toBe(true);
+    await expect(browser.locator('[data-worked-example="electron-54v"] ol > li')).toHaveCount(4);
+  });
+
   test('PART B points to the Davisson–Germer infographic, which opens on the Simulations page', async ({ browser }) => {
     await browser.locator('[data-nav-card="learn"]').click();
     await browser.locator('#btn-tab-part-b').click();

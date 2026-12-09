@@ -701,6 +701,126 @@
           </ul>
         </div>
 
+        <!-- B3c: formula derivations, step by step (static knowledge box; the worked examples below are unchanged) -->
+        <div id="formula-derivations" data-knowledge="formula-derivations"
+          class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-4">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-square-root-variable text-indigo-600" aria-hidden="true"></i> ที่มาของสูตร (พิสูจน์ทีละขั้น)
+          </h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            กล่องนี้แสดงที่มาของสูตรที่ใช้ในตัวอย่างการคำนวณด้านล่างทีละขั้น ได้แก่ \(\lambda = \dfrac{h}{p}\),
+            \(p = \sqrt{2m_e eV}\) และ \(\lambda = \dfrac{h}{\sqrt{2m_e eV}}\)
+          </p>
+
+          <!-- Derivation 1: lambda = h/p and lambda = h/(mv) -->
+          <article data-derivation="de-broglie-relation" class="rounded-xl border border-indigo-200 bg-indigo-50 p-4 space-y-3 min-w-0">
+            <h4 class="text-sm font-bold text-indigo-900 flex flex-wrap items-center gap-2">
+              การพิสูจน์ที่ 1 · ที่มาของ \(\lambda = \dfrac{h}{p}\) และ \(\lambda = \dfrac{h}{mv}\)
+              <span class="text-xs font-semibold text-indigo-800 bg-white border border-indigo-200 px-2 py-0.5 rounded-full">ข้อมูลเสริม</span>
+            </h4>
+            <ol class="space-y-2">
+              <li class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div class="text-xs font-bold text-slate-600">ขั้นที่ 1 · พลังงานของโฟตอน</div>
+                <p class="text-sm text-slate-700">โฟตอนมีพลังงาน \(E = hf\) และคลื่นแสงมี \(c = f\lambda\) จึงแทน \(f = \dfrac{c}{\lambda}\)</p>
+                <div class="text-sm text-slate-900 overflow-x-auto">\[ E = hf, \qquad f = \dfrac{c}{\lambda} \;\Rightarrow\; E = \dfrac{hc}{\lambda} \]</div>
+              </li>
+              <li class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div class="text-xs font-bold text-slate-600">ขั้นที่ 2 · โมเมนตัมของโฟตอน</div>
+                <p class="text-sm text-slate-700">ทฤษฎีสัมพัทธภาพให้ความสัมพันธ์ระหว่างพลังงานกับโมเมนตัมของโฟตอนเป็น \(E = pc\) จึงหาโมเมนตัมได้</p>
+                <div class="text-sm text-slate-900 overflow-x-auto">\[ p = \dfrac{E}{c} = \dfrac{hc/\lambda}{c} = \dfrac{h}{\lambda} \]</div>
+              </li>
+              <li class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div class="text-xs font-bold text-slate-600">ขั้นที่ 3 · สมมติฐานของเดอบรอยล์</div>
+                <p class="text-sm text-slate-700">เดอบรอยล์เสนอว่าความสัมพันธ์เดียวกันนี้ใช้กับอนุภาคที่มีมวลได้ด้วย แล้วจัดรูปให้ได้ความยาวคลื่น</p>
+                <div class="text-sm text-slate-900 overflow-x-auto">\[ p = \dfrac{h}{\lambda} \;\Rightarrow\; \lambda = \dfrac{h}{p} \]</div>
+              </li>
+              <li class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div class="text-xs font-bold text-slate-600">ขั้นที่ 4 · กรณีเคลื่อนที่ช้ากว่าแสงมาก</div>
+                <p class="text-sm text-slate-700">เมื่อ \(v \ll c\) โมเมนตัมคือ \(p = mv\) แทนลงในสมการของขั้นที่ 3</p>
+                <div class="text-sm text-slate-900 overflow-x-auto">\[ \lambda = \dfrac{h}{p} = \dfrac{h}{mv} \]</div>
+              </li>
+            </ol>
+            <div class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950 leading-relaxed">
+              <strong>หมายเหตุ:</strong> \(\lambda = \dfrac{h}{p}\) เป็น<strong>สมมติฐาน</strong> ไม่ได้พิสูจน์ด้วยคณิตศาสตร์
+              ขั้นที่ 1–3 แสดงที่มาของแนวคิด และสมมติฐานนี้ได้รับการยืนยันจากการทดลองของ Davisson–Germer
+            </div>
+          </article>
+
+          <!-- Derivation 2: p = sqrt(2 m_e e V) -->
+          <article data-derivation="accelerated-momentum" class="rounded-xl border border-indigo-200 bg-indigo-50 p-4 space-y-3 min-w-0">
+            <h4 class="text-sm font-bold text-indigo-900">
+              การพิสูจน์ที่ 2 · โมเมนตัมของอิเล็กตรอนที่ถูกเร่ง \(p = \sqrt{2m_e eV}\)
+            </h4>
+            <p class="text-sm text-slate-700">อิเล็กตรอนมวล \(m_e\) ประจุ \(e\) เริ่มจากหยุดนิ่ง แล้วถูกเร่งผ่านความต่างศักย์ \(V\)</p>
+            <ol class="space-y-2">
+              <li class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div class="text-xs font-bold text-slate-600">ขั้นที่ 1 · งานที่สนามไฟฟ้าทำต่ออิเล็กตรอน</div>
+                <p class="text-sm text-slate-700">ประจุ \(q\) ที่เคลื่อนผ่านความต่างศักย์ \(V\) ได้รับงาน \(W = qV\) สำหรับอิเล็กตรอนใช้ขนาดประจุ \(q = e\)</p>
+                <div class="text-sm text-slate-900 overflow-x-auto">\[ W = qV = eV \]</div>
+              </li>
+              <li class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div class="text-xs font-bold text-slate-600">ขั้นที่ 2 · ทฤษฎีบทงาน–พลังงาน</div>
+                <p class="text-sm text-slate-700">งานเท่ากับพลังงานจลน์ที่เปลี่ยนไป และเริ่มจากหยุดนิ่ง พลังงานจลน์เริ่มต้นจึงเป็นศูนย์</p>
+                <div class="text-sm text-slate-900 overflow-x-auto">\[ W = \Delta E_k = E_k - 0 \;\Rightarrow\; E_k = eV \]</div>
+              </li>
+              <li class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div class="text-xs font-bold text-slate-600">ขั้นที่ 3 · เขียนอัตราเร็วในรูปโมเมนตัม</div>
+                <p class="text-sm text-slate-700">ใช้นิยามของพลังงานจลน์และโมเมนตัม แล้วแก้หา \(v\)</p>
+                <div class="text-sm text-slate-900 overflow-x-auto">\[ E_k = \dfrac{1}{2}m_e v^2, \qquad p = m_e v \;\Rightarrow\; v = \dfrac{p}{m_e} \]</div>
+              </li>
+              <li class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div class="text-xs font-bold text-slate-600">ขั้นที่ 4 · แทน \(v\) ลงในสูตรพลังงานจลน์</div>
+                <p class="text-sm text-slate-700">ได้พลังงานจลน์ในรูปของโมเมนตัม</p>
+                <div class="text-sm text-slate-900 overflow-x-auto">\[ E_k = \dfrac{1}{2}m_e\left(\dfrac{p}{m_e}\right)^2 = \dfrac{1}{2}m_e \cdot \dfrac{p^2}{m_e^2} = \dfrac{p^2}{2m_e} \]</div>
+              </li>
+              <li class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div class="text-xs font-bold text-slate-600">ขั้นที่ 5 · รวมขั้นที่ 2 กับขั้นที่ 4 แล้วแก้หา \(p\)</div>
+                <p class="text-sm text-slate-700">เลือกรากที่เป็นบวก เพราะ \(p\) คือขนาดของโมเมนตัม</p>
+                <div class="text-sm text-slate-900 overflow-x-auto">\[ eV = \dfrac{p^2}{2m_e} \;\Rightarrow\; p^2 = 2m_e eV \;\Rightarrow\; p = \sqrt{2m_e eV} \]</div>
+              </li>
+            </ol>
+            <div class="rounded-lg bg-emerald-50 border border-emerald-300 px-3 py-2">
+              <div class="text-xs font-bold text-emerald-800">สรุป</div>
+              <div class="text-sm text-emerald-950 overflow-x-auto">\[ E_k = eV = \dfrac{p^2}{2m_e} \;\Rightarrow\; p = \sqrt{2m_e eV} \]</div>
+            </div>
+            <p class="text-xs text-slate-700">ใช้ได้เมื่อ \(v \ll c\) เพราะใช้ \(E_k = \frac{1}{2}m_e v^2\) และ \(p = m_e v\) ซึ่งเป็นสูตรแบบไม่สัมพัทธภาพ</p>
+          </article>
+
+          <!-- Derivation 3: lambda = h / sqrt(2 m_e e V) -->
+          <article data-derivation="accelerated-wavelength" class="rounded-xl border border-indigo-200 bg-indigo-50 p-4 space-y-3 min-w-0">
+            <h4 class="text-sm font-bold text-indigo-900">
+              การพิสูจน์ที่ 3 · ความยาวคลื่นของอิเล็กตรอนที่ถูกเร่ง \(\lambda = \dfrac{h}{\sqrt{2m_e eV}}\)
+            </h4>
+            <ol class="space-y-2">
+              <li class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div class="text-xs font-bold text-slate-600">ขั้นที่ 1 · เริ่มจากสมมติฐานของเดอบรอยล์</div>
+                <p class="text-sm text-slate-700">ใช้ผลของการพิสูจน์ที่ 1</p>
+                <div class="text-sm text-slate-900 overflow-x-auto">\[ \lambda = \dfrac{h}{p} \]</div>
+              </li>
+              <li class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div class="text-xs font-bold text-slate-600">ขั้นที่ 2 · แทนโมเมนตัมจากการพิสูจน์ที่ 2</div>
+                <p class="text-sm text-slate-700">แทน \(p = \sqrt{2m_e eV}\)</p>
+                <div class="text-sm text-slate-900 overflow-x-auto">\[ \lambda = \dfrac{h}{p} = \dfrac{h}{\sqrt{2m_e eV}} \]</div>
+              </li>
+              <li class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div class="text-xs font-bold text-slate-600">ขั้นที่ 3 · ตรวจสอบหน่วย</div>
+                <p class="text-sm text-slate-700">ใช้ \(\text{C}\cdot\text{V} = \text{J} = \text{kg}\cdot\text{m}^2/\text{s}^2\)</p>
+                <div class="text-sm text-slate-900 overflow-x-auto">\[ \dfrac{\text{J}\cdot\text{s}}{\sqrt{\text{kg}\cdot\text{C}\cdot\text{V}}} = \dfrac{\text{J}\cdot\text{s}}{\sqrt{\text{kg}\cdot\text{kg}\cdot\text{m}^2/\text{s}^2}} = \dfrac{\text{kg}\cdot\text{m}^2/\text{s}}{\text{kg}\cdot\text{m/s}} = \text{m} \]</div>
+              </li>
+              <li class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div class="text-xs font-bold text-slate-600">ขั้นที่ 4 · อ่านความหมายของสูตร</div>
+                <p class="text-sm text-slate-700">\(\lambda\) แปรผกผันกับรากที่สองของ \(V\) เช่น เพิ่ม \(V\) เป็น 4 เท่า ความยาวคลื่นจะเหลือครึ่งหนึ่ง</p>
+                <div class="text-sm text-slate-900 overflow-x-auto">\[ \lambda \propto \dfrac{1}{\sqrt{V}} \;\Rightarrow\; \dfrac{\lambda_2}{\lambda_1} = \sqrt{\dfrac{V_1}{V_2}} = \sqrt{\dfrac{1}{4}} = \dfrac{1}{2} \]</div>
+              </li>
+            </ol>
+            <div class="rounded-lg bg-emerald-50 border border-emerald-300 px-3 py-2">
+              <div class="text-xs font-bold text-emerald-800">สรุป</div>
+              <div class="text-sm text-emerald-950 overflow-x-auto">\[ \lambda = \dfrac{h}{p} = \dfrac{h}{\sqrt{2m_e eV}} \]</div>
+            </div>
+            <p class="text-xs text-slate-700">ใช้ได้เมื่อ \(v \ll c\) เช่นเดียวกับการพิสูจน์ที่ 2 สูตรนี้ใช้ในตัวอย่างที่ 4 และในการทดลองของ Davisson–Germer</p>
+          </article>
+        </div>
+
         <!-- B4: worked examples (rendered from the Physics Domain) -->
         <div class="space-y-3">
           <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">

@@ -111,3 +111,6 @@ SIM01 De Broglie Explorer is implemented, Owner-approved and committed locally (
 
 ## P03 update (2026-12-08)
 **P03 CLOSED** (committed and pushed by the Owner as `a1a2604`). PRA01 Practice (15 questions, Standard/Random) and EXAM01 (5 questions, 10 points, 15 min, pass 60%, ±3%, result in localStorage only) are implemented on top of `43407b9`. The Owner approved decisions 1–8, kept the learner data unchanged and accepted the bundle size. Decision 9 is fixed: the saved exam result no longer gets an extra `timestamp` field and now matches `assessment-session.schema.json` (schema unchanged). Run `npm run build` before committing (generated assets are tracked). Details: [PROJECT_STATE.md](PROJECT_STATE.md) §16.
+
+## Formula derivations update (2026-12-09)
+PART B now has an always-open "ที่มาของสูตร (พิสูจน์ทีละขั้น)" knowledge box (`#formula-derivations`) with three step-by-step derivations. The worked examples are unchanged. Not committed (Owner commits). Run `npm run build` before committing. Details: [PROJECT_STATE.md](PROJECT_STATE.md) §18.
